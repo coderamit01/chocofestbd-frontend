@@ -11,7 +11,7 @@ type NavLinksProps = {
 
 export function NavLinks({ links, pathname }: NavLinksProps) {
   return (
-    <div className="flex h-full min-w-0 flex-1 items-center gap-1 overflow-hidden">
+    <div className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
       {links.map((link) => {
         const active = isActivePath(pathname, link.href);
         return (
@@ -23,7 +23,7 @@ export function NavLinks({ links, pathname }: NavLinksProps) {
               "relative inline-flex h-10 items-center gap-1.5 rounded-lg px-3 font-sans text-sm leading-none font-medium whitespace-nowrap hover:bg-brand-50 hover:text-brand",
               active
                 ? "text-brand after:absolute after:right-3 after:-bottom-2 after:left-3 after:h-[3px] after:rounded-t-[3px] after:bg-brand"
-                : "text-[#3f3531]",
+                : "text-store-text",
             )}
           >
             {link.label}

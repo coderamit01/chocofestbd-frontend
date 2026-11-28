@@ -20,7 +20,7 @@ function StepButton({ icon, label, onClick }: { icon: IconName; label: string; o
 
 export function QuantityStepper({ value, onChange }: QuantityStepperProps) {
   return (
-    <span className="inline-flex h-[34px] items-center overflow-hidden rounded-lg border border-[#ece5df]">
+    <span className="inline-flex h-[34px] items-center overflow-hidden rounded-lg border border-store-field-line">
       <StepButton icon="minus" label="Decrease" onClick={() => onChange(-1)} />
       <b aria-live="polite" className="min-w-[26px] text-center font-sans text-sm leading-none font-semibold">
         {value}

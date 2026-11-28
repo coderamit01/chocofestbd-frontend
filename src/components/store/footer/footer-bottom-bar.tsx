@@ -1,17 +1,20 @@
 import Link from "next/link";
 import { Container } from "@/components/store/shared/container";
 import type { FooterLink } from "@/types/store-footer";
+import { CopyrightYear } from "./copyright-year";
 
-type FooterBottomBarProps = { copyright: string; links: FooterLink[]; developer: string };
+type FooterBottomBarProps = { brandName: string; links: FooterLink[]; developer: string };
 
-export function FooterBottomBar({ copyright, links, developer }: FooterBottomBarProps) {
+export function FooterBottomBar({ brandName, links, developer }: FooterBottomBarProps) {
   return (
-    <div className="border-t border-[#f1ece8] bg-[#faf8f6]">
-      <Container className="flex min-h-[58px] flex-wrap items-center gap-5 text-[12.5px] text-[#8a7f79] max-[900px]:flex-col max-[900px]:justify-center max-[900px]:gap-2 max-[900px]:pt-4 max-[900px]:pb-[88px] max-[900px]:text-center">
-        <span>{copyright}</span>
+    <div className="border-t border-store-line-soft bg-store-field">
+      <Container className="flex min-h-[58px] flex-wrap items-center gap-5 text-[12.5px] text-store-muted max-[900px]:flex-col max-[900px]:justify-center max-[900px]:gap-2 max-[900px]:pt-4 max-[900px]:pb-[88px] max-[900px]:text-center">
+        <span>
+          © <CopyrightYear /> {brandName}
+        </span>
         <span className="flex gap-4">
           {links.map((link) => (
-            <Link key={link.href} href={link.href} className="text-[#8a7f79] no-underline hover:text-brand">
+            <Link key={link.href} href={link.href} className="text-store-muted no-underline hover:text-brand">
               {link.label}
             </Link>
           ))}

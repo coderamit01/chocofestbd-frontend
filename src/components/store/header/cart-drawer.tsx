@@ -23,7 +23,7 @@ export function CartDrawer() {
       <SideDrawer side="right" aria-label="Your cart">
         <DrawerHeader closeLabel="Close cart" onClose={closePanel} closeRef={closeRef} className="px-5 py-[18px]">
           <b className="font-bold">
-            Your cart <span className="text-xs font-medium text-ink-3">({count} items)</span>
+            Your cart <span className="text-xs leading-none font-medium text-ink-3">({count} items)</span>
           </b>
         </DrawerHeader>
         <FreeDeliveryProgress subtotal={subtotal} />

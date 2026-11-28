@@ -5,4 +5,4 @@ export const footerItemClass =
   "flex w-fit items-center gap-2.5 text-[13.5px] text-ink-3 no-underline transition-colors duration-150 ease-[ease]";
 
 export const footerColumnClass =
-  "flex flex-col gap-3 max-[900px]:gap-0 max-[900px]:border-t max-[900px]:border-[#f1ece8]";
+  "flex flex-col gap-3 max-[900px]:gap-0 max-[900px]:border-t max-[900px]:border-store-line-soft";

@@ -11,12 +11,12 @@ type CartSummaryProps = {
 
 export function CartSummary({ subtotal, onNavigate }: CartSummaryProps) {
   return (
-    <div className="flex flex-col gap-2.5 border-t border-[#f0ebe6] bg-white px-5 py-[18px]">
+    <div className="flex flex-col gap-2.5 border-t border-store-line bg-white px-5 py-[18px]">
       <div className="flex items-center justify-between">
         <span className="text-[12.5px] text-ink-3">Subtotal</span>
         <b className="font-heading text-xl leading-none font-bold">{formatTaka(subtotal)}</b>
       </div>
-      <span className="text-xs text-ink-3">
+      <span className="text-xs leading-normal text-ink-3">
         Delivery {formatTaka(DEFAULT_DELIVERY_AREA.fee)} to {DEFAULT_DELIVERY_AREA.name} · calculated at checkout. Cash
         on delivery available.
       </span>

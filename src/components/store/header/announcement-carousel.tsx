@@ -13,7 +13,7 @@ function ArrowButton({ icon, label, onClick }: { icon: IconName; label: string; 
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="flex size-6 flex-none items-center justify-center rounded-[6px] bg-white/8 text-[#f3e3da] hover:bg-white/18"
+      className="flex size-6 flex-none items-center justify-center rounded-[6px] bg-white/8 text-store-ann-text hover:bg-white/18"
     >
       <Icon name={icon} size={14} strokeWidth={1.8} />
     </button>

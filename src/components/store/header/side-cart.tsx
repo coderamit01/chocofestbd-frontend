@@ -14,9 +14,9 @@ export function SideCart() {
       type="button"
       aria-label={`Open cart, ${countText}, ${subtotalText}`}
       onClick={() => openPanel("cart")}
-      className="group fixed top-1/2 right-0 z-[46] flex w-[84px] -translate-y-1/2 flex-col overflow-hidden rounded-l-[14px] p-0 font-sans shadow-[0_14px_30px_-10px_rgba(61,17,4,0.45)] transition-[width,box-shadow] duration-200 hover:w-[92px] hover:shadow-[0_18px_36px_-10px_rgba(61,17,4,0.55)] focus-visible:shadow-[0_0_0_4px_rgba(238,86,21,0.35)] max-[900px]:hidden"
+      className="group fixed top-1/2 right-0 z-[46] flex w-[84px] -translate-y-1/2 flex-col overflow-hidden rounded-l-[14px] p-0 font-sans shadow-store-side transition-[width,box-shadow] duration-200 hover:w-[92px] hover:shadow-store-side-hover focus-visible:shadow-store-ring-lg max-[900px]:hidden"
     >
-      <span className="flex flex-col items-center gap-1 bg-[linear-gradient(180deg,#ff7a2f,#ee5615)] px-1.5 pt-3 pb-2.5 text-white">
+      <span className="flex flex-col items-center gap-1 bg-linear-to-b from-brand-light to-brand px-1.5 pt-3 pb-2.5 text-white">
         <Icon name="bag" size={30} strokeWidth={2} className="group-hover:animate-bag-wiggle" />
         <b className="text-[13.5px] leading-none font-bold whitespace-nowrap">{countText}</b>
       </span>

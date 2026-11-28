@@ -8,7 +8,7 @@ import { StoreLogo } from "./store-logo";
 
 export function MainBar() {
   return (
-    <div className="border-b border-[#f0ebe6] bg-white">
+    <div className="border-b border-store-line bg-white">
       <Container className="flex h-[84px] items-center gap-7 max-[900px]:h-16 max-[900px]:gap-1">
         <MenuToggle />
         <StoreLogo />

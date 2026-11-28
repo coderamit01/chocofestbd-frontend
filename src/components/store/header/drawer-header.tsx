@@ -15,7 +15,7 @@ export function DrawerHeader({ children, closeLabel, onClose, closeRef, classNam
   return (
     <div
       className={cn(
-        "flex items-center justify-between border-b border-[#f0ebe6] font-heading text-lg leading-none font-semibold",
+        "flex items-center justify-between border-b border-store-line font-heading text-lg leading-none font-semibold",
         className,
       )}
     >

@@ -22,7 +22,7 @@ export function SearchScopeSelect({ scopes, value, onChange, onOpen }: SearchSco
   const current = scopes.find((scope) => scope.value === value) ?? scopes[0];
 
   return (
-    <div ref={ref} className="relative h-full flex-none border-r border-[#ece5df]">
+    <div ref={ref} className="relative h-full flex-none border-r border-store-field-line">
       <button
         type="button"
         aria-label="Search in"
@@ -32,7 +32,7 @@ export function SearchScopeSelect({ scopes, value, onChange, onOpen }: SearchSco
           if (!open) onOpen?.();
           setOpen(!open);
         }}
-        className="select-chevron h-full w-full min-w-[150px] truncate rounded-l-[12px] bg-transparent pr-[34px] pl-4 text-left font-sans text-[13.5px] leading-none font-medium text-ink-2"
+        className="h-full w-full min-w-[150px] truncate rounded-l-[12px] bg-transparent pr-[34px] pl-4 text-left font-sans text-[13.5px] leading-none font-medium text-ink-2"
       >
         {current.label}
       </button>

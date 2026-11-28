@@ -11,7 +11,7 @@ export function SideDrawer({ side, className, ...props }: SideDrawerProps) {
       role="dialog"
       aria-modal="true"
       className={cn(
-        "fixed top-0 bottom-0 z-[70] flex max-w-[92vw] flex-col bg-white shadow-[0_0_60px_rgba(34,21,16,0.25)]",
+        "fixed top-0 bottom-0 z-[70] flex max-w-[92vw] flex-col bg-white shadow-store-drawer",
         side === "right" ? "right-0 w-[420px] animate-slide-in-right" : "left-0 w-[330px] animate-slide-in-left",
         className,
       )}

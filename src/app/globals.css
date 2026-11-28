@@ -624,6 +624,61 @@
   }
 }
 
+@theme {
+  --color-brand-light: #ff7a2f;
+  --color-store-line: #f0ebe6;
+  --color-store-line-soft: #f1ece8;
+  --color-store-line-faint: #f4efeb;
+  --color-store-dash: #ebe3dd;
+  --color-store-field: #faf8f6;
+  --color-store-field-line: #ece5df;
+  --color-store-panel: #fcfaf8;
+  --color-store-cream: #fff8f3;
+  --color-store-cream-line: #f6e3d6;
+  --color-store-text: #3f3531;
+  --color-store-muted: #8a7f79;
+  --color-store-label: #9b908a;
+  --color-store-link: #6b605a;
+  --color-store-faint: #c9bdb5;
+  --color-store-remove: #b0a59f;
+  --color-store-remove-soft: #fdeeec;
+  --color-store-ann-text: #f3e3da;
+  --color-store-ann-hover: #ffb487;
+  --color-store-promo-text: #ffe7d8;
+  --color-store-track: #ffe1cf;
+  --color-store-free-text: #7a2c0a;
+  --color-store-chip-hover: #ffc9a8;
+  --color-store-thumb: #4a1607;
+  --color-store-thumb-2: #6b2a12;
+
+  --shadow-store-nav: 0 6px 16px -14px rgb(61 17 4 / 35%);
+  --shadow-store-pop: 0 24px 48px -16px rgb(61 17 4 / 28%), 0 0 0 1px var(--color-store-line);
+  --shadow-store-mega: 0 30px 60px -20px rgb(61 17 4 / 35%), 0 0 0 1px var(--color-store-line);
+  --shadow-store-drawer: 0 0 60px rgb(34 21 16 / 25%);
+  --shadow-store-side: 0 14px 30px -10px rgb(61 17 4 / 45%);
+  --shadow-store-side-hover: 0 18px 36px -10px rgb(61 17 4 / 55%);
+  --shadow-store-bnav: 0 -6px 20px -12px rgb(61 17 4 / 25%);
+  --shadow-store-btn: 0 10px 20px -10px rgb(238 86 21 / 70%);
+  --shadow-store-raise: 0 1px 3px rgb(34 21 16 / 6%);
+  --shadow-store-card: 0 1px 2px rgb(61 17 4 / 5%);
+  --shadow-store-field-focus: 0 0 0 4px rgb(238 86 21 / 12%);
+  --shadow-store-ring: 0 0 0 3px rgb(238 86 21 / 28%);
+  --shadow-store-ring-lg: 0 0 0 4px rgb(238 86 21 / 35%);
+}
+
+@utility store-grid-band {
+  background-color: var(--color-store-cream);
+  background-image:
+    linear-gradient(rgb(238 86 21 / 13%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(238 86 21 / 13%) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: -1px -1px;
+}
+
+@utility store-grid-vignette {
+  background: radial-gradient(ellipse at center, transparent 55%, rgb(255 248 243 / 70%) 100%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;

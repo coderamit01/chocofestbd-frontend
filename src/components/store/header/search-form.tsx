@@ -69,8 +69,8 @@ export function SearchForm({ scopes, withSuggestions = false, autoFocus, classNa
         action={STORE_ROUTES.search}
         onSubmit={close}
         className={cn(
-          "relative flex h-[50px] items-center rounded-[14px] border-[1.5px] border-[#ece5df] bg-[#faf8f6] transition-[border-color,box-shadow,background-color] duration-150 focus-within:border-brand focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(238,86,21,0.12)]",
-          showSuggestions && "z-[55]",
+          "relative flex h-[50px] items-center rounded-[14px] border-[1.5px] border-store-field-line bg-store-field transition-[border-color,box-shadow,background-color] duration-150 focus-within:border-brand focus-within:bg-white focus-within:shadow-store-field-focus",
+          withSuggestions && "z-[55]",
         )}
       >
         {scopes && (

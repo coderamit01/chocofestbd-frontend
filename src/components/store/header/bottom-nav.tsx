@@ -22,7 +22,7 @@ export function BottomNav({ items, pathname }: BottomNavProps) {
   return (
     <nav
       aria-label="Quick links"
-      className="fixed right-0 bottom-0 left-0 z-[45] hidden h-16 items-center justify-around border-t border-[#f0ebe6] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_-12px_rgba(61,17,4,0.25)] max-[900px]:flex"
+      className="fixed right-0 bottom-0 left-0 z-[45] hidden h-16 items-center justify-around border-t border-store-line bg-white pb-[env(safe-area-inset-bottom)] shadow-store-bnav max-[900px]:flex"
     >
       {items.map((item) => {
         const content = (
@@ -39,7 +39,7 @@ export function BottomNav({ items, pathname }: BottomNavProps) {
               key={item.label}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={cn(ITEM_CLASS, active ? "text-brand hover:text-brand" : "text-[#8a7f79] hover:text-[#8a7f79]")}
+              className={cn(ITEM_CLASS, active ? "text-brand hover:text-brand" : "text-store-muted hover:text-store-muted")}
             >
               {content}
               {item.label}
@@ -55,7 +55,7 @@ export function BottomNav({ items, pathname }: BottomNavProps) {
             aria-label={item.action === "cart" ? `${item.label}, ${count} items` : item.label}
             aria-expanded={panel === action}
             onClick={() => openPanel(action)}
-            className={cn(ITEM_CLASS, "text-[#8a7f79]")}
+            className={cn(ITEM_CLASS, "text-store-muted")}
           >
             {content}
             {item.label}

@@ -6,12 +6,13 @@ import type {
   FooterSocial,
   FooterTrustItem,
 } from "@/types/store-footer";
+import { STORE_HOTLINE } from "./store-header";
 
 export const STORE_WHATSAPP_URL = "https://wa.me/8801711223344";
 
 export const FOOTER_TAGLINE = "Authentic imported chocolates and gifts, delivered fresh across Bangladesh.";
 
-export const FOOTER_COPYRIGHT = "© 2026 ChocoFest BD";
+export const FOOTER_BRAND_NAME = "ChocoFest BD";
 
 export const FOOTER_DEVELOPER = "Amit";
 
@@ -70,10 +71,10 @@ export const FOOTER_LINK_GROUPS: FooterLinkGroup[] = [
 ];
 
 export const FOOTER_CONTACT_ITEMS: FooterContactItem[] = [
-  { label: "01711-223344", icon: "phone", href: "tel:01711223344" },
+  { label: STORE_HOTLINE.display, icon: "phone", href: STORE_HOTLINE.href },
   { label: "WhatsApp us", icon: "whatsapp", href: STORE_WHATSAPP_URL, external: true },
   { label: "hello@chocofestbd.com", icon: "send", href: "mailto:hello@chocofestbd.com" },
-  { label: "10 AM – 10 PM, every day", icon: "clock" },
+  { label: `${STORE_HOTLINE.hours}, every day`, icon: "clock" },
 ];
 
 export const FOOTER_LEGAL_LINKS: FooterLink[] = [

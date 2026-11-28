@@ -10,7 +10,7 @@ export function Scrim({ onClick, className }: ScrimProps) {
     <div
       aria-hidden="true"
       onClick={onClick}
-      className={cn("fixed inset-0 z-50 animate-fade bg-[rgba(34,21,16,0.35)]", className)}
+      className={cn("fixed inset-0 z-50 animate-fade bg-ink/35", className)}
     />
   );
 }

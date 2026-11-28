@@ -22,7 +22,7 @@ export function MegaCategoryPanel({ category, onNavigate }: MegaCategoryPanelPro
                 key={link.label}
                 href={link.href}
                 onClick={onNavigate}
-                className="text-[13.5px] text-[#6b605a] hover:text-brand"
+                className="text-[13.5px] text-store-link hover:text-brand"
               >
                 {link.label}
               </Link>
@@ -33,13 +33,13 @@ export function MegaCategoryPanel({ category, onNavigate }: MegaCategoryPanelPro
       <Link
         href={promo.href}
         onClick={onNavigate}
-        className="flex flex-col gap-1.5 self-stretch rounded-xl bg-[linear-gradient(160deg,#ff7a2f,#ee5615_60%,#c2410c)] p-[18px] text-white hover:text-white"
+        className="flex flex-col gap-1.5 self-stretch rounded-xl bg-linear-160 from-brand-light via-brand via-60% to-brand-press p-[18px] text-white hover:text-white"
       >
         <span className="self-start rounded-full bg-white/20 px-2 py-[5px] font-sans text-[12.5px] leading-none font-semibold tracking-[0.06em] text-white uppercase">
           {promo.tag}
         </span>
         <b className="font-heading text-[19px] leading-[1.2] font-bold">{promo.title}</b>
-        <span className="text-[12.5px] text-[#ffe7d8]">{promo.subtitle}</span>
+        <span className="text-[12.5px] text-store-promo-text">{promo.subtitle}</span>
         <span className="mt-auto inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-white">
           Shop now
           <Icon name="arrowRight" size={15} strokeWidth={1.8} />

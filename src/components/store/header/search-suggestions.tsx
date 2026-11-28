@@ -23,7 +23,7 @@ function PopularSearches({ onPickTerm }: Pick<SearchSuggestionsProps, "onPickTer
             key={term}
             type="button"
             onClick={() => onPickTerm(term)}
-            className="inline-flex h-[34px] items-center gap-1.5 rounded-full border border-line bg-white px-3.5 font-sans text-[13px] leading-none font-medium text-[#3f3531] hover:border-[#ffc9a8] hover:bg-brand-50 hover:text-brand-text"
+            className="inline-flex h-[34px] items-center gap-1.5 rounded-full border border-line bg-white px-3.5 font-sans text-[13px] leading-none font-medium text-store-text hover:border-store-chip-hover hover:bg-brand-50 hover:text-brand-text"
           >
             <Icon name="trend" size={13} strokeWidth={1.8} />
             {term}
@@ -43,12 +43,12 @@ function ProductSuggestion({ product, onNavigate }: { product: StoreProduct; onN
     >
       <ProductThumb color={product.color} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-sm font-medium text-ink">{product.name}</span>
-        <span className="text-xs text-ink-3">{product.brand}</span>
+        <span className="truncate text-sm leading-normal font-medium text-ink">{product.name}</span>
+        <span className="text-xs leading-normal text-ink-3">{product.brand}</span>
       </span>
       <span className="flex flex-col items-end gap-0.5">
         <b className="font-heading text-[15px] leading-none font-bold text-ink">{formatTaka(product.price)}</b>
-        {product.oldPrice && <s className="text-xs text-ink-3">{formatTaka(product.oldPrice)}</s>}
+        {product.oldPrice && <s className="text-xs leading-normal text-ink-3">{formatTaka(product.oldPrice)}</s>}
       </span>
     </Link>
   );
@@ -63,7 +63,7 @@ function ProductResults({ query, products, onNavigate }: Omit<SearchSuggestionsP
       ))}
       {products.length === 0 && (
         <p className="m-0 px-1 py-2 text-[12.5px] text-ink-3">
-          No products match “{query}”. Try a brand like <b className="font-semibold">Ferrero</b>.
+          No products match “{query}”. Try a brand like <b className="font-bold">Ferrero</b>.
         </p>
       )}
       <Link
@@ -80,7 +80,7 @@ function ProductResults({ query, products, onNavigate }: Omit<SearchSuggestionsP
 
 export function SearchSuggestions({ query, products, onPickTerm, onNavigate }: SearchSuggestionsProps) {
   return (
-    <div className="absolute top-[calc(100%+8px)] right-0 left-0 z-[55] animate-drop rounded-xl bg-white p-3.5 shadow-[0_24px_48px_-16px_rgba(61,17,4,0.28),0_0_0_1px_#f0ebe6]">
+    <div className="absolute top-[calc(100%+8px)] right-0 left-0 z-[55] animate-drop rounded-xl bg-white p-3.5 shadow-store-pop">
       {query ? (
         <ProductResults query={query} products={products} onNavigate={onNavigate} />
       ) : (

@@ -43,7 +43,7 @@ export function CategoryMegaMenu({ categories }: CategoryMegaMenuProps) {
       {open && (
         <div
           id="store-mega-menu"
-          className="absolute top-full left-0 z-[60] grid w-[880px] animate-drop grid-cols-[280px_1fr] overflow-hidden rounded-b-2xl bg-white shadow-[0_30px_60px_-20px_rgba(61,17,4,0.35),0_0_0_1px_#f0ebe6]"
+          className="absolute top-full left-0 z-[60] grid w-[880px] animate-drop grid-cols-[280px_1fr] overflow-hidden rounded-b-2xl bg-white shadow-store-mega"
         >
           <MegaCategoryList categories={categories} activeIndex={activeIndex} onSelect={setActiveIndex} />
           <MegaCategoryPanel category={categories[activeIndex]} onNavigate={close} />

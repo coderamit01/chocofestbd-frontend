@@ -17,7 +17,7 @@ export function VoiceSearchButton({ listening, onClick }: VoiceSearchButtonProps
       onClick={onClick}
       className={cn(
         "relative mr-1 flex size-10 flex-none items-center justify-center rounded-[11px] transition-colors duration-150",
-        listening ? "bg-brand text-white" : "text-[#8a7f79] hover:bg-brand-50 hover:text-brand",
+        listening ? "bg-brand text-white" : "text-store-muted hover:bg-brand-50 hover:text-brand",
       )}
     >
       <Icon name="mic" size={20} strokeWidth={1.9} />

@@ -33,12 +33,12 @@ export function MobileMenu() {
         <Link
           href={STORE_ROUTES.login}
           onClick={closePanel}
-          className="flex items-center gap-3 rounded-xl bg-[#fff8f3] p-3 text-ink hover:text-ink"
+          className="flex items-center gap-3 rounded-xl bg-store-cream p-3 text-ink hover:text-ink"
         >
           <CategoryTile icon="user" tone="brand" size={44} />
           <span className="flex flex-col gap-0.5">
-            <b className="font-semibold">Sign in or create account</b>
-            <span className="text-xs text-ink-3">Track orders &amp; save addresses</span>
+            <b className="font-bold">Sign in or create account</b>
+            <span className="text-xs leading-normal text-ink-3">Track orders &amp; save addresses</span>
           </span>
         </Link>
 
@@ -51,7 +51,7 @@ export function MobileMenu() {
               key={link.href}
               href={link.href}
               onClick={closePanel}
-              className="flex items-center gap-3 border-t border-[#f4efeb] px-1 py-3 font-sans text-[14.5px] leading-none font-medium text-ink hover:text-ink"
+              className="flex items-center gap-3 border-t border-store-line-faint px-1 py-3 font-sans text-[14.5px] leading-none font-medium text-ink hover:text-ink"
             >
               <Icon name={link.icon} size={18} strokeWidth={1.8} />
               {link.label}
@@ -60,7 +60,7 @@ export function MobileMenu() {
           ))}
         </div>
 
-        <div className="mt-auto flex items-center justify-between gap-2.5 border-t border-[#f0ebe6] pt-3">
+        <div className="mt-auto flex items-center justify-between gap-2.5 border-t border-store-line pt-3">
           <Link
             href={STORE_ROUTES.trackOrder}
             onClick={closePanel}

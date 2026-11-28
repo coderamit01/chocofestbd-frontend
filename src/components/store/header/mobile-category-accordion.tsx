@@ -34,7 +34,7 @@ export function MobileCategoryAccordion({ categories, onNavigate }: MobileCatego
               <span
                 className={cn(
                   "inline-flex transition-transform duration-200",
-                  open ? "rotate-180 text-brand" : "text-[#9b908a]",
+                  open ? "rotate-180 text-brand" : "text-store-label",
                 )}
               >
                 <Icon name="chevronDown" size={16} strokeWidth={1.8} />
@@ -47,7 +47,7 @@ export function MobileCategoryAccordion({ categories, onNavigate }: MobileCatego
                     key={link.label}
                     href={link.href}
                     onClick={onNavigate}
-                    className="py-2 text-sm text-[#6b605a] hover:text-[#6b605a]"
+                    className="py-2 text-sm leading-normal text-store-link hover:text-store-link"
                   >
                     {link.label}
                   </Link>

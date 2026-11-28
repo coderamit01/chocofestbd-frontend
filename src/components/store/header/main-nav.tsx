@@ -9,7 +9,7 @@ export function MainNav() {
   return (
     <nav
       aria-label="Shop"
-      className="border-b border-[#f0ebe6] bg-white shadow-[0_6px_16px_-14px_rgba(61,17,4,0.35)] max-[900px]:hidden"
+      className="border-b border-store-line bg-white shadow-store-nav max-[900px]:hidden"
     >
       <Container className="relative flex h-14 items-center gap-6">
         <CategoryMegaMenu categories={STORE_CATEGORIES} />

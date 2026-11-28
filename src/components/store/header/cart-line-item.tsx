@@ -13,11 +13,11 @@ type CartLineItemProps = {
 export function CartLineItem({ line, onQuantityChange, onRemove }: CartLineItemProps) {
   const { product, quantity } = line;
   return (
-    <div className="flex items-start gap-3 border-b border-dashed border-[#ebe3dd] py-3.5">
+    <div className="flex items-start gap-3 border-b border-dashed border-store-dash py-3.5">
       <ProductThumb color={product.color} className="size-16" />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="truncate text-sm font-medium text-ink">{product.name}</span>
-        <span className="text-xs text-ink-3">
+        <span className="truncate text-sm leading-normal font-medium text-ink">{product.name}</span>
+        <span className="text-xs leading-normal text-ink-3">
           {product.brand} · {formatTaka(product.price)}
         </span>
         <span className="flex items-center justify-between gap-2">
@@ -31,7 +31,7 @@ export function CartLineItem({ line, onQuantityChange, onRemove }: CartLineItemP
         type="button"
         aria-label={`Remove ${product.name}`}
         onClick={onRemove}
-        className="flex size-8 flex-none items-center justify-center rounded-sm text-[#b0a59f] hover:bg-[#fdeeec] hover:text-danger"
+        className="flex size-8 flex-none items-center justify-center rounded-sm text-store-remove hover:bg-store-remove-soft hover:text-danger"
       >
         <Icon name="trash" size={16} strokeWidth={1.8} />
       </button>

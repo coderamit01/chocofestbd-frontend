@@ -23,7 +23,7 @@ export function FooterLinkColumn({ id, heading, links, open, onToggle }: FooterL
         {heading}
         <span
           className={cn(
-            "hidden text-[#9b908a] transition-transform duration-200 ease-[ease] max-[900px]:inline-flex",
+            "hidden text-store-label transition-transform duration-200 ease-[ease] max-[900px]:inline-flex",
             open && "rotate-180 text-brand",
           )}
         >
