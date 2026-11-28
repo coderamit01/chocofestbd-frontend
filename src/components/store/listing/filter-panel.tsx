@@ -47,7 +47,6 @@ export function FilterPanel({ filters, variant }: FilterPanelProps) {
             key={group.key}
             title={group.title}
             note={selected ? `${selected} selected` : undefined}
-            defaultOpen={group.defaultOpen}
             variant={variant}
             bodyClassName={cn(
               "flex pb-3",

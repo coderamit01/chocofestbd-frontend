@@ -1,31 +1,31 @@
-import { STORE_PRODUCTS } from "@/config/store-products";
-import { brandProducts, recommendedProducts, topRatedProducts } from "@/lib/store-rails";
 import type { HomeRail, HomeReview } from "@/types/store-home-rail";
+
+const HOME_RAIL_LIMIT = 12;
 
 export const NEW_ARRIVALS_RAIL: HomeRail = {
   id: "new-arrivals",
   title: "New arrivals",
   prevLabel: "Scroll left",
   nextLabel: "Scroll right",
-  products: STORE_PRODUCTS,
+  query: { sortBy: "newest", limit: HOME_RAIL_LIMIT },
 };
 
 export const LINDT_RAIL: HomeRail = {
   id: "lindt-collections",
   title: "Lindt Collections",
-  more: { href: "/brand/lindt", label: "View all Lindt" },
+  more: { href: "/category/lindt", label: "View all Lindt" },
   prevLabel: "Previous Lindt products",
   nextLabel: "Next Lindt products",
-  products: brandProducts(STORE_PRODUCTS, "Lindt"),
+  query: { category: "lindt", limit: HOME_RAIL_LIMIT },
 };
 
 export const KITKAT_RAIL: HomeRail = {
   id: "kitkat-collections",
   title: "Kitkat Collections",
-  more: { href: "/brand/kitkat", label: "View all" },
+  more: { href: "/category/kitkat", label: "View all" },
   prevLabel: "Previous trending products",
   nextLabel: "Next trending products",
-  products: topRatedProducts(STORE_PRODUCTS, "Lindt"),
+  query: { category: "kitkat", limit: HOME_RAIL_LIMIT },
 };
 
 export const RECOMMENDED_RAIL: HomeRail = {
@@ -34,7 +34,8 @@ export const RECOMMENDED_RAIL: HomeRail = {
   more: { href: "/shop", label: "View all" },
   prevLabel: "Previous recommended products",
   nextLabel: "Next recommended products",
-  products: recommendedProducts(STORE_PRODUCTS),
+  query: { isFeatured: true, inStock: true, limit: HOME_RAIL_LIMIT },
+  fallbackQuery: { sortBy: "rating", inStock: true, limit: HOME_RAIL_LIMIT },
 };
 
 export const REVIEWS_HEADING = {

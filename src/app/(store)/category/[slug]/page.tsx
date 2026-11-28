@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ListingPage } from "@/components/store/listing/listing-page";
+import { BrandListing } from "@/components/store/listing/brand-listing";
+import { CategoryListing } from "@/components/store/listing/category-listing";
 import { ListingSkeleton } from "@/components/store/listing/listing-skeleton";
-import { buildListing, getListingScope, listingParam, listingScopeSlugs } from "@/lib/store-listing";
+import { categoryHref } from "@/config/store-categories";
+import { LISTING_NOT_FOUND_TITLE } from "@/config/store-listing";
+import { listingMetadata, listingTitle } from "@/lib/store-listing";
+import { getStoreBrand } from "@/services/store-brand.service";
+import { getStoreCategory } from "@/services/store-category.service";
 import type { ListingSearchParams } from "@/types/store-listing";
 
 type CategoryPageProps = {
@@ -11,35 +16,32 @@ type CategoryPageProps = {
   searchParams: Promise<ListingSearchParams>;
 };
 
-export function generateStaticParams() {
-  return listingScopeSlugs().map((slug) => ({ slug }));
+async function resolveListing(slug: string) {
+  const category = await getStoreCategory(slug);
+  if (category) return { category, brand: null };
+  return { category: null, brand: await getStoreBrand(slug) };
 }
 
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
-  const scope = getListingScope((await params).slug);
-  return { title: `${scope?.title ?? "Category not found"} | Chocofest BD` };
+  const { category, brand } = await resolveListing((await params).slug);
+  const subject = category ?? brand;
+  if (!subject) return { title: listingTitle(LISTING_NOT_FOUND_TITLE) };
+  return listingMetadata({ title: subject.name, ...subject });
 }
 
-async function CategoryListing({ params, searchParams }: CategoryPageProps) {
+async function CategoryContent({ params, searchParams }: CategoryPageProps) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
-  const scope = getListingScope(slug);
-  if (!scope) notFound();
+  const { category, brand } = await resolveListing(slug);
 
-  const path = `/category/${slug}`;
-  const subScope = getListingScope(listingParam(query.filter));
-  const sub = subScope && subScope.slug !== slug ? subScope : undefined;
-  const result = buildListing({ path, params: query, scope });
-  const breadcrumbs = sub
-    ? [{ label: "Home", href: "/" }, { label: scope.title, href: path }, { label: sub.title }]
-    : [{ label: "Home", href: "/" }, { label: scope.title }];
-
-  return <ListingPage title={sub?.title ?? scope.title} breadcrumbs={breadcrumbs} result={result} />;
+  if (category) return <CategoryListing category={category} params={query} />;
+  if (brand) return <BrandListing brand={brand} path={categoryHref(brand.slug)} params={query} />;
+  notFound();
 }
 
 export default function CategoryPage(props: CategoryPageProps) {
   return (
     <Suspense fallback={<ListingSkeleton />}>
-      <CategoryListing {...props} />
+      <CategoryContent {...props} />
     </Suspense>
   );
 }

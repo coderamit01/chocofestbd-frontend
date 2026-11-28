@@ -1,6 +1,6 @@
-import { CHECKOUT_FORM_ID } from "@/components/store/checkout/contact-address-form";
 import { MobileStickyBar } from "@/components/store/ui/mobile-sticky-bar";
 import { StoreButton } from "@/components/store/ui/store-button";
+import { CHECKOUT_FORM_ID } from "@/config/store-checkout";
 
 type CheckoutStickyBarProps = {
   paymentName: string;

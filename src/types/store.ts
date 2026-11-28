@@ -27,12 +27,17 @@ export type MegaPromo = {
   href: string;
 };
 
+export type CategoryTileStyle = {
+  icon: IconName;
+  tone: TileTone;
+};
+
 export type StoreCategory = {
   name: string;
   href: string;
   icon: IconName;
   tone: TileTone;
-  count: number;
+  count?: number;
   groups: MegaGroup[];
   promo: MegaPromo;
 };
@@ -40,26 +45,6 @@ export type StoreCategory = {
 export type SearchScope = {
   value: string;
   label: string;
-};
-
-export type StoreProduct = {
-  id: number;
-  name: string;
-  brand: string;
-  price: number;
-  oldPrice?: number;
-  color: string;
-  href: string;
-};
-
-export type CartLine = {
-  product: StoreProduct;
-  quantity: number;
-};
-
-export type DeliveryArea = {
-  name: string;
-  fee: number;
 };
 
 export type BottomNavItem = {

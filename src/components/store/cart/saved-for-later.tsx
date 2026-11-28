@@ -1,11 +1,11 @@
 import { ProductThumb } from "@/components/store/ui/product-thumb";
 import { StoreButton } from "@/components/store/ui/store-button";
 import { formatTaka } from "@/lib/utils";
-import type { StoreProduct } from "@/types/store-product";
+import type { ProductSummary } from "@/types/store-product";
 
 type SavedForLaterProps = {
-  products: StoreProduct[];
-  onMove: (productId: number) => void;
+  products: ProductSummary[];
+  onMove: (productId: string) => void;
 };
 
 export function SavedForLater({ products, onMove }: SavedForLaterProps) {

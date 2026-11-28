@@ -8,9 +8,9 @@ const COLUMNS = ["Product", "Price", "Quantity", "Total"];
 type CartItemsBoxProps = {
   lines: CartLine[];
   removedName?: string;
-  onQuantity: (productId: number, quantity: number) => void;
-  onRemove: (productId: number) => void;
-  onSave: (productId: number) => void;
+  onQuantity: (productId: string, quantity: number) => void;
+  onRemove: (productId: string) => void;
+  onSave: (productId: string) => void;
   onUndo: () => void;
 };
 

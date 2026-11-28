@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/shared/icon";
-import { CHECKOUT_FORM_ID } from "@/components/store/checkout/contact-address-form";
 import { StoreButton } from "@/components/store/ui/store-button";
+import { CHECKOUT_FORM_ID } from "@/config/store-checkout";
 
 type PlaceOrderPanelProps = {
   label: string;

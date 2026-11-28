@@ -1,7 +1,8 @@
-import { STORE_ROUTES, WISHLIST_COUNT } from "@/config/store-header";
+import { STORE_ROUTES } from "@/config/store-header";
 import { CartAction } from "./cart-action";
 import { HeaderActionLink } from "./header-action";
 import { MobileSearchToggle } from "./mobile-search-toggle";
+import { WishlistAction } from "./wishlist-action";
 
 export function HeaderActions() {
   return (
@@ -9,13 +10,7 @@ export function HeaderActions() {
       <MobileSearchToggle />
       <HeaderActionLink href={STORE_ROUTES.trackOrder} icon="truck" label="Track order" />
       <HeaderActionLink href={STORE_ROUTES.login} icon="user" label="Sign in" />
-      <HeaderActionLink
-        href={STORE_ROUTES.wishlist}
-        icon="heart"
-        label="Wishlist"
-        badge={WISHLIST_COUNT}
-        aria-label={`Wishlist, ${WISHLIST_COUNT} items`}
-      />
+      <WishlistAction />
       <CartAction />
     </div>
   );

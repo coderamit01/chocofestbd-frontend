@@ -1,11 +1,13 @@
 "use client";
 
 import { Icon } from "@/components/shared/icon";
+import { useCartSummary } from "@/hooks/use-store-cart";
 import { formatTaka } from "@/lib/utils";
 import { useHeader } from "./header-provider";
 
 export function SideCart() {
-  const { count, subtotal, openPanel } = useHeader();
+  const { openPanel } = useHeader();
+  const { count, subtotal } = useCartSummary();
   const countText = `${count} ${count === 1 ? "item" : "items"}`;
   const subtotalText = formatTaka(subtotal);
 

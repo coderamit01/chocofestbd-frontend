@@ -2,10 +2,12 @@ import { BestSellingCard } from "@/components/store/home/best-selling-card";
 import { HomeSection } from "@/components/store/home/home-section";
 import { SectionTitle } from "@/components/store/home/section-heading";
 import { BEST_SELLING } from "@/config/store-home";
-import { bestSellingProducts } from "@/lib/store-home-products";
+import { getBestSellingProducts } from "@/lib/store-home-products";
 
-export function BestSelling() {
-  const products = bestSellingProducts(BEST_SELLING.count);
+export async function BestSelling() {
+  const products = await getBestSellingProducts();
+
+  if (!products.length) return null;
 
   return (
     <HomeSection>

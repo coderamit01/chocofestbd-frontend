@@ -1,13 +1,15 @@
 import { PageContainer } from "@/components/store/ui/page-container";
 import { PageSection } from "@/components/store/ui/page-section";
 import { ProductGrid } from "@/components/store/ui/product-grid";
-import { NOT_FOUND_LINKS } from "@/config/store-not-found";
-import { getNotFoundPicks } from "@/lib/store-not-found";
+import { NOT_FOUND_LINKS, NOT_FOUND_PICK_LIMIT } from "@/config/store-not-found";
+import { getStoreProducts } from "@/services/store-product.service";
 import { NotFoundDigits } from "./not-found-digits";
 import { NotFoundLinks } from "./not-found-links";
 import { NotFoundSearch } from "./not-found-search";
 
-export function StoreNotFound() {
+export async function StoreNotFound() {
+  const picks = await getStoreProducts({ sortBy: "popular", limit: NOT_FOUND_PICK_LIMIT });
+
   return (
     <PageContainer page>
       <section className="flex flex-col items-center gap-3.5 pt-10 pb-2.5 text-center leading-[normal]">
@@ -21,9 +23,11 @@ export function StoreNotFound() {
         <NotFoundSearch />
         <NotFoundLinks links={NOT_FOUND_LINKS} />
       </section>
-      <PageSection title="Popular right now">
-        <ProductGrid products={getNotFoundPicks()} />
-      </PageSection>
+      {picks.length > 0 && (
+        <PageSection title="Popular right now">
+          <ProductGrid products={picks} />
+        </PageSection>
+      )}
     </PageContainer>
   );
 }

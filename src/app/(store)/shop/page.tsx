@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ListingPage } from "@/components/store/listing/listing-page";
+import { ListingLoader } from "@/components/store/listing/listing-loader";
 import { ListingSkeleton } from "@/components/store/listing/listing-skeleton";
 import { LISTING_ALL_TITLE, LISTING_SEARCH_TITLE } from "@/config/store-listing";
-import { buildListing, getListingScope, listingParam } from "@/lib/store-listing";
+import { listingFacets, listingParam, listingTitle } from "@/lib/store-listing";
+import { getStoreBrands } from "@/services/store-brand.service";
+import { getStoreCategoryTree } from "@/services/store-category.service";
 import type { ListingSearchParams } from "@/types/store-listing";
 
 type ShopPageProps = {
@@ -12,17 +14,27 @@ type ShopPageProps = {
 
 export async function generateMetadata({ searchParams }: ShopPageProps): Promise<Metadata> {
   const query = listingParam((await searchParams).q);
-  return { title: query ? `Search results for “${query}” | Chocofest BD` : "Shop all products | Chocofest BD" };
+  return { title: listingTitle(query ? `Search results for “${query}”` : "Shop all products") };
 }
 
 async function ShopListing({ searchParams }: ShopPageProps) {
-  const params = await searchParams;
-  const result = buildListing({ path: "/shop", params });
-  const title = result.query
-    ? LISTING_SEARCH_TITLE
-    : (getListingScope(listingParam(params.category))?.title ?? LISTING_ALL_TITLE);
+  const [params, categories, brands] = await Promise.all([searchParams, getStoreCategoryTree(), getStoreBrands()]);
+  const facets = listingFacets({
+    categoryParam: "category",
+    categories,
+    brands: brands.filter((brand) => brand.productCount > 0),
+  });
+  const category = categories.find((item) => item.slug === listingParam(params.category));
+  const title = listingParam(params.q) ? LISTING_SEARCH_TITLE : (category?.name ?? LISTING_ALL_TITLE);
 
-  return <ListingPage title={title} breadcrumbs={[{ label: "Home", href: "/" }, { label: title }]} result={result} />;
+  return (
+    <ListingLoader
+      scope={{ path: "/shop", query: {}, facets }}
+      params={params}
+      title={title}
+      breadcrumbs={[{ label: "Home", href: "/" }, { label: title }]}
+    />
+  );
 }
 
 export default function ShopPage({ searchParams }: ShopPageProps) {

@@ -1,18 +1,63 @@
-import { STORE_PRODUCTS } from "@/config/store-products";
-import type { TrackLine } from "@/types/store-order";
+import { BD_PHONE_PATTERN } from "@/config/store-account";
+import { TRACK_HEADLINES, TRACK_STAGES, TRACK_UPDATE_TITLES } from "@/config/store-track";
+import { methodLabel } from "@/lib/order-display";
+import { isActiveOrder, toOrderItem } from "@/lib/store-account";
+import { formatTaka } from "@/lib/utils";
+import type { OrderStatus } from "@/types/status";
+import type { ServerTrackedOrder, TrackedOrder, TrackStage, TrackUpdate } from "@/types/store-order";
 
-const ORDER_NUMBER_PATTERN = /^CF-?\d{6}$/;
-const PHONE_PATTERN = /^01\d{9}$/;
+const dateTimeFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+});
+
+const formatDateTime = (value: string) => dateTimeFormatter.format(new Date(value));
 
 export const normalizeOrderNumber = (value: string) => value.toUpperCase();
 
-export const normalizePhone = (value: string) => value.replace(/\D/g, "").slice(0, 11);
-
 export const isTrackable = (orderNumber: string, phone: string) =>
-  ORDER_NUMBER_PATTERN.test(orderNumber.trim()) && PHONE_PATTERN.test(phone);
+  orderNumber.trim().length > 0 && BD_PHONE_PATTERN.test(phone);
 
-export const trackLineProducts = (lines: TrackLine[]) =>
-  lines.flatMap(({ productId, quantity }) => {
-    const product = STORE_PRODUCTS.find((item) => item.id === productId);
-    return product ? [{ product, quantity }] : [];
+const stageIndex = (status: OrderStatus) => TRACK_STAGES.findIndex((stage) => stage.statuses.includes(status));
+
+const reachedStage = ({ status, statusHistory }: ServerTrackedOrder) => {
+  const current = stageIndex(status);
+  return current >= 0 ? current : Math.max(0, ...statusHistory.map((entry) => stageIndex(entry.status)));
+};
+
+const trackStages = (order: ServerTrackedOrder): TrackStage[] => {
+  const reached = reachedStage(order);
+  const live = isActiveOrder(order.status);
+
+  return TRACK_STAGES.map((stage, index) => {
+    const at =
+      order.statusHistory.find((entry) => stage.statuses.includes(entry.status))?.createdAt ??
+      (index === 0 ? order.createdAt : undefined);
+    const state = index < reached || (index === reached && !live) ? "done" : index === reached ? "now" : "next";
+    return { title: stage.title, icon: stage.icon, time: at ? formatDateTime(at) : "", state };
   });
+};
+
+const trackUpdates = (order: ServerTrackedOrder): TrackUpdate[] =>
+  [...order.statusHistory].reverse().map((entry, index) => {
+    const time = formatDateTime(entry.createdAt);
+    return {
+      key: `${entry.status}-${entry.createdAt}`,
+      title: TRACK_UPDATE_TITLES[entry.status],
+      detail: entry.note ? `${time} · ${entry.note}` : time,
+      state: index === 0 && isActiveOrder(order.status) ? "now" : "done",
+    };
+  });
+
+export const toTrackedOrder = (order: ServerTrackedOrder): TrackedOrder => ({
+  number: order.orderNumber,
+  placed: `placed ${formatDateTime(order.createdAt)}`,
+  headline: TRACK_HEADLINES[order.status],
+  status: order.status,
+  stages: trackStages(order),
+  updates: trackUpdates(order),
+  items: order.items.map(toOrderItem),
+  itemsSummary: `Items · ${formatTaka(order.total)} · ${methodLabel(order.paymentMethod)}`,
+});

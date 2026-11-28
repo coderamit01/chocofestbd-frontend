@@ -12,6 +12,7 @@ export const STAFF_ROLES: UserRole[] = [
 
 export const PROTECTED_ROUTES: ProtectedRoute[] = [
   { prefix: "/admin", roles: STAFF_ROLES },
+  { prefix: "/account" },
 ];
 
 export const AUTH_ROUTES = ["/login", "/signup"];

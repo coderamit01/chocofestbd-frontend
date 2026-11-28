@@ -9,4 +9,6 @@ export const STORE_COUPONS: StoreCoupon[] = [
 
 export const AUTO_COUPON_LABEL = "Auto-applied";
 
-export const DEAL_PRODUCT_IDS = [1, 3, 5, 7, 9, 11, 13, 14, 16];
+export const DEAL_PRODUCT_LIMIT = 12;
+
+export const DEAL_SOURCE_LIMIT = 100;

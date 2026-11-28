@@ -1,18 +1,19 @@
 "use client";
 
-import { useState } from "react";
 import { toast } from "sonner";
 import { cn } from "cn";
 import { Icon } from "@/components/shared/icon";
+import { useIsWishlisted, wishlistActions } from "@/hooks/use-store-wishlist";
+import type { ProductSummary } from "@/types/store-product";
 
-type WishlistButtonProps = { productName?: string; defaultSaved?: boolean; className?: string };
+type WishlistButtonProps = { product: ProductSummary; className?: string };
 
-export function WishlistButton({ productName, defaultSaved = false, className }: WishlistButtonProps) {
-  const [saved, setSaved] = useState(defaultSaved);
+export function WishlistButton({ product, className }: WishlistButtonProps) {
+  const saved = useIsWishlisted(product.id);
 
   const toggle = () => {
-    setSaved(!saved);
-    toast.success(saved ? "Removed from wishlist" : "Saved to wishlist", { description: productName });
+    const nowSaved = wishlistActions.toggle(product);
+    toast.success(nowSaved ? "Saved to wishlist" : "Removed from wishlist", { description: product.name });
   };
 
   return (

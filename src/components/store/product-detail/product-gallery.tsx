@@ -5,31 +5,33 @@ import Link from "next/link";
 import { useState } from "react";
 import { cn } from "cn";
 import { Icon } from "@/components/shared/icon";
+import type { ProductImage } from "@/types/store-product";
 import { GalleryArrow } from "./gallery-arrow";
 import { GalleryBadges } from "./gallery-badges";
 import { GalleryThumb } from "./gallery-thumb";
 import { GalleryWishlistButton } from "./gallery-wishlist-button";
-import type { ProductGalleryView } from "@/types/store-product-detail";
 
 type ProductGalleryProps = {
-  views: ProductGalleryView[];
+  images: ProductImage[];
   discount: number;
   tag?: string;
   backHref: string;
 };
 
-export function ProductGallery({ views, discount, tag, backHref }: ProductGalleryProps) {
+export function ProductGallery({ images, discount, tag, backHref }: ProductGalleryProps) {
   const [active, setActive] = useState(0);
-  const view = views[active];
-  const step = (delta: number) => setActive((active + delta + views.length) % views.length);
+  const image = images[active];
+  const many = images.length > 1;
+  const step = (delta: number) => setActive((active + delta + images.length) % images.length);
 
   return (
     <div className="sticky top-4 grid grid-cols-[84px_1fr] gap-3.5 rounded-[24px] border border-[#f0ebe6] bg-white p-3.5 max-[900px]:relative max-[900px]:top-auto max-[900px]:-mx-3.5 max-[900px]:block max-[900px]:rounded-none max-[900px]:border-0 max-[900px]:px-3 max-[900px]:pt-3 max-[900px]:pb-0">
       <div className="flex flex-col gap-2.5 max-[900px]:absolute max-[900px]:top-[82px] max-[900px]:right-6 max-[900px]:z-3 max-[900px]:gap-2">
-        {views.map((item, index) => (
+        {images.map((item, index) => (
           <GalleryThumb
-            key={item.label}
-            view={item}
+            key={item.id}
+            image={item}
+            label={`Image ${index + 1} of ${images.length}`}
             active={index === active}
             onSelect={() => setActive(index)}
           />
@@ -49,9 +51,9 @@ export function ProductGallery({ views, discount, tag, backHref }: ProductGaller
           <Icon name="arrowLeft" size={20} strokeWidth={1.8} />
         </Link>
         <Image
-          key={view.image}
-          src={view.image}
-          alt={view.label}
+          key={image.url}
+          src={image.url}
+          alt={image.alt}
           fill
           preload
           sizes="(max-width: 900px) 100vw, 640px"
@@ -59,11 +61,15 @@ export function ProductGallery({ views, discount, tag, backHref }: ProductGaller
         />
         <GalleryBadges discount={discount} tag={tag} />
         <GalleryWishlistButton />
-        <span className="absolute bottom-[18px] left-1/2 -translate-x-1/2 rounded-full bg-white/85 px-3 py-[7px] font-sans text-xs text-ink-2 backdrop-blur-[6px] max-[900px]:hidden">
-          {view.label} · {active + 1}/{views.length}
-        </span>
-        <GalleryArrow direction="prev" onClick={() => step(-1)} />
-        <GalleryArrow direction="next" onClick={() => step(1)} />
+        {many && (
+          <>
+            <span className="absolute bottom-[18px] left-1/2 -translate-x-1/2 rounded-full bg-white/85 px-3 py-[7px] font-sans text-xs text-ink-2 backdrop-blur-[6px] max-[900px]:hidden">
+              {active + 1}/{images.length}
+            </span>
+            <GalleryArrow direction="prev" onClick={() => step(-1)} />
+            <GalleryArrow direction="next" onClick={() => step(1)} />
+          </>
+        )}
       </div>
     </div>
   );

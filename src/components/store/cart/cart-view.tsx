@@ -1,58 +1,51 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { toast } from "sonner";
-import { CartGift } from "@/components/store/cart/cart-gift";
 import { CartHeading } from "@/components/store/cart/cart-heading";
 import { CartItemsBox } from "@/components/store/cart/cart-items-box";
 import { CartStickyBar } from "@/components/store/cart/cart-sticky-bar";
 import { CartSummary } from "@/components/store/cart/cart-summary";
 import { CartUpsell } from "@/components/store/cart/cart-upsell";
-import { FreeDeliveryBar } from "@/components/store/cart/free-delivery-bar";
 import { SavedForLater } from "@/components/store/cart/saved-for-later";
-import { COUPON, COUPON_ERRORS, UPSELL_PRODUCT_IDS } from "@/config/store-cart";
+import { useCouponForm } from "@/components/store/cart/use-coupon-form";
+import { useOrderPreview } from "@/components/store/checkout/use-order-preview";
+import { UPSELL_LIMIT } from "@/config/store-cart";
 import { cartActions, useStoreCart } from "@/hooks/use-store-cart";
-import {
-  cartSummary,
-  couponError,
-  findProduct,
-  freeDeliveryMessage,
-  productsByIds,
-  toCartLines,
-} from "@/lib/store-cart";
-import type { CouponError } from "@/types/store-cart";
+import { cartQuantity, cartTotals, findCartLine } from "@/lib/store-cart";
+import { orderAmounts, resolveZone } from "@/lib/store-checkout";
+import type { DeliveryZone, PaymentMethodId } from "@/types/store-checkout";
+import type { ProductSummary } from "@/types/store-product";
 
-export function CartView({ empty }: { empty: ReactNode }) {
+type CartViewProps = {
+  zones: DeliveryZone[];
+  payments: PaymentMethodId[];
+  upsell: ProductSummary[];
+  empty: ReactNode;
+};
+
+export function CartView({ zones, payments, upsell, empty }: CartViewProps) {
   const cart = useStoreCart();
-  const [couponInput, setCouponInput] = useState("");
-  const [couponFailure, setCouponFailure] = useState<CouponError | null>(null);
+  const zone = resolveZone(zones, cart.zone);
+  const coupon = useCouponForm({ lines: cart.items, zone });
+  const { preview, error } = useOrderPreview({ lines: cart.items, zoneId: zone?.id, couponCode: cart.couponCode });
 
-  const lines = toCartLines(cart.items);
-  const summary = cartSummary(lines, cart.zone, cart.couponCode, cart.gift);
-  const inCart = (id: number) => cart.items.some((item) => item.productId === id);
-  const upsell = productsByIds(UPSELL_PRODUCT_IDS.filter((id) => !inCart(id)));
-  const saved = productsByIds(cart.saved);
+  const amounts = orderAmounts(cartTotals(cart.items), zone, preview);
+  const extras = upsell.filter((product) => !cartQuantity(cart.items, product.id)).slice(0, UPSELL_LIMIT);
 
-  const applyCoupon = (input: string) => {
-    const failure = couponError(input, summary.afterBundle);
-    setCouponFailure(failure);
-    if (failure) return;
-    cartActions.applyCoupon(COUPON.code);
-    setCouponInput("");
-    toast.success("Coupon applied", { description: "CHOCO10 · 10% off" });
-  };
-
-  const changeQuantity = (productId: number, quantity: number) =>
-    quantity < 1 ? cartActions.remove(productId) : cartActions.setQuantity(productId, quantity);
-
-  const saveForLater = (productId: number) => {
+  const saveForLater = (productId: string) => {
+    const name = findCartLine(cart.items, productId)?.product.name;
     cartActions.saveForLater(productId);
-    toast.success("Saved for later", {
-      description: findProduct(productId)?.name,
-    });
+    toast.success("Saved for later", { description: name });
   };
 
-  if (!lines.length) {
+  const addExtra = (product: ProductSummary) => {
+    if (cartActions.add(product, 1)) toast.success("Added to cart", { description: product.name });
+  };
+
+  if (!cart.ready) return <div className="min-h-[60vh]" />;
+
+  if (!cart.items.length) {
     return (
       <>
         <CartHeading count={0} />
@@ -63,59 +56,39 @@ export function CartView({ empty }: { empty: ReactNode }) {
 
   return (
     <>
-      <CartHeading count={summary.count} />
+      <CartHeading count={amounts.count} />
       <div className="grid grid-cols-[minmax(0,1fr)_380px] items-start gap-6 max-[1180px]:grid-cols-1">
         <div className="flex min-w-0 flex-col gap-4">
-          <FreeDeliveryBar
-            message={freeDeliveryMessage(cart.zone, summary.left)}
-            progress={summary.progress}
-            done={!summary.left}
-            showLink={cart.zone === "dhaka" && summary.left > 0}
-          />
           <CartItemsBox
-            lines={lines}
-            removedName={cart.removed ? findProduct(cart.removed.productId)?.name : undefined}
-            onQuantity={changeQuantity}
+            lines={cart.items}
+            removedName={cart.removed?.product.name}
+            onQuantity={cartActions.setQuantity}
             onRemove={cartActions.remove}
             onSave={saveForLater}
             onUndo={cartActions.undoRemove}
           />
-          <CartGift
-            gift={cart.gift}
-            note={cart.giftNote}
-            onToggle={() => cartActions.setGift(!cart.gift)}
-            onNote={cartActions.setGiftNote}
-          />
-          {saved.length > 0 && <SavedForLater products={saved} onMove={cartActions.moveToCart} />}
-          {upsell.length > 0 && (
-            <CartUpsell
-              products={upsell}
-              onAdd={(product) => {
-                cartActions.add(product.id);
-                toast.success("Added to cart", { description: product.name });
-              }}
-            />
-          )}
+          {cart.saved.length > 0 && <SavedForLater products={cart.saved} onMove={cartActions.moveToCart} />}
+          {extras.length > 0 && <CartUpsell products={extras} onAdd={addExtra} />}
         </div>
         <aside className="sticky top-4 flex flex-col gap-3 max-[1180px]:static">
           <CartSummary
-            summary={summary}
-            zone={cart.zone}
+            amounts={amounts}
+            zones={zones}
+            zone={zone}
+            payments={payments}
             couponCode={cart.couponCode}
-            gift={cart.gift}
-            couponInput={couponInput}
-            couponError={couponFailure ? COUPON_ERRORS[couponFailure] : undefined}
+            couponInput={coupon.input}
+            couponError={coupon.error}
+            couponBusy={coupon.busy}
+            error={error}
             onZone={cartActions.setZone}
-            onCouponInput={(value) => {
-              setCouponInput(value);
-              setCouponFailure(null);
-            }}
-            onApplyCoupon={applyCoupon}
+            onCouponInput={coupon.change}
+            onApplyCoupon={coupon.apply}
             onRemoveCoupon={cartActions.removeCoupon}
           />
         </aside>
       </div>
-      <CartStickyBar count={summary.count} total={summary.total} />
+      <CartStickyBar count={amounts.count} total={amounts.total} />
     </>
   );
 }

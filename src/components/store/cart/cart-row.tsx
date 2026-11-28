@@ -3,8 +3,7 @@ import Link from "next/link";
 import { cn } from "cn";
 import { Icon, type IconName } from "@/components/shared/icon";
 import { QuantityStepper } from "@/components/store/ui/quantity-stepper";
-import { CART_MAX_QUANTITY } from "@/config/store-cart";
-import { lineSaving, lineTotal } from "@/lib/store-cart";
+import { lineSaving, lineTotal, maxCartQuantity } from "@/lib/store-cart";
 import { isLowStock, productHref } from "@/lib/store-product";
 import { formatTaka } from "@/lib/utils";
 import type { CartLine } from "@/types/store-cart";
@@ -43,6 +42,7 @@ export function CartRow({ line, onQuantity, onRemove, onSave }: CartRowProps) {
   const { product, quantity } = line;
   const href = productHref(product);
   const saving = lineSaving(line);
+  const note = line.issue ?? (isLowStock(product) ? `Only ${product.stock} left` : null);
 
   return (
     <div className="grid grid-cols-[96px_minmax(0,1fr)_110px_130px_120px] items-center gap-4 px-5 py-4 [&+&]:border-t [&+&]:border-[#f4efeb] max-[900px]:grid-cols-[76px_1fr_auto] max-[900px]:gap-x-3 max-[900px]:gap-y-1 max-[900px]:p-3.5 max-[900px]:[grid-template-areas:'img_info_info'_'img_up_qty']">
@@ -60,17 +60,17 @@ export function CartRow({ line, onQuantity, onRemove, onSave }: CartRowProps) {
         />
       </Link>
       <div className="flex min-w-0 flex-col gap-[3px] max-[900px]:[grid-area:info]">
-        <span className="text-[11.5px] font-semibold tracking-[0.05em] text-brand-text uppercase">{product.brand}</span>
         <Link
           href={href}
           className="font-sans text-[15px] leading-[1.35] font-medium text-ink no-underline hover:text-brand max-[900px]:text-sm"
         >
           {product.name}
         </Link>
-        <span className="text-[12.5px] text-[#8a7f79]">
-          {product.size}
-          {isLowStock(product) && <b className="font-medium text-brand-text"> · Only {product.stock} left</b>}
-        </span>
+        {note && (
+          <span className="text-[12.5px] text-[#8a7f79]">
+            <b className="font-medium text-brand-text">{note}</b>
+          </span>
+        )}
         <span className="mt-1.5 flex gap-3.5 max-[900px]:gap-3">
           <RowAction icon="heart" label="Save for later" onClick={onSave} />
           <RowAction icon="trash" label="Remove" danger onClick={onRemove} />
@@ -84,7 +84,7 @@ export function CartRow({ line, onQuantity, onRemove, onSave }: CartRowProps) {
         size="sm"
         value={quantity}
         min={0}
-        max={CART_MAX_QUANTITY}
+        max={maxCartQuantity(product)}
         label={`Quantity of ${product.name}`}
         onChange={onQuantity}
         className="max-[900px]:[grid-area:qty]"

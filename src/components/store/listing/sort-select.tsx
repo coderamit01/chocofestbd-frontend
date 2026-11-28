@@ -1,7 +1,8 @@
 "use client";
 
 import { SelectMenu } from "@/components/store/ui/select-menu";
-import type { ListingSortKey, ListingSortLink } from "@/types/store-listing";
+import type { StoreProductSort } from "@/types/store-catalog";
+import type { ListingSortLink } from "@/types/store-listing";
 import { useListingNavigate } from "./use-listing-navigate";
 
 type SortSelectProps = {
@@ -12,7 +13,7 @@ export function SortSelect({ sorts }: SortSelectProps) {
   const { navigate } = useListingNavigate();
   const value = sorts.find((sort) => sort.selected)?.value ?? sorts[0].value;
 
-  const handleChange = (next: ListingSortKey) => {
+  const handleChange = (next: StoreProductSort) => {
     const target = sorts.find((sort) => sort.value === next);
     if (target) navigate(target.href);
   };

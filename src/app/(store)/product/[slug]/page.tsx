@@ -1,29 +1,48 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { ProductDetailSkeleton } from "@/components/store/product-detail/product-detail-skeleton";
 import { ProductDetailView } from "@/components/store/product-detail/product-detail-view";
-import { STORE_PRODUCTS } from "@/config/store-products";
-import { buildProductDetail, findStoreProduct } from "@/lib/store-product-detail";
-
-export function generateStaticParams() {
-  return STORE_PRODUCTS.map((product) => ({ slug: product.slug }));
-}
+import { PRODUCT_RAIL_SIZE, PRODUCT_REVIEW_LIMIT } from "@/config/store-product-detail";
+import { getStoreProduct, getStoreProducts } from "@/services/store-product.service";
+import { getProductReviews } from "@/services/store-review.service";
 
 export async function generateMetadata({ params }: PageProps<"/product/[slug]">): Promise<Metadata> {
-  const { slug } = await params;
-  const product = findStoreProduct(slug);
+  const product = await getStoreProduct((await params).slug);
   if (!product) return { title: "Product not found | Chocofest BD" };
 
-  const detail = buildProductDetail(product);
+  const image = product.metaImage ?? product.image;
   return {
-    title: `${product.name} | Chocofest BD`,
-    description: detail.description,
+    title: `${product.metaTitle ?? product.name} | Chocofest BD`,
+    description: product.metaDescription ?? product.shortDescription ?? undefined,
+    openGraph: { images: [image] },
   };
 }
 
-export default async function ProductPage({ params }: PageProps<"/product/[slug]">) {
-  const { slug } = await params;
-  const product = findStoreProduct(slug);
+async function ProductContent({ params }: PageProps<"/product/[slug]">) {
+  const product = await getStoreProduct((await params).slug);
   if (!product) notFound();
 
-  return <ProductDetailView detail={buildProductDetail(product)} />;
+  const [reviews, related] = await Promise.all([
+    getProductReviews(product.id, { limit: PRODUCT_REVIEW_LIMIT }),
+    product.category
+      ? getStoreProducts({ category: product.category.slug, limit: PRODUCT_RAIL_SIZE + 1 })
+      : Promise.resolve([]),
+  ]);
+
+  return (
+    <ProductDetailView
+      product={product}
+      reviews={reviews}
+      related={related.filter((item) => item.id !== product.id).slice(0, PRODUCT_RAIL_SIZE)}
+    />
+  );
+}
+
+export default function ProductPage(props: PageProps<"/product/[slug]">) {
+  return (
+    <Suspense fallback={<ProductDetailSkeleton />}>
+      <ProductContent {...props} />
+    </Suspense>
+  );
 }

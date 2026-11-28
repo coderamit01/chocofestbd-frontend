@@ -2,50 +2,44 @@
 
 import type { FormEventHandler } from "react";
 import type { FieldErrors } from "react-hook-form";
-import { cn } from "cn";
 import { Icon } from "@/components/shared/icon";
 import { FormField } from "@/components/store/ui/form-field";
 import { SelectMenu } from "@/components/store/ui/select-menu";
 import { TextArea } from "@/components/store/ui/text-area";
 import { TextInput } from "@/components/store/ui/text-input";
 import { TextLink } from "@/components/store/ui/text-link";
-import { ADDRESS_LABELS, DISTRICT_OPTIONS, KNOWN_CUSTOMER, PHONE_HINT } from "@/config/store-checkout";
-import { districtAreas } from "@/lib/store-cart";
+import { CHECKOUT_FORM_ID, CHECKOUT_NOTE_MAX } from "@/config/store-checkout";
 import { isValidPhone, type CheckoutValues } from "@/lib/validations/checkout";
-import type { AddressLabel } from "@/types/store-cart";
 
-export const CHECKOUT_FORM_ID = "checkout-form";
+export type AddressField = "phone" | "name" | "district" | "area" | "address" | "email" | "note";
 
 type ContactAddressFormProps = {
   values: CheckoutValues;
   errors: FieldErrors<CheckoutValues>;
-  known: boolean;
-  label: AddressLabel;
-  onField: (field: keyof CheckoutValues, value: string) => void;
+  welcomeName: string | null;
+  districts: string[];
+  areas: string[] | null;
+  onField: (field: AddressField, value: string) => void;
   onClearKnown: () => void;
-  onLabel: (label: AddressLabel) => void;
   onSubmit: FormEventHandler<HTMLFormElement>;
 };
+
+const toOptions = (placeholder: string, items: string[]) => [
+  { value: "", label: placeholder },
+  ...items.map((item) => ({ value: item, label: item })),
+];
 
 export function ContactAddressForm({
   values,
   errors,
-  known,
-  label,
+  welcomeName,
+  districts,
+  areas,
   onField,
   onClearKnown,
-  onLabel,
   onSubmit,
 }: ContactAddressFormProps) {
-  const phoneOk = isValidPhone(values.phone);
-  const areas = districtAreas(values.district);
-  const areaOptions = [
-    {
-      value: "",
-      label: values.district ? "Select area" : "Choose district first",
-    },
-    ...areas.map((area) => ({ value: area, label: area })),
-  ];
+  const areaPlaceholder = !values.district ? "Choose district first" : areas ? "Select area" : "Loading areas…";
 
   return (
     <form
@@ -58,8 +52,7 @@ export function ContactAddressForm({
         label="Mobile number"
         required
         error={errors.phone?.message}
-        hint={phoneOk ? undefined : PHONE_HINT}
-        valid={phoneOk}
+        valid={isValidPhone(values.phone)}
         className="min-w-0"
       >
         <TextInput
@@ -74,11 +67,11 @@ export function ContactAddressForm({
           className="h-12 text-base font-medium tracking-[0.04em]"
         />
       </FormField>
-      {known && (
+      {welcomeName && (
         <div className="col-span-full flex gap-2.5 rounded-[12px] bg-[#e6f6ec] px-3.5 py-3 text-[13px] leading-[1.5] text-[#1f8a4c]">
           <Icon name="check" size={16} strokeWidth={1.8} className="mt-0.5 flex-none" />
           <span className="text-[#2f5e41]">
-            <b>Welcome back, {KNOWN_CUSTOMER.firstName}!</b> We filled in your saved address.{" "}
+            <b>Welcome back, {welcomeName}!</b> We filled in your saved address.{" "}
             <TextLink onClick={onClearKnown}>Use a different one</TextLink>
           </span>
         </div>
@@ -88,6 +81,7 @@ export function ContactAddressForm({
           type="text"
           autoComplete="name"
           placeholder="e.g. Rafiul Islam"
+          maxLength={100}
           value={values.name}
           onChange={(event) => onField("name", event.target.value)}
           className="h-12"
@@ -97,7 +91,7 @@ export function ContactAddressForm({
         <SelectMenu
           ariaLabel="District"
           name="district"
-          options={DISTRICT_OPTIONS}
+          options={toOptions("Select district", districts)}
           value={values.district}
           onChange={(district) => onField("district", district)}
           triggerClassName="h-12"
@@ -107,19 +101,21 @@ export function ContactAddressForm({
         <SelectMenu
           ariaLabel="Area"
           name="area"
-          options={areaOptions}
+          options={toOptions(areaPlaceholder, areas ?? [])}
           value={values.area}
+          disabled={!areas?.length}
           onChange={(area) => onField("area", area)}
           triggerClassName="h-12"
         />
       </FormField>
-      <FormField label="Full address" required error={errors.addr?.message} className="col-span-full min-w-0">
+      <FormField label="Full address" required error={errors.address?.message} className="col-span-full min-w-0">
         <TextArea
           rows={2}
           autoComplete="street-address"
           placeholder="House, road, block, flat / floor"
-          value={values.addr}
-          onChange={(event) => onField("addr", event.target.value)}
+          maxLength={300}
+          value={values.address}
+          onChange={(event) => onField("address", event.target.value)}
           className="min-h-[76px]"
         />
       </FormField>
@@ -133,32 +129,16 @@ export function ContactAddressForm({
           className="h-12"
         />
       </FormField>
-      <FormField label="Order note" optional className="col-span-full min-w-0">
+      <FormField label="Order note" optional error={errors.note?.message} className="col-span-full min-w-0">
         <TextArea
           rows={2}
+          maxLength={CHECKOUT_NOTE_MAX}
           placeholder="e.g. Call before coming, gate code 1203, preferred delivery time"
           value={values.note}
           onChange={(event) => onField("note", event.target.value)}
           className="min-h-[76px]"
         />
       </FormField>
-      <div className="col-span-full flex flex-wrap items-center gap-2 pt-0.5">
-        <span className="mr-1 text-[13px] text-ink-2">Save address as</span>
-        {ADDRESS_LABELS.map((option) => (
-          <button
-            key={option}
-            type="button"
-            aria-pressed={option === label}
-            onClick={() => onLabel(option)}
-            className={cn(
-              "h-9 cursor-pointer rounded-full border-[1.5px] px-3.5 font-sans text-[13px] leading-none font-medium",
-              option === label ? "border-brand bg-brand-50 text-[#9a3412]" : "border-[#e7e0da] bg-white text-[#3f3531]",
-            )}
-          >
-            {option}
-          </button>
-        ))}
-      </div>
     </form>
   );
 }

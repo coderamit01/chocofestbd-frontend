@@ -1,105 +1,69 @@
-import type { StoreProduct } from "@/types/store-product";
-
-export type CartItem = {
-  productId: number;
-  quantity: number;
-};
-
-export type CartZone = "dhaka" | "out";
-
-export type DeliveryZoneId = "in" | "sub" | "out" | "exp";
-
-export type PaymentMethodId = "cod" | "bkash" | "nagad" | "card";
-
-export type AddressLabel = "Home" | "Office" | "Gift recipient";
+import type { DeliveryZone, StoreOrder } from "@/types/store-checkout";
+import type { ProductSummary } from "@/types/store-product";
 
 export type CartLine = {
-  product: StoreProduct;
+  product: ProductSummary;
   quantity: number;
+  issue?: string | null;
 };
 
-export type CheckoutAddress = {
-  phone: string;
-  name: string;
-  district: string;
-  area: string;
-  addr: string;
-  email: string;
-  note: string;
+export type ServerCartLine = {
+  id: string;
+  quantity: number;
+  unitPrice: string;
+  regularPrice: string;
+  lineTotal: string;
+  isAvailable: boolean;
+  issue: string | null;
+  product: {
+    id: string;
+    name: string;
+    slug: string;
+    sku: string | null;
+    image: string | null;
+    inStock: boolean;
+    maxQuantity: number;
+  };
 };
 
-export type PlacedOrderLine = {
-  productId: number;
-  quantity: number;
+export type ServerCart = {
+  items: ServerCartLine[];
+  itemCount: number;
+  totalQuantity: number;
+  subtotal: string;
+  canCheckout: boolean;
 };
+
+export type ServerCartMerge = {
+  added: number;
+  updated: number;
+  skipped: number;
+  cart: ServerCart;
+};
+
+export type CartZone = DeliveryZone | null;
 
 export type PlacedOrder = {
-  number: string;
-  address: CheckoutAddress;
-  lines: PlacedOrderLine[];
-  delivery: DeliveryZoneId;
-  payment: PaymentMethodId;
-  total: number;
+  order: StoreOrder;
+  estimatedDays: string | null;
+  guest: boolean;
   settled: boolean;
 };
 
 export type CartState = {
-  items: CartItem[];
-  saved: number[];
-  removed: CartItem | null;
+  userId: string | null;
+  ready: boolean;
+  items: CartLine[];
+  saved: ProductSummary[];
+  removed: CartLine | null;
   zone: CartZone;
   couponCode: string;
-  gift: boolean;
-  giftNote: string;
   order: PlacedOrder | null;
 };
 
 export type CartTotals = {
   count: number;
+  regular: number;
   subtotal: number;
   discount: number;
-  bundle: number;
-  afterBundle: number;
-  coupon: number;
-};
-
-export type CouponError = "empty" | "bad" | "min";
-
-export type CartZoneOption = {
-  id: CartZone;
-  label: string;
-  description: string;
-};
-
-export type DeliveryZone = {
-  id: DeliveryZoneId;
-  name: string;
-  areas: string;
-  charge: number;
-  days: string;
-  icon: "truck" | "clock";
-  active: boolean;
-  sort: number;
-};
-
-export type PaymentMethod = {
-  id: PaymentMethodId;
-  title: string;
-  description: string;
-  mark: string;
-  logo: "cod" | "bk" | "ng" | "cd";
-  info: string;
-  fee: boolean;
-  tag?: string;
-};
-
-export type CheckoutStep = {
-  label: string;
-  state: "ok" | "on" | "todo";
-};
-
-export type OrderTimelineStep = {
-  title: string;
-  description: string;
-  state: "done" | "now" | "todo";
 };

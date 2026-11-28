@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { cn } from "cn";
+import { CATEGORY_IMAGE_FALLBACK } from "@/config/store-categories";
 import type { HomeCategory } from "@/config/store-home";
 
 const BLOB_SHAPES = [
@@ -26,12 +27,12 @@ export function CategoryTile({ category, shape }: CategoryTileProps) {
       >
         <span className="block aspect-square w-[74%] -rotate-4 drop-shadow-[0_14px_14px_rgba(61,17,4,.22)] transition-transform duration-400 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:rotate-0 group-hover:scale-108 max-[900px]:w-[60%]">
           <Image
-            src={category.image}
+            src={category.image ?? CATEGORY_IMAGE_FALLBACK}
             alt=""
             width={640}
             height={640}
             sizes="(max-width: 900px) 60px, (max-width: 1180px) 20vw, 140px"
-            className="block h-full w-full object-contain"
+            className={cn("block h-full w-full object-contain", !category.image && "opacity-35")}
           />
         </span>
       </span>

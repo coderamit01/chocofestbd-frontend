@@ -1,14 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { cn } from "cn";
-import type { HomeTile } from "@/config/store-home";
+import type { HeroTile } from "@/config/store-home";
 
-export function HeroSideTiles({ tiles }: { tiles: HomeTile[] }) {
+export function HeroSideTiles({ tiles }: { tiles: HeroTile[] }) {
   return (
     <div className="grid h-[440px] grid-cols-2 grid-rows-[1fr_1fr] gap-4 max-[1180px]:h-[200px] max-[1180px]:grid-cols-[2fr_1fr_1fr] max-[1180px]:grid-rows-[200px] max-[900px]:h-auto max-[900px]:grid-cols-2 max-[900px]:grid-rows-[auto] max-[900px]:gap-2.5">
       {tiles.map((tile) => (
         <Link
-          key={tile.image}
+          key={tile.id}
           href={tile.href}
           className={cn(
             "group block min-h-0 overflow-hidden rounded-[22px] bg-[#efe7e1] max-[900px]:aspect-square max-[900px]:rounded-[20px]",

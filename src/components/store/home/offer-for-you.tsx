@@ -4,10 +4,13 @@ import { HomeSection } from "@/components/store/home/home-section";
 import { OfferCard } from "@/components/store/home/offer-card";
 import { SectionTitle } from "@/components/store/home/section-heading";
 import { OFFER_FOR_YOU } from "@/config/store-home";
-import { offerProducts } from "@/lib/store-home-products";
+import { getOfferProducts } from "@/lib/store-home-products";
 
-export function OfferForYou() {
+export async function OfferForYou() {
   const { id, title, subtitle, hero } = OFFER_FOR_YOU;
+  const products = await getOfferProducts();
+
+  if (!products.length) return null;
 
   return (
     <HomeSection aria-labelledby={id}>
@@ -34,7 +37,7 @@ export function OfferForYou() {
           />
         </Link>
         <div className="grid grid-cols-2 gap-3.5 max-[900px]:grid-cols-1 max-[900px]:gap-2.5">
-          {offerProducts().map((product) => (
+          {products.map((product) => (
             <OfferCard key={product.id} product={product} />
           ))}
         </div>

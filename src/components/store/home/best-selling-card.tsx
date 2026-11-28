@@ -5,9 +5,9 @@ import { AddToCartButton } from "@/components/store/product/add-to-cart-button";
 import { BuyNowLink } from "@/components/store/product/buy-now-link";
 import { productHref } from "@/lib/store-product";
 import { formatTaka } from "@/lib/utils";
-import type { StoreProduct } from "@/types/store-product";
+import type { ProductSummary } from "@/types/store-product";
 
-type BestSellingCardProps = { product: StoreProduct; ribbon?: string };
+type BestSellingCardProps = { product: ProductSummary; ribbon?: string };
 
 export function BestSellingCard({ product, ribbon }: BestSellingCardProps) {
   const href = productHref(product);
@@ -53,8 +53,8 @@ export function BestSellingCard({ product, ribbon }: BestSellingCardProps) {
           </span>
         ) : null}
         <div className="mt-2.5 grid w-full max-w-[280px] grid-cols-2 gap-2 max-[700px]:mt-1">
-          <BuyNowLink className="h-[38px] px-2 text-[13.5px]" />
-          <AddToCartButton productId={product.id} productName={product.name} price={product.price} className="h-[38px] px-2 text-[13.5px]" />
+          <BuyNowLink product={product} className="h-[38px] px-2 text-[13.5px]" />
+          <AddToCartButton product={product} className="h-[38px] px-2 text-[13.5px]" />
         </div>
       </div>
     </article>

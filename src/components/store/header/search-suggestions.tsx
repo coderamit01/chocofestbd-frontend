@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { Icon } from "@/components/shared/icon";
 import { POPULAR_SEARCHES, STORE_ROUTES } from "@/config/store-header";
+import { productHref } from "@/lib/store-product";
 import { formatTaka } from "@/lib/utils";
-import type { StoreProduct } from "@/types/store";
+import type { ProductListItem } from "@/types/store-product";
 import { ProductThumb } from "./product-thumb";
 import { SectionLabel } from "./section-label";
 
 type SearchSuggestionsProps = {
   query: string;
-  products: StoreProduct[];
+  products: ProductListItem[];
+  loading: boolean;
   onPickTerm: (term: string) => void;
   onNavigate: () => void;
 };
@@ -34,17 +36,19 @@ function PopularSearches({ onPickTerm }: Pick<SearchSuggestionsProps, "onPickTer
   );
 }
 
-function ProductSuggestion({ product, onNavigate }: { product: StoreProduct; onNavigate: () => void }) {
+function ProductSuggestion({ product, onNavigate }: { product: ProductListItem; onNavigate: () => void }) {
+  const subtitle = product.brand?.name ?? product.category?.name;
+
   return (
     <Link
-      href={product.href}
+      href={productHref(product)}
       onClick={onNavigate}
       className="flex items-center gap-3 rounded-[12px] p-2 text-ink hover:bg-brand-50 hover:text-ink"
     >
-      <ProductThumb color={product.color} />
+      <ProductThumb src={product.image} alt={product.name} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate text-sm font-medium text-ink">{product.name}</span>
-        <span className="text-xs text-ink-3">{product.brand}</span>
+        {subtitle && <span className="text-xs text-ink-3">{subtitle}</span>}
       </span>
       <span className="flex flex-col items-end gap-0.5">
         <b className="font-heading text-[15px] leading-none font-bold text-ink">{formatTaka(product.price)}</b>
@@ -54,14 +58,17 @@ function ProductSuggestion({ product, onNavigate }: { product: StoreProduct; onN
   );
 }
 
-function ProductResults({ query, products, onNavigate }: Omit<SearchSuggestionsProps, "onPickTerm">) {
+function ProductList({ products, onNavigate }: Pick<SearchSuggestionsProps, "products" | "onNavigate">) {
+  return products.map((product) => <ProductSuggestion key={product.id} product={product} onNavigate={onNavigate} />);
+}
+
+function ProductResults({ query, products, loading, onNavigate }: Omit<SearchSuggestionsProps, "onPickTerm">) {
   return (
     <div className="flex flex-col gap-1.5">
       <SectionLabel>Products</SectionLabel>
-      {products.map((product) => (
-        <ProductSuggestion key={product.id} product={product} onNavigate={onNavigate} />
-      ))}
-      {products.length === 0 && (
+      <ProductList products={products} onNavigate={onNavigate} />
+      {loading && products.length === 0 && <p className="m-0 px-1 py-2 text-[12.5px] text-ink-3">Searching…</p>}
+      {!loading && products.length === 0 && (
         <p className="m-0 px-1 py-2 text-[12.5px] text-ink-3">
           No products match “{query}”. Try a brand like <b className="font-semibold">Ferrero</b>.
         </p>
@@ -78,13 +85,21 @@ function ProductResults({ query, products, onNavigate }: Omit<SearchSuggestionsP
   );
 }
 
-export function SearchSuggestions({ query, products, onPickTerm, onNavigate }: SearchSuggestionsProps) {
+export function SearchSuggestions({ query, products, loading, onPickTerm, onNavigate }: SearchSuggestionsProps) {
   return (
     <div className="absolute top-[calc(100%+8px)] right-0 left-0 z-[55] animate-drop rounded-xl bg-white p-3.5 shadow-[0_24px_48px_-16px_rgba(61,17,4,0.28),0_0_0_1px_#f0ebe6]">
       {query ? (
-        <ProductResults query={query} products={products} onNavigate={onNavigate} />
+        <ProductResults query={query} products={products} loading={loading} onNavigate={onNavigate} />
       ) : (
-        <PopularSearches onPickTerm={onPickTerm} />
+        <div className="flex flex-col gap-3.5">
+          <PopularSearches onPickTerm={onPickTerm} />
+          {products.length > 0 && (
+            <div className="flex flex-col gap-1.5">
+              <SectionLabel>Popular products</SectionLabel>
+              <ProductList products={products} onNavigate={onNavigate} />
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

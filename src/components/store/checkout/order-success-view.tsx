@@ -1,49 +1,48 @@
 "use client";
 
 import { useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { Icon } from "@/components/shared/icon";
 import { OrderAccountCta } from "@/components/store/checkout/order-account-cta";
 import { OrderDeliveryDetails } from "@/components/store/checkout/order-delivery-details";
+import { OrderSuccessEmpty } from "@/components/store/checkout/order-success-empty";
 import { OrderSuccessHero } from "@/components/store/checkout/order-success-hero";
 import { OrderTimeline } from "@/components/store/checkout/order-timeline";
 import { StoreButton } from "@/components/store/ui/store-button";
 import { StoreCard } from "@/components/store/ui/store-card";
 import { StoreCardTitle } from "@/components/store/ui/store-card-title";
-import { DELIVERY_ZONES, SAMPLE_ORDER } from "@/config/store-checkout";
+import { PAYMENT_LABELS } from "@/config/store-checkout";
 import { cartActions, useStoreCart } from "@/hooks/use-store-cart";
 import { copyWithToast } from "@/lib/clipboard";
-import { deliveryEta, findPaymentMethod, firstName, formatPhone, toCartLines } from "@/lib/store-cart";
-import { formatTaka } from "@/lib/utils";
-import type { OrderTimelineStep } from "@/types/store-cart";
-
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+import { firstName } from "@/lib/store-cart";
+import { deliveryDays } from "@/lib/store-checkout";
+import { formatPhone, formatTaka } from "@/lib/utils";
+import type { OrderTimelineStep } from "@/types/store-checkout";
 
 export function OrderSuccessView() {
-  const { order: placed } = useStoreCart();
-  const order = placed ?? SAMPLE_ORDER;
-  const { address } = order;
-  const zone = DELIVERY_ZONES.find((item) => item.id === order.delivery) ?? DELIVERY_ZONES[0];
-  const payment = findPaymentMethod(order.payment);
-  const eta = deliveryEta(zone);
-  const phone = formatPhone(address.phone);
+  const orderNumber = useSearchParams().get("order");
+  const { ready, order: placed } = useStoreCart();
+  const current = placed && (!orderNumber || placed.order.orderNumber === orderNumber) ? placed : null;
 
   useEffect(() => {
-    cartActions.settleOrder();
-  }, []);
+    if (current) cartActions.settleOrder();
+  }, [current]);
+
+  if (!ready) return <div className="min-h-[60vh]" />;
+  if (!current) return <OrderSuccessEmpty orderNumber={orderNumber} />;
+
+  const { order, estimatedDays, guest } = current;
+  const phone = formatPhone(order.recipientPhone);
+  const eta = deliveryDays({ estimatedDays });
+  const cod = order.paymentMethod === "COD";
 
   const timeline: OrderTimelineStep[] = [
     { title: "Order placed", description: "Just now", state: "done" },
-    {
-      title: "Confirmation call",
-      description: "Within 30 minutes",
-      state: "now",
-    },
-    {
-      title: "Cool-packed & dispatched",
-      description: "We’ll SMS the rider’s number",
-      state: "todo",
-    },
-    { title: "Delivered", description: capitalize(eta), state: "todo" },
+    cod
+      ? { title: "Confirmation call", description: "We’ll call you shortly", state: "now" }
+      : { title: "Payment check", description: `We’re verifying TrxID ${order.paymentTransactionId ?? ""}`, state: "now" },
+    { title: "Packed & dispatched", description: "We’ll share the rider’s number", state: "todo" },
+    { title: "Delivered", description: eta, state: "todo" },
   ];
 
   const details = [
@@ -51,18 +50,19 @@ export function OrderSuccessView() {
       label: "Deliver to",
       value: (
         <>
-          {address.name} · {phone}
+          {order.recipientName} · {phone}
           <br />
-          {address.addr}, {address.area}, {address.district}
+          {order.address}, {order.area}, {order.district}
         </>
       ),
     },
-    { label: "Delivery", value: `${zone.name} · ${eta}` },
+    { label: "Delivery", value: `${order.deliveryZoneName} · ${eta}` },
     {
       label: "Payment",
       value: (
         <>
-          {payment.title} · <b>{formatTaka(order.total)}</b> {order.payment === "cod" ? "due on delivery" : "paid"}
+          {PAYMENT_LABELS[order.paymentMethod]} · <b>{formatTaka(order.total)}</b>{" "}
+          {cod ? "due on delivery" : "sent, awaiting verification"}
         </>
       ),
     },
@@ -71,10 +71,10 @@ export function OrderSuccessView() {
   return (
     <div className="mx-auto flex max-w-[1040px] flex-col gap-[18px] pt-7 max-[900px]:pt-3.5">
       <OrderSuccessHero
-        firstName={firstName(address.name)}
+        firstName={firstName(order.recipientName)}
         phone={phone}
-        orderNumber={order.number}
-        onCopy={() => copyWithToast(order.number, "Copied", `Order ${order.number}`)}
+        orderNumber={order.orderNumber}
+        onCopy={() => copyWithToast(order.orderNumber, "Copied", `Order ${order.orderNumber}`)}
       />
       <div className="grid grid-cols-2 gap-[18px] max-[900px]:grid-cols-1">
         <StoreCard as="section">
@@ -90,9 +90,9 @@ export function OrderSuccessView() {
             </StoreButton>
           </div>
         </StoreCard>
-        <OrderDeliveryDetails details={details} lines={toCartLines(order.lines)} />
+        <OrderDeliveryDetails details={details} items={order.items} />
       </div>
-      <OrderAccountCta phone={phone} />
+      {guest && <OrderAccountCta phone={order.recipientPhone} />}
     </div>
   );
 }

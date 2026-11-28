@@ -1,18 +1,19 @@
 import Image from "next/image";
 import { cn } from "cn";
-import type { ProductGalleryView } from "@/types/store-product-detail";
+import type { ProductImage } from "@/types/store-product";
 
 type GalleryThumbProps = {
-  view: ProductGalleryView;
+  image: ProductImage;
+  label: string;
   active: boolean;
   onSelect: () => void;
 };
 
-export function GalleryThumb({ view, active, onSelect }: GalleryThumbProps) {
+export function GalleryThumb({ image, label, active, onSelect }: GalleryThumbProps) {
   return (
     <button
       type="button"
-      aria-label={view.label}
+      aria-label={label}
       aria-pressed={active}
       onClick={onSelect}
       className={cn(
@@ -21,7 +22,7 @@ export function GalleryThumb({ view, active, onSelect }: GalleryThumbProps) {
         active && "border-brand max-[900px]:bg-white",
       )}
     >
-      <Image src={view.image} alt="" fill sizes="84px" className="rounded-[13px] object-contain p-[10%]" />
+      <Image src={image.url} alt="" fill sizes="84px" className="rounded-[13px] object-contain p-[10%]" />
     </button>
   );
 }

@@ -1,5 +1,5 @@
 import type { StoreLink } from "@/types/store";
-import type { StoreProduct } from "@/types/store-product";
+import type { StoreProductQuery } from "@/types/store-catalog";
 
 export type HomeRail = {
   id: string;
@@ -7,7 +7,8 @@ export type HomeRail = {
   more?: StoreLink;
   prevLabel: string;
   nextLabel: string;
-  products: StoreProduct[];
+  query: StoreProductQuery;
+  fallbackQuery?: StoreProductQuery;
 };
 
 export type HomeReview = {

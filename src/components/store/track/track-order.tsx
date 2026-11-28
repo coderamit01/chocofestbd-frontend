@@ -1,49 +1,77 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { TRACK_DEFAULT_PHONE, TRACK_FOUND_TOAST, TRACK_SAMPLE_ORDER } from "@/config/store-track";
-import { isTrackable, normalizeOrderNumber, normalizePhone } from "@/lib/store-track";
+import { TRACK_INVALID, TRACK_NOT_FOUND } from "@/config/store-track";
+import { ApiError, apiErrorMessage } from "@/lib/api-client";
+import { normalizePhone, orderStatusMeta } from "@/lib/store-account";
+import { isTrackable, normalizeOrderNumber, toTrackedOrder } from "@/lib/store-track";
+import { accountApi } from "@/services/store-account.client";
+import type { TrackedOrder } from "@/types/store-order";
 import { TrackLookupForm } from "./track-lookup-form";
+import { TrackResult } from "./track-result";
 
 type TrackOrderProps = {
   initialOrder?: string;
-  result: ReactNode;
+  initialPhone?: string;
 };
 
-export function TrackOrder({ initialOrder, result }: TrackOrderProps) {
-  const [orderNumber, setOrderNumber] = useState(normalizeOrderNumber(initialOrder ?? TRACK_SAMPLE_ORDER.number));
-  const [phone, setPhone] = useState(TRACK_DEFAULT_PHONE);
-  const [notFound, setNotFound] = useState(false);
-  const [found, setFound] = useState(() => isTrackable(orderNumber, phone));
+export function TrackOrder({ initialOrder = "", initialPhone = "" }: TrackOrderProps) {
+  const [orderNumber, setOrderNumber] = useState(normalizeOrderNumber(initialOrder));
+  const [phone, setPhone] = useState(normalizePhone(initialPhone));
+  const [error, setError] = useState<string | null>(null);
+  const [order, setOrder] = useState<TrackedOrder | null>(null);
+  const [searching, startSearching] = useTransition();
+  const autoSubmitted = useRef(false);
 
-  const find = () => {
-    if (isTrackable(orderNumber, phone)) {
-      setFound(true);
-      toast.success(TRACK_FOUND_TOAST.title, { description: TRACK_FOUND_TOAST.description });
+  const find = (number: string, mobile: string) => {
+    if (!isTrackable(number, mobile)) {
+      setError(TRACK_INVALID);
+      setOrder(null);
       return;
     }
-    setNotFound(true);
-    setFound(false);
+
+    startSearching(async () => {
+      try {
+        const { data } = await accountApi.track({ orderNumber: number.trim(), phone: mobile });
+        if (!data) throw new ApiError(TRACK_NOT_FOUND, 404);
+        const tracked = toTrackedOrder(data);
+        setOrder(tracked);
+        toast.success("Order found", {
+          description: `${tracked.number} · ${orderStatusMeta(tracked.status).label}`,
+        });
+      } catch (caught) {
+        setOrder(null);
+        if (caught instanceof ApiError && caught.status === 404) setError(TRACK_NOT_FOUND);
+        else toast.error(apiErrorMessage(caught));
+      }
+    });
   };
+
+  useEffect(() => {
+    if (autoSubmitted.current || !isTrackable(initialOrder, normalizePhone(initialPhone))) return;
+    autoSubmitted.current = true;
+    find(normalizeOrderNumber(initialOrder), normalizePhone(initialPhone));
+  });
 
   return (
     <div className="grid grid-cols-[380px_1fr] items-start gap-5 pt-2.5 max-[900px]:grid-cols-1">
       <TrackLookupForm
         orderNumber={orderNumber}
         phone={phone}
-        notFound={notFound}
+        error={error}
+        searching={searching}
         onOrderNumberChange={(value) => {
           setOrderNumber(normalizeOrderNumber(value));
-          setNotFound(false);
+          setError(null);
         }}
         onPhoneChange={(value) => {
           setPhone(normalizePhone(value));
-          setNotFound(false);
+          setError(null);
         }}
-        onSubmit={find}
+        onSubmit={() => find(orderNumber, phone)}
       />
-      {found && result}
+      {order && <TrackResult order={order} />}
     </div>
   );
 }

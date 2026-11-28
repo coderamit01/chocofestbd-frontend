@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { ProductCard } from "@/components/store/product/product-card";
-import type { StoreProduct } from "@/types/store-product";
+import type { ProductSummary } from "@/types/store-product";
 
 const COLUMNS = {
   4: {
@@ -14,19 +14,18 @@ const COLUMNS = {
 };
 
 type ProductGridProps = {
-  products: StoreProduct[];
+  products: ProductSummary[];
   columns?: keyof typeof COLUMNS;
-  wishlisted?: boolean;
   className?: string;
 };
 
-export function ProductGrid({ products, columns = 4, wishlisted, className }: ProductGridProps) {
+export function ProductGrid({ products, columns = 4, className }: ProductGridProps) {
   return (
     <div
       className={cn("grid gap-[18px] max-[900px]:grid-cols-2 max-[900px]:gap-2.5", COLUMNS[columns].grid, className)}
     >
       {products.map((product) => (
-        <ProductCard key={product.id} product={product} sizes={COLUMNS[columns].sizes} wishlisted={wishlisted} />
+        <ProductCard key={product.id} product={product} sizes={COLUMNS[columns].sizes} />
       ))}
     </div>
   );

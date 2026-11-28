@@ -32,7 +32,7 @@ export function OrderSuccessHero({ firstName, phone, orderNumber, onCopy }: Orde
         Thank you, {firstName}! Your chocolates are on the way.
       </h1>
       <p className="m-0 max-w-[520px] text-[14.5px] leading-[1.6] text-ink-2 max-[900px]:text-[13.5px]">
-        We sent a confirmation SMS to <b>{phone}</b>. Our team will call within 30 minutes to confirm.
+        Our team will call <b>{phone}</b> shortly to confirm your order.
       </p>
       <div className="mt-2 flex items-center gap-3 rounded-[14px] border border-dashed border-[#e2dad4] bg-[#faf7f5] py-2.5 pr-2.5 pl-[18px]">
         <span className="text-[12.5px] text-[#8a7f79]">Order number</span>

@@ -7,11 +7,11 @@ import { ProductImageLink } from "@/components/store/product/product-image-link"
 import { ProductPrice } from "@/components/store/product/product-price";
 import { WishlistButton } from "@/components/store/product/wishlist-button";
 import { discountPercent, isInStock, isLowStock, productHref } from "@/lib/store-product";
-import type { StoreProduct } from "@/types/store-product";
+import type { ProductSummary } from "@/types/store-product";
 
 const ROW_IMAGE_SIZES = "(max-width: 700px) 120px, 170px";
 
-export function ListingRowCard({ product }: { product: StoreProduct }) {
+export function ListingRowCard({ product }: { product: ProductSummary }) {
   const href = productHref(product);
   const inStock = isInStock(product);
 
@@ -21,7 +21,7 @@ export function ListingRowCard({ product }: { product: StoreProduct }) {
         <ProductImageLink href={href} src={product.image} alt={product.name} sizes={ROW_IMAGE_SIZES} outOfStock={!inStock} />
         <div className="pointer-events-none absolute top-0 left-0 z-[2] flex w-full items-start justify-between gap-2 *:pointer-events-auto">
           <ProductBadges discount={discountPercent(product)} tag={product.tag} />
-          <WishlistButton productName={product.name} className="mt-2 ml-auto" />
+          <WishlistButton product={product} className="mt-2 ml-auto" />
         </div>
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 self-stretch pt-[22px]">
@@ -40,8 +40,8 @@ export function ListingRowCard({ product }: { product: StoreProduct }) {
         )}
         {inStock ? (
           <div className="mt-1.5 grid grid-cols-2 gap-2 pt-1.5">
-            <BuyNowLink />
-            <AddToCartButton productId={product.id} productName={product.name} price={product.price} className="px-2.5" />
+            <BuyNowLink product={product} />
+            <AddToCartButton product={product} className="px-2.5" />
           </div>
         ) : (
           <NotifyMeButton productName={product.name} />

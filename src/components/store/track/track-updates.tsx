@@ -43,7 +43,7 @@ export function TrackUpdates({ updates }: { updates: TrackUpdate[] }) {
       </StoreCardTitle>
       <ol className="m-0 flex list-none flex-col p-0">
         {updates.map((update) => (
-          <TrackUpdateItem key={update.title} update={update} />
+          <TrackUpdateItem key={update.key} update={update} />
         ))}
       </ol>
     </StoreCard>

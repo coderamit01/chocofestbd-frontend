@@ -1,8 +1,7 @@
 import { Icon } from "@/components/shared/icon";
 import { ProductGrid } from "@/components/store/ui/product-grid";
 import { StoreButton } from "@/components/store/ui/store-button";
-import { EMPTY_CART_PICK_IDS } from "@/config/store-cart";
-import { productsByIds } from "@/lib/store-cart";
+import type { ProductSummary } from "@/types/store-product";
 
 function EmptyCartArt() {
   return (
@@ -16,7 +15,7 @@ function EmptyCartArt() {
   );
 }
 
-export function CartEmpty() {
+export function CartEmpty({ products }: { products: ProductSummary[] }) {
   return (
     <div className="flex flex-col items-center gap-2.5 px-5 pt-10 pb-5 text-center">
       <EmptyCartArt />
@@ -28,7 +27,7 @@ export function CartEmpty() {
         Start shopping
         <Icon name="arrowRight" size={16} strokeWidth={1.8} />
       </StoreButton>
-      <ProductGrid products={productsByIds(EMPTY_CART_PICK_IDS)} className="mt-7 w-full text-left" />
+      {products.length > 0 && <ProductGrid products={products} className="mt-7 w-full text-left" />}
     </div>
   );
 }

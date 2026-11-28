@@ -4,9 +4,9 @@ import { AddToCartButton } from "@/components/store/product/add-to-cart-button";
 import { BuyNowLink } from "@/components/store/product/buy-now-link";
 import { discountPercent, productHref } from "@/lib/store-product";
 import { formatTaka } from "@/lib/utils";
-import type { StoreProduct } from "@/types/store-product";
+import type { ProductSummary } from "@/types/store-product";
 
-export function OfferCard({ product }: { product: StoreProduct }) {
+export function OfferCard({ product }: { product: ProductSummary }) {
   const href = productHref(product);
 
   return (
@@ -37,8 +37,8 @@ export function OfferCard({ product }: { product: StoreProduct }) {
           ) : null}
         </div>
         <div className="mt-1 grid grid-cols-2 gap-1.5">
-          <BuyNowLink className="h-[34px] px-1.5 text-[12.5px]" />
-          <AddToCartButton productId={product.id} productName={product.name} price={product.price} className="h-[34px] px-1.5 text-[12.5px]" />
+          <BuyNowLink product={product} className="h-[34px] px-1.5 text-[12.5px]" />
+          <AddToCartButton product={product} className="h-[34px] px-1.5 text-[12.5px]" />
         </div>
       </div>
     </article>

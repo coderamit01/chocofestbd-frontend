@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { cn } from "cn";
-import type { HomeBanner } from "@/config/store-home";
+import type { HeroBannerItem } from "@/config/store-home";
 
-type HeroSlideProps = { slide: HomeBanner; active: boolean; preload?: boolean };
+type HeroSlideProps = { slide: HeroBannerItem; active: boolean; preload?: boolean };
 
 export function HeroSlide({ slide, active, preload }: HeroSlideProps) {
   return (

@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import type { OrderTimelineStep } from "@/types/store-cart";
+import type { OrderTimelineStep } from "@/types/store-checkout";
 
 const STATES = {
   done: {

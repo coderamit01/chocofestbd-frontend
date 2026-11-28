@@ -20,7 +20,7 @@ export function CheckoutAuthBanner() {
           Log in
         </Link>
         <Link
-          href="/login"
+          href="/signup"
           className={cn(ACTION, "border border-[#e7ddd6] text-choco hover:border-brand hover:text-brand-text")}
         >
           Create account

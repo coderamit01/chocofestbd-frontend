@@ -1,13 +1,15 @@
 "use client";
 
 import { Icon } from "@/components/shared/icon";
+import { useCartCount } from "@/hooks/use-store-cart";
 import { CountBadge } from "./count-badge";
 import { HeaderActionButton } from "./header-action";
 import { useHeader } from "./header-provider";
 import { IconButton } from "./icon-button";
 
 export function CartAction() {
-  const { count, panel, openPanel } = useHeader();
+  const { panel, openPanel } = useHeader();
+  const count = useCartCount();
   const label = `Cart, ${count} items`;
 
   return (

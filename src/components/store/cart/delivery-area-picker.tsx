@@ -1,30 +1,29 @@
 import { cn } from "cn";
-import { CART_ZONES } from "@/config/store-cart";
-import type { CartZone } from "@/types/store-cart";
+import { deliveryDays, freeOr } from "@/lib/store-checkout";
+import type { DeliveryZone } from "@/types/store-checkout";
 
 type DeliveryAreaPickerProps = {
-  value: CartZone;
-  fees: Record<CartZone, string>;
-  onChange: (zone: CartZone) => void;
+  zones: DeliveryZone[];
+  value?: string;
+  onChange: (zone: DeliveryZone) => void;
 };
 
-export function DeliveryAreaPicker({ value, fees, onChange }: DeliveryAreaPickerProps) {
+export function DeliveryAreaPicker({ zones, value, onChange }: DeliveryAreaPickerProps) {
   return (
     <div className="flex flex-col gap-2">
       <span className="font-sans text-xs leading-none font-semibold tracking-[0.06em] text-[#8a7a72] uppercase">
         Delivery area
       </span>
       <div role="radiogroup" aria-label="Delivery area" className="flex flex-col gap-2">
-        {CART_ZONES.map((zone) => {
+        {zones.map((zone) => {
           const on = zone.id === value;
-          const free = fees[zone.id] === "FREE";
           return (
             <button
               key={zone.id}
               type="button"
               role="radio"
               aria-checked={on}
-              onClick={() => onChange(zone.id)}
+              onClick={() => onChange(zone)}
               className={cn(
                 "flex w-full cursor-pointer items-center gap-3 rounded-[14px] border-[1.5px] px-3.5 py-3 text-left transition-[border-color,background-color] duration-150 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[rgba(238,86,21,0.3)]",
                 on ? "border-brand bg-[#fffaf7]" : "border-[#ece4de] bg-white hover:border-[#ffd0b5]",
@@ -38,13 +37,16 @@ export function DeliveryAreaPicker({ value, fees, onChange }: DeliveryAreaPicker
                 )}
               />
               <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
-                <b className="font-sans text-sm leading-[1.2] font-semibold text-ink">{zone.label}</b>
-                <small className="font-sans text-xs leading-[1.3] font-normal text-[#8a7a72]">{zone.description}</small>
+                <b className="font-sans text-sm leading-[1.2] font-semibold text-ink">{zone.name}</b>
+                <small className="font-sans text-xs leading-[1.3] font-normal text-[#8a7a72]">{deliveryDays(zone)}</small>
               </span>
               <span
-                className={cn("font-sans text-sm leading-none font-semibold", free ? "text-[#1f8a4c]" : "text-ink")}
+                className={cn(
+                  "font-sans text-sm leading-none font-semibold",
+                  zone.charge ? "text-ink" : "text-[#1f8a4c]",
+                )}
               >
-                {fees[zone.id]}
+                {freeOr(zone.charge)}
               </span>
             </button>
           );

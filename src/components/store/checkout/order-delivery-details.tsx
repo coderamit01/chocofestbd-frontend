@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import { OrderLineItem } from "@/components/store/checkout/order-line-item";
 import { StoreCard } from "@/components/store/ui/store-card";
 import { StoreCardTitle } from "@/components/store/ui/store-card-title";
-import type { CartLine } from "@/types/store-cart";
+import { PRODUCT_IMAGE_FALLBACK } from "@/config/store-catalog";
+import type { StoreOrderItem } from "@/types/store-checkout";
 
 type DetailItem = {
   label: string;
@@ -11,10 +12,10 @@ type DetailItem = {
 
 type OrderDeliveryDetailsProps = {
   details: DetailItem[];
-  lines: CartLine[];
+  items: StoreOrderItem[];
 };
 
-export function OrderDeliveryDetails({ details, lines }: OrderDeliveryDetailsProps) {
+export function OrderDeliveryDetails({ details, items }: OrderDeliveryDetailsProps) {
   return (
     <StoreCard as="section">
       <StoreCardTitle>Delivery details</StoreCardTitle>
@@ -27,8 +28,14 @@ export function OrderDeliveryDetails({ details, lines }: OrderDeliveryDetailsPro
         ))}
       </dl>
       <div className="flex flex-col gap-2.5">
-        {lines.map((line) => (
-          <OrderLineItem key={line.product.id} line={line} showSize={false} />
+        {items.map((item) => (
+          <OrderLineItem
+            key={item.id}
+            image={item.productImage ?? PRODUCT_IMAGE_FALLBACK}
+            name={item.productName}
+            quantity={item.quantity}
+            total={Number(item.lineTotal)}
+          />
         ))}
       </div>
     </StoreCard>

@@ -1,49 +1,45 @@
-import type { StoreProduct } from "@/types/store-product";
+import type { StoreProductQuery, StoreProductSort } from "@/types/store-catalog";
+import type { ProductListItem } from "@/types/store-product";
 
 export type ListingSearchParams = Record<string, string | string[] | undefined>;
 
-export type ListingSortKey = "pop" | "new" | "low" | "high" | "rate" | "off";
-
 export type ListingView = "grid" | "list";
 
-export type ListingFacetKey = "cat" | "brand" | "type" | "origin";
-
-export type ListingScope = {
-  slug: string;
-  title: string;
-  categories?: string[];
-  types?: string[];
-  brands?: string[];
-  keywords?: string[];
-  discounted?: boolean;
-};
-
-export type ListingFacetConfig = {
-  key: ListingFacetKey;
-  title: string;
-  field: keyof Pick<StoreProduct, "category" | "brand" | "type" | "origin">;
-  scroll?: boolean;
-  defaultOpen: boolean;
-  chipLabel: (label: string) => string;
-};
+export type ListingFacetKey = "category" | "brand" | "stock";
 
 export type ListingSortOption = {
-  value: ListingSortKey;
+  value: StoreProductSort;
   label: string;
   shortLabel: string;
 };
 
-export type ListingFilters = Record<ListingFacetKey, string[]> & {
-  min: number;
-  max: number;
+export type ListingOption = {
+  value: string;
+  label: string;
+};
+
+export type ListingFacet = {
+  key: ListingFacetKey;
+  param: string;
+  title: string;
+  scroll: boolean;
+  options: ListingOption[];
+};
+
+export type ListingScope = {
+  path: string;
+  query: StoreProductQuery;
+  facets: ListingFacet[];
 };
 
 export type ListingState = {
   path: string;
-  base: Record<string, string>;
   query: string;
-  filters: ListingFilters;
-  sort: ListingSortKey;
+  facets: ListingFacet[];
+  selected: Record<ListingFacetKey, string>;
+  min: number;
+  max: number;
+  sort: StoreProductSort;
   view: ListingView;
   page: number;
 };
@@ -55,7 +51,6 @@ export type ListingLink = {
 
 export type ListingFacetOption = ListingLink & {
   value: string;
-  count: number;
   selected: boolean;
 };
 
@@ -63,7 +58,6 @@ export type ListingFacetGroup = {
   key: ListingFacetKey;
   title: string;
   scroll: boolean;
-  defaultOpen: boolean;
   options: ListingFacetOption[];
 };
 
@@ -77,7 +71,7 @@ export type ListingPriceFilter = {
 };
 
 export type ListingSortLink = ListingLink & {
-  value: ListingSortKey;
+  value: StoreProductSort;
   selected: boolean;
 };
 
@@ -89,9 +83,12 @@ export type ListingFilterData = {
   activeLabel: string;
 };
 
-export type ListingResult = {
-  products: StoreProduct[];
+export type ListingProducts = {
+  products: ProductListItem[];
   total: number;
+};
+
+export type ListingResult = ListingProducts & {
   shown: number;
   moreHref?: string;
   filters: ListingFilterData;

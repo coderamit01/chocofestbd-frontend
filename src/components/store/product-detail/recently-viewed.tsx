@@ -1,18 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect } from "react";
 import { toast } from "sonner";
 import { Icon } from "@/components/shared/icon";
 import { PageSection } from "@/components/store/ui/page-section";
-import type { StoreProduct } from "@/types/store-product";
+import { PRODUCT_RAIL_SIZE } from "@/config/store-product-detail";
+import { recentlyViewedActions, useRecentlyViewed } from "@/hooks/use-recently-viewed";
+import type { ProductSummary } from "@/types/store-product";
 import { ProductRailRow } from "./product-rail-row";
 
-export function RecentlyViewed({ products }: { products: StoreProduct[] }) {
-  const [visible, setVisible] = useState(true);
-  if (!visible || !products.length) return null;
+export function RecentlyViewed({ product }: { product: ProductSummary }) {
+  const products = useRecentlyViewed(product.id, PRODUCT_RAIL_SIZE);
+
+  useEffect(() => {
+    recentlyViewedActions.record(product);
+  }, [product]);
+
+  if (!products.length) return null;
 
   const clear = () => {
-    setVisible(false);
+    recentlyViewedActions.clear();
     toast.success("History cleared", { description: "Recently viewed products removed" });
   };
 

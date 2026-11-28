@@ -16,7 +16,7 @@ type OrdersViewProps = {
 
 export function OrdersView({ orders, filters, stats }: OrdersViewProps) {
   const [active, setActive] = useState(0);
-  const visible = filterOrders(orders, filters[active]?.tone);
+  const visible = filterOrders(orders, filters[active]?.statuses);
 
   return (
     <>
@@ -27,7 +27,7 @@ export function OrdersView({ orders, filters, stats }: OrdersViewProps) {
       {visible.length ? (
         <div className="flex flex-col gap-3">
           {visible.map((order) => (
-            <OrderCard key={order.number} order={order} />
+            <OrderCard key={order.id} order={order} />
           ))}
         </div>
       ) : (

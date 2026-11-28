@@ -3,21 +3,20 @@ import { CouponField } from "@/components/store/cart/coupon-field";
 import { SummaryCard, SummaryRow, SummaryTitle, SummaryTotal } from "@/components/store/cart/summary-parts";
 import { OrderLineItem } from "@/components/store/checkout/order-line-item";
 import { TextLink } from "@/components/store/ui/text-link";
-import { COUPON, GIFT_FEE } from "@/config/store-cart";
-import type { CheckoutTotals } from "@/lib/store-cart";
+import { lineTotal } from "@/lib/store-cart";
+import { freeOr, type OrderAmounts } from "@/lib/store-checkout";
 import { formatTaka } from "@/lib/utils";
 import type { CartLine } from "@/types/store-cart";
 
 export type CheckoutSummaryProps = {
   lines: CartLine[];
-  totals: CheckoutTotals;
-  deliveryName: string;
+  amounts: OrderAmounts;
+  deliveryName?: string;
   couponCode: string;
   couponInput: string;
-  couponInvalid: boolean;
-  gift: boolean;
-  giftNote: string;
-  showGiftNote?: boolean;
+  couponError?: string;
+  couponBusy: boolean;
+  error: string | null;
   className?: string;
   onCouponInput: (value: string) => void;
   onApplyCoupon: () => void;
@@ -26,14 +25,13 @@ export type CheckoutSummaryProps = {
 
 export function CheckoutSummary({
   lines,
-  totals,
+  amounts,
   deliveryName,
   couponCode,
   couponInput,
-  couponInvalid,
-  gift,
-  giftNote,
-  showGiftNote,
+  couponError,
+  couponBusy,
+  error,
   className,
   onCouponInput,
   onApplyCoupon,
@@ -44,48 +42,51 @@ export function CheckoutSummary({
       <SummaryTitle className="max-[900px]:hidden">Order summary</SummaryTitle>
       <div className="flex flex-col gap-3 border-b border-[#f0ebe6] pb-3.5">
         {lines.map((line) => (
-          <OrderLineItem key={line.product.id} line={line} />
+          <OrderLineItem
+            key={line.product.id}
+            image={line.product.image}
+            name={line.product.name}
+            quantity={line.quantity}
+            total={lineTotal(line)}
+            note={line.issue}
+          />
         ))}
       </div>
-      {showGiftNote && gift && (
-        <div className="flex items-center gap-2 rounded-[12px] bg-[#fdeaf0] px-3 py-2.5 text-[12.5px] text-[#c2185b]">
-          <Icon name="gift" size={16} strokeWidth={1.8} />
-          <span className="flex-1 truncate text-[#7a1a3d]">
-            <b>Gift wrapped</b> · “{giftNote}”
-          </span>
-          <TextLink href="/cart">Edit</TextLink>
-        </div>
-      )}
       <div className="flex flex-col gap-2 border-t border-dashed border-[#ebe3dd] pt-3">
         {couponCode ? (
           <div className="flex items-center gap-2 rounded-[12px] bg-[#e6f6ec] px-3 py-2.5 text-[13px] text-[#1f8a4c]">
             <Icon name="check" size={15} strokeWidth={1.8} />
             <span className="flex-1 text-[#2f5e41]">
-              <b>{COUPON.code}</b> applied · you save {formatTaka(totals.coupon)}
+              <b>{couponCode}</b> applied · you save {formatTaka(amounts.coupon)}
             </span>
             <TextLink onClick={onRemoveCoupon}>Remove</TextLink>
           </div>
         ) : (
           <CouponField
             value={couponInput}
-            error={couponInvalid ? "That code isn’t valid" : undefined}
+            error={couponError}
+            busy={couponBusy}
             onChange={onCouponInput}
             onApply={onApplyCoupon}
           />
         )}
       </div>
       <div className="flex flex-col gap-2.5">
-        <SummaryRow label="Subtotal" value={formatTaka(totals.subtotal)} />
-        <SummaryRow saving label="Discounts" value={`−${formatTaka(totals.discountAll)}`} />
-        {gift && <SummaryRow label="Gift wrap & card" value={formatTaka(GIFT_FEE)} />}
-        <SummaryRow
-          label={`Delivery · ${deliveryName}`}
-          value={totals.shipping ? formatTaka(totals.shipping) : "FREE"}
-          free={!totals.shipping}
-        />
-        {totals.paymentFee > 0 && <SummaryRow label="Card gateway fee (1.5%)" value={formatTaka(totals.paymentFee)} />}
+        <SummaryRow label="Subtotal" value={formatTaka(amounts.regular)} />
+        {amounts.discount + amounts.coupon > 0 && (
+          <SummaryRow saving label="Discounts" value={`−${formatTaka(amounts.discount + amounts.coupon)}`} />
+        )}
+        {deliveryName && (
+          <SummaryRow label={`Delivery · ${deliveryName}`} value={freeOr(amounts.delivery)} free={!amounts.delivery} />
+        )}
       </div>
-      <SummaryTotal total={formatTaka(totals.total)} />
+      <SummaryTotal total={formatTaka(amounts.total)} />
+      {error && (
+        <span role="alert" className="flex items-center gap-1.5 text-[12.5px] text-[#d92d20]">
+          <Icon name="alert" size={14} strokeWidth={1.8} className="flex-none" />
+          {error}
+        </span>
+      )}
     </SummaryCard>
   );
 }

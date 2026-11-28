@@ -1,36 +1,23 @@
 export type HomeBanner = { image: string; alt: string; href: string };
 
-export type HomeTile = HomeBanner & { wide?: boolean };
+export type HeroBannerItem = HomeBanner & { id: string };
 
-export type HomeCategory = { name: string; href: string; image: string };
+export type HeroTile = HeroBannerItem & { wide?: boolean };
+
+export type HomeCategory = { id: string; name: string; href: string; image: string | null };
 
 export type HomeBrand = { name: string; href: string; color: string };
 
 export const HERO_AUTOPLAY_MS = 5000;
 
-export const HERO_SLIDES: HomeBanner[] = [
-  { image: "/images/banners/hero-milk-chocolate.jpg", alt: "Imported milk chocolate — up to 20% off", href: "/shop" },
-  { image: "/images/banners/hero-nut-bars.jpg", alt: "Nut & fruit bars — new arrivals", href: "/shop" },
-  { image: "/images/banners/hero-hazelnut.jpg", alt: "Hazelnut chocolate — buy 3, save 5%", href: "/shop" },
-];
+export const HERO_BANNER_CATEGORIES = {
+  slider: "slider",
+  top: "Hero Right Top",
+  left: "left-image",
+  right: "right-image",
+};
 
-export const HERO_TILES: HomeTile[] = [
-  { image: "/images/banners/tile-cadbury-week.jpg", alt: "Cadbury week — extra 10% off", href: "/shop", wide: true },
-  { image: "/images/banners/tile-skincare.jpg", alt: "Skincare picks", href: "/shop" },
-  { image: "/images/banners/tile-snacks-coffee.jpg", alt: "Snacks & coffee", href: "/shop" },
-];
-
-export const HOME_CATEGORIES: HomeCategory[] = [
-  { name: "Milk chocolate", href: "/category/milk-chocolate", image: "/images/products/cadbury-silk.png" },
-  { name: "Dark chocolate", href: "/category/dark-chocolate", image: "/images/products/lindt-excellence-dark.png" },
-  { name: "Gift boxes", href: "/category/gift-boxes", image: "/images/products/godiva-gold.png" },
-  { name: "Truffles & pralines", href: "/category/truffles-pralines", image: "/images/products/lindt-lindor.png" },
-  { name: "Wafers & biscuits", href: "/category/wafers-biscuits", image: "/images/products/galaxy-smooth.png" },
-  { name: "Nut bars", href: "/category/nut-bars", image: "/images/products/lindt-lindor.png" },
-  { name: "White chocolate", href: "/category/white-chocolate", image: "/images/products/toblerone.png" },
-  { name: "Snack packs", href: "/category/snack-packs", image: "/images/products/kitkat.png" },
-  { name: "Baking chocolate", href: "/category/baking-chocolate", image: "/images/products/toblerone.png" },
-];
+export const HERO_FALLBACK_HREF = "/shop";
 
 export const HOME_BRANDS: HomeBrand[] = [
   { name: "Lindt", href: "/category/lindt", color: "#c8102e" },
@@ -54,6 +41,8 @@ export const OFFER_FOR_YOU = {
   id: "ofy-h",
   title: "Offer For You",
   subtitle: "Hand-picked savings on our most-loved products.",
+  count: 4,
+  sourceLimit: 100,
   hero: { image: "/images/banners/offer-special-prices.jpg", alt: "Special prices on juices, coffee and skincare", href: "/shop" },
 };
 

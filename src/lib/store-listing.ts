@@ -1,119 +1,124 @@
+import type { Metadata } from "next";
 import {
-  LISTING_CATEGORY_SCOPES,
   LISTING_CHIP_ORDER,
-  LISTING_FACETS,
-  LISTING_PAGE_SIZE,
+  LISTING_DEFAULT_SORT,
+  LISTING_FACET_TITLES,
+  LISTING_IN_STOCK,
+  LISTING_MAX_PAGE,
   LISTING_PRICE_LIMIT,
   LISTING_PRICE_STEP,
+  LISTING_SITE_NAME,
   LISTING_SORTS,
-  LISTING_TYPE_ORDER,
 } from "@/config/store-listing";
-import { STORE_PRODUCTS } from "@/config/store-products";
-import { generateSlug } from "@/lib/slug";
-import { discountPercent } from "@/lib/store-product";
 import { formatTaka } from "@/lib/utils";
+import type { StoreProductQuery } from "@/types/store-catalog";
+import type { ProductRef } from "@/types/store-product";
 import type {
-  ListingFacetConfig,
+  ListingFacet,
   ListingFacetGroup,
   ListingFacetKey,
-  ListingFilters,
   ListingLink,
+  ListingOption,
+  ListingProducts,
   ListingResult,
   ListingScope,
   ListingSearchParams,
-  ListingSortKey,
   ListingState,
   ListingView,
 } from "@/types/store-listing";
-import type { StoreProduct } from "@/types/store-product";
 
-const BASE_KEYS = ["q", "category", "filter"];
-const FACET_KEYS = LISTING_FACETS.map((facet) => facet.key);
-const FACET_FIELDS = Object.fromEntries(LISTING_FACETS.map((facet) => [facet.key, facet.field])) as Record<
-  ListingFacetKey,
-  ListingFacetConfig["field"]
->;
-
-const SORTERS: Record<ListingSortKey, (a: StoreProduct, b: StoreProduct) => number> = {
-  pop: (a, b) => b.reviewCount - a.reviewCount,
-  new: (a, b) => b.id - a.id,
-  low: (a, b) => a.price - b.price,
-  high: (a, b) => b.price - a.price,
-  rate: (a, b) => b.rating - a.rating,
-  off: (a, b) => discountPercent(b) - discountPercent(a),
+type ListingFacetInput = {
+  categoryParam: "category" | "filter";
+  categories: Pick<ProductRef, "name" | "slug">[];
+  brands?: Pick<ProductRef, "name" | "slug">[];
 };
 
-const BRAND_SCOPES: ListingScope[] = [...new Set(STORE_PRODUCTS.map((product) => product.brand))].map((brand) => ({
-  slug: generateSlug(brand),
-  title: brand,
-  brands: [brand],
-}));
+type ListingPatch = Partial<Pick<ListingState, "sort" | "view" | "page" | "min" | "max">> & {
+  selected?: Partial<Record<ListingFacetKey, string>>;
+};
+
+type ListingMetaInput = {
+  title: string;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
+  metaImage?: string | null;
+  description?: string | null;
+};
+
+const CLEARED: ListingPatch = { selected: { category: "", brand: "", stock: "" }, min: 0, max: LISTING_PRICE_LIMIT };
 
 export const listingParam = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value)?.trim() ?? "";
 
-const list = (value: string | string[] | undefined) => [...new Set(listingParam(value).split(",").filter(Boolean))];
+const toOptions = (items: Pick<ProductRef, "name" | "slug">[]): ListingOption[] =>
+  items.map((item) => ({ value: item.slug, label: item.name }));
+
+export function listingFacets({ categoryParam, categories, brands = [] }: ListingFacetInput): ListingFacet[] {
+  const facets: ListingFacet[] = [
+    { key: "category", param: categoryParam, title: LISTING_FACET_TITLES.category, scroll: true, options: toOptions(categories) },
+    { key: "brand", param: "brand", title: LISTING_FACET_TITLES.brand, scroll: true, options: toOptions(brands) },
+    { key: "stock", param: "stock", title: LISTING_FACET_TITLES.stock, scroll: false, options: [LISTING_IN_STOCK] },
+  ];
+  return facets.filter((facet) => facet.options.length);
+}
 
 const clampPrice = (value: number) =>
   Math.max(0, Math.min(LISTING_PRICE_LIMIT, Math.round(value / LISTING_PRICE_STEP) * LISTING_PRICE_STEP));
 
-const toNumber = (value: string, fallback: number) => {
+const toPrice = (value: string, fallback: number) => {
   const parsed = Number(value);
   return value && Number.isFinite(parsed) ? clampPrice(parsed) : fallback;
 };
 
-export const getListingScope = (slug: string) =>
-  LISTING_CATEGORY_SCOPES.find((scope) => scope.slug === slug) ?? BRAND_SCOPES.find((scope) => scope.slug === slug);
-
-export const listingScopeSlugs = () => [...LISTING_CATEGORY_SCOPES, ...BRAND_SCOPES].map((scope) => scope.slug);
-
-const matchesScope = (product: StoreProduct, scope: ListingScope) => {
-  const rules = [
-    scope.categories?.includes(product.category),
-    scope.types?.includes(product.type),
-    scope.brands?.includes(product.brand),
-    scope.keywords?.some((keyword) => product.name.toLowerCase().includes(keyword.toLowerCase())),
-    scope.discounted ? Boolean(product.oldPrice) : undefined,
-  ].filter((rule) => rule !== undefined);
-  return rules.length === 0 || rules.some(Boolean);
-};
-
-const matchesQuery = (product: StoreProduct, query: string) =>
-  !query || `${product.name} ${product.brand} ${product.type}`.toLowerCase().includes(query.toLowerCase());
-
-function parseListingState(path: string, params: ListingSearchParams): ListingState {
-  const sort = LISTING_SORTS.find((option) => option.value === listingParam(params.sort))?.value ?? "pop";
+export function parseListingState({ path, facets }: ListingScope, params: ListingSearchParams): ListingState {
+  const sort = LISTING_SORTS.find((option) => option.value === listingParam(params.sort))?.value ?? LISTING_DEFAULT_SORT;
   const view: ListingView = listingParam(params.view) === "list" ? "list" : "grid";
-  const min = Math.min(toNumber(listingParam(params.min), 0), LISTING_PRICE_LIMIT - LISTING_PRICE_STEP);
-  const max = Math.max(toNumber(listingParam(params.max), LISTING_PRICE_LIMIT), min + LISTING_PRICE_STEP);
-  const facets = Object.fromEntries(FACET_KEYS.map((key) => [key, list(params[key])])) as Record<ListingFacetKey, string[]>;
-  const base = Object.fromEntries(BASE_KEYS.map((key) => [key, listingParam(params[key])]).filter(([, value]) => value));
+  const min = Math.min(toPrice(listingParam(params.min), 0), LISTING_PRICE_LIMIT - LISTING_PRICE_STEP);
+  const max = Math.max(toPrice(listingParam(params.max), LISTING_PRICE_LIMIT), min + LISTING_PRICE_STEP);
+  const selected = { category: "", brand: "", stock: "" };
+  facets.forEach((facet) => {
+    const value = listingParam(params[facet.param]);
+    if (facet.options.some((option) => option.value === value)) selected[facet.key] = value;
+  });
+  const page = Math.floor(Number(listingParam(params.page))) || 1;
 
   return {
     path,
-    base,
-    query: base.q ?? "",
-    filters: { ...facets, min, max },
+    query: listingParam(params.q),
+    facets,
+    selected,
+    min,
+    max,
     sort,
     view,
-    page: Math.max(1, Math.floor(Number(listingParam(params.page))) || 1),
+    page: Math.max(1, Math.min(LISTING_MAX_PAGE, page)),
   };
 }
 
-type ListingPatch = Partial<Omit<ListingState, "path" | "base" | "query" | "filters">> & {
-  filters?: Partial<ListingFilters>;
-};
+export const listingProductQuery = (state: ListingState, base: StoreProductQuery): StoreProductQuery => ({
+  ...base,
+  searchTerm: state.query || undefined,
+  sortBy: state.sort,
+  category: state.selected.category || base.category,
+  brand: state.selected.brand || base.brand,
+  minPrice: state.min > 0 ? state.min : undefined,
+  maxPrice: state.max < LISTING_PRICE_LIMIT ? state.max : undefined,
+  inStock: state.selected.stock ? true : undefined,
+});
 
 function listingQuery(state: ListingState, patch: ListingPatch = {}) {
-  const filters = { ...state.filters, ...patch.filters };
+  const selected = { ...state.selected, ...patch.selected };
+  const min = patch.min ?? state.min;
+  const max = patch.max ?? state.max;
   const sort = patch.sort ?? state.sort;
   const view = patch.view ?? state.view;
   const page = patch.page ?? 1;
-  const params = new URLSearchParams(state.base);
+  const params = new URLSearchParams();
 
-  FACET_KEYS.forEach((key) => filters[key].length && params.set(key, filters[key].join(",")));
-  if (filters.min > 0) params.set("min", String(filters.min));
-  if (filters.max < LISTING_PRICE_LIMIT) params.set("max", String(filters.max));
-  if (sort !== "pop") params.set("sort", sort);
+  if (state.query) params.set("q", state.query);
+  state.facets.forEach((facet) => selected[facet.key] && params.set(facet.param, selected[facet.key]));
+  if (min > 0) params.set("min", String(min));
+  if (max < LISTING_PRICE_LIMIT) params.set("max", String(max));
+  if (sort !== LISTING_DEFAULT_SORT) params.set("sort", sort);
   if (view !== "grid") params.set("view", view);
   if (page > 1) params.set("page", String(page));
 
@@ -125,118 +130,67 @@ const listingHref = (state: ListingState, patch?: ListingPatch) => {
   return query ? `${state.path}?${query}` : state.path;
 };
 
-const toggle = (values: string[], value: string) =>
-  values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
-
-const facetLabels = (products: StoreProduct[], facet: ListingFacetConfig) => {
-  const labels = [...new Set(products.map((product) => product[facet.field]))];
-  if (facet.key !== "type") return labels;
-  const rank = (label: string) => (LISTING_TYPE_ORDER.indexOf(label) + 1 || LISTING_TYPE_ORDER.length + 1);
-  return labels.sort((a, b) => rank(a) - rank(b));
-};
-
-const CLEARED_FILTERS: ListingFilters = { cat: [], brand: [], type: [], origin: [], min: 0, max: LISTING_PRICE_LIMIT };
-
-const passesFilters = (product: StoreProduct, filters: ListingFilters, skip?: ListingFacetKey) =>
-  LISTING_FACETS.every(
-    (facet) =>
-      facet.key === skip || !filters[facet.key].length || filters[facet.key].includes(generateSlug(product[facet.field])),
-  ) &&
-  product.price >= filters.min &&
-  product.price <= filters.max;
-
-function facetGroups(scoped: StoreProduct[], state: ListingState): ListingFacetGroup[] {
-  return LISTING_FACETS.map((facet) => ({
+const facetGroups = (state: ListingState): ListingFacetGroup[] =>
+  state.facets.map((facet) => ({
     key: facet.key,
     title: facet.title,
-    scroll: Boolean(facet.scroll),
-    defaultOpen: facet.defaultOpen,
-    options: facetLabels(scoped, facet).map((label) => {
-      const value = generateSlug(label);
-      const current = state.filters[facet.key];
+    scroll: facet.scroll,
+    options: facet.options.map((option) => {
+      const selected = state.selected[facet.key] === option.value;
       return {
-        value,
-        label,
-        count: scoped.filter((product) => passesFilters(product, state.filters, facet.key) && product[facet.field] === label)
-          .length,
-        selected: current.includes(value),
-        href: listingHref(state, { filters: { [facet.key]: toggle(current, value) } }),
+        ...option,
+        selected,
+        href: listingHref(state, { selected: { [facet.key]: selected ? "" : option.value } }),
       };
     }),
-  })).filter((group) => group.options.length);
-}
+  }));
 
 function activeChips(groups: ListingFacetGroup[], state: ListingState): ListingLink[] {
-  const { min, max } = state.filters;
   const chips: Record<(typeof LISTING_CHIP_ORDER)[number], ListingLink[]> = {
-    cat: [],
+    category: [],
     brand: [],
-    type: [],
-    origin: [],
+    stock: [],
     price:
-      min > 0 || max < LISTING_PRICE_LIMIT
+      state.min > 0 || state.max < LISTING_PRICE_LIMIT
         ? [
             {
-              label: `${formatTaka(min)} – ${formatTaka(max)}`,
-              href: listingHref(state, { filters: { min: 0, max: LISTING_PRICE_LIMIT } }),
+              label: `${formatTaka(state.min)} – ${formatTaka(state.max)}`,
+              href: listingHref(state, { min: 0, max: LISTING_PRICE_LIMIT }),
             },
           ]
         : [],
   };
   groups.forEach((group) => {
-    const facet = LISTING_FACETS.find((item) => item.key === group.key);
     chips[group.key] = group.options
       .filter((option) => option.selected)
-      .map((option) => ({ label: facet?.chipLabel(option.label) ?? option.label, href: option.href }));
+      .map((option) => ({ label: option.label, href: option.href }));
   });
   return LISTING_CHIP_ORDER.flatMap((key) => chips[key]);
 }
 
-type BuildListingInput = {
-  path: string;
-  params: ListingSearchParams;
-  scope?: ListingScope;
-};
-
-export function buildListing({ path, params, scope }: BuildListingInput): ListingResult {
-  const parsed = parseListingState(path, params);
-  const scopes = [scope, getListingScope(parsed.base.category ?? ""), getListingScope(parsed.base.filter ?? "")].filter(
-    (item): item is ListingScope => Boolean(item),
-  );
-  const scoped = STORE_PRODUCTS.filter(
-    (product) => scopes.every((item) => matchesScope(product, item)) && matchesQuery(product, parsed.query),
-  );
-
-  const known = (key: ListingFacetKey) => scoped.map((product) => generateSlug(product[FACET_FIELDS[key]]));
-  const filters = { ...parsed.filters };
-  FACET_KEYS.forEach((key) => {
-    filters[key] = parsed.filters[key].filter((value) => known(key).includes(value));
-  });
-  const state: ListingState = { ...parsed, filters };
-
-  const products = scoped.filter((product) => passesFilters(product, filters)).sort(SORTERS[state.sort]);
-  const shown = Math.min(state.page * LISTING_PAGE_SIZE, products.length);
-  const groups = facetGroups(scoped, state);
+export function buildListing(state: ListingState, { products, total }: ListingProducts): ListingResult {
+  const shown = products.length;
+  const groups = facetGroups(state);
   const chips = activeChips(groups, state);
   const sort = LISTING_SORTS.find((option) => option.value === state.sort) ?? LISTING_SORTS[0];
 
   return {
-    products: products.slice(0, shown),
-    total: products.length,
+    products,
+    total,
     shown,
-    moreHref: shown < products.length ? listingHref(state, { page: state.page + 1 }) : undefined,
+    moreHref: shown < total && state.page < LISTING_MAX_PAGE ? listingHref(state, { page: state.page + 1 }) : undefined,
     filters: {
       groups,
       chips,
       activeLabel: `${chips.length} ${chips.length === 1 ? "filter" : "filters"} applied`,
-      clearHref: listingHref(state, { filters: CLEARED_FILTERS }),
+      clearHref: listingHref(state, CLEARED),
       price: {
-        min: filters.min,
-        max: filters.max,
+        min: state.min,
+        max: state.max,
         limit: LISTING_PRICE_LIMIT,
         step: LISTING_PRICE_STEP,
         basePath: state.path,
-        baseQuery: listingQuery(state, { filters: { min: 0, max: LISTING_PRICE_LIMIT } }),
+        baseQuery: listingQuery(state, { min: 0, max: LISTING_PRICE_LIMIT }),
       },
     },
     sorts: LISTING_SORTS.map((option) => ({
@@ -254,3 +208,14 @@ export function buildListing({ path, params, scope }: BuildListingInput): Listin
     query: state.query,
   };
 }
+
+export const listingTitle = (title: string) => `${title} | ${LISTING_SITE_NAME}`;
+
+export const listingMetadata = ({ title, metaTitle, metaDescription, metaImage, description }: ListingMetaInput): Metadata => {
+  const summary = metaDescription ?? description ?? undefined;
+  return {
+    title: metaTitle ?? listingTitle(title),
+    description: summary,
+    openGraph: { title: metaTitle ?? title, description: summary, images: metaImage ? [metaImage] : undefined },
+  };
+};

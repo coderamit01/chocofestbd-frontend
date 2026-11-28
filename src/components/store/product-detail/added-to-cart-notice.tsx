@@ -3,12 +3,12 @@
 import { Icon } from "@/components/shared/icon";
 import { StoreButton } from "@/components/store/ui/store-button";
 import { TextLink } from "@/components/store/ui/text-link";
-import { cartLine } from "@/lib/store-product-detail";
-import type { ProductDetail } from "@/types/store-product-detail";
+import { STORE_ROUTES } from "@/config/store-header";
+import { formatTaka } from "@/lib/utils";
 import { useProductDetail } from "./product-detail-provider";
 
-export function AddedToCartNotice({ detail }: { detail: ProductDetail }) {
-  const { added, quantity } = useProductDetail();
+export function AddedToCartNotice() {
+  const { product, added, inCart } = useProductDetail();
   if (!added) return null;
 
   return (
@@ -19,12 +19,14 @@ export function AddedToCartNotice({ detail }: { detail: ProductDetail }) {
       <span className="flex size-[30px] flex-none items-center justify-center rounded-full bg-[#1f8a4c] text-white">
         <Icon name="check" size={16} strokeWidth={1.8} />
       </span>
-      <span className="flex flex-1 flex-col gap-0.5">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <b className="text-sm text-ink">Added to cart</b>
-        <small className="text-xs text-[#3f6b50]">{cartLine(detail, quantity)}</small>
+        <small className="truncate text-xs text-[#3f6b50]">
+          {inCart} × {product.name} · {formatTaka(product.price * inCart)}
+        </small>
       </span>
-      <TextLink href="/cart">View cart</TextLink>
-      <StoreButton href="/checkout" size="sm" className="px-3.5">
+      <TextLink href={STORE_ROUTES.cart}>View cart</TextLink>
+      <StoreButton href={STORE_ROUTES.checkout} size="sm" className="px-3.5">
         Checkout
       </StoreButton>
     </div>

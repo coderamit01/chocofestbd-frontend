@@ -1,19 +1,20 @@
 import { Icon } from "@/components/shared/icon";
 import { ProductThumb } from "@/components/store/ui/product-thumb";
 import { SectionHeader } from "@/components/store/ui/section-header";
+import { UPSELL_MAX_PRICE } from "@/config/store-cart";
 import { formatTaka } from "@/lib/utils";
-import type { StoreProduct } from "@/types/store-product";
+import type { ProductSummary } from "@/types/store-product";
 
 type CartUpsellProps = {
-  products: StoreProduct[];
-  onAdd: (product: StoreProduct) => void;
+  products: ProductSummary[];
+  onAdd: (product: ProductSummary) => void;
 };
 
 export function CartUpsell({ products, onAdd }: CartUpsellProps) {
   return (
     <div className="rounded-[20px] border border-[#f0ebe6] bg-white px-5 py-[18px] max-[900px]:p-3.5">
       <SectionHeader
-        title="Add a little extra · under ৳500"
+        title={`Add a little extra · under ${formatTaka(UPSELL_MAX_PRICE)}`}
         className="mb-3"
         titleClassName="text-[19px] max-[900px]:text-[19px]"
       />

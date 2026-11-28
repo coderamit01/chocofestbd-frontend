@@ -7,4 +7,4 @@ export const NOT_FOUND_LINKS: NotFoundLink[] = [
   { label: "Track order", href: "/track-order", icon: "truck" },
 ];
 
-export const NOT_FOUND_PICK_IDS = [1, 2, 6, 9];
+export const NOT_FOUND_PICK_LIMIT = 4;

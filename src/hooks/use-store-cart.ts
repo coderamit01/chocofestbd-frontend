@@ -1,126 +1,202 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import { CART_MAX_QUANTITY, CART_STORAGE_KEY, INITIAL_CART_STATE } from "@/config/store-cart";
-import type { CartState, CartZone, PlacedOrder } from "@/types/store-cart";
+import { useMemo, useSyncExternalStore } from "react";
+import { toast } from "sonner";
+import { CART_STORAGE_KEY, EMPTY_CART_STATE } from "@/config/store-cart";
+import { apiErrorMessage, type ApiResponse } from "@/lib/api-client";
+import { createPersistedStore } from "@/lib/persisted-store";
+import {
+  cartQuantity,
+  cartSummary,
+  clampCartQuantity,
+  findCartLine,
+  fromServerCartLine,
+  maxCartQuantity,
+} from "@/lib/store-cart";
+import { toProductSnapshot } from "@/lib/store-catalog";
+import { cartApi } from "@/services/store-cart.client";
+import type { CartLine, CartState, PlacedOrder, ServerCart } from "@/types/store-cart";
+import type { DeliveryZone } from "@/types/store-checkout";
+import type { ProductSummary } from "@/types/store-product";
 
-type Listener = () => void;
+const store = createPersistedStore<CartState>({
+  key: CART_STORAGE_KEY,
+  initial: EMPTY_CART_STATE,
+  persist: ["userId", "items", "saved", "zone", "couponCode", "order"],
+});
 
-const listeners = new Set<Listener>();
-let state: CartState = INITIAL_CART_STATE;
-let loaded = false;
+let latestRequest = 0;
 
-function readStorage(): CartState {
+const update = store.setState;
+
+const replaceLine = (items: CartLine[], line: CartLine) =>
+  findCartLine(items, line.product.id)
+    ? items.map((item) => (item.product.id === line.product.id ? line : item))
+    : [...items, line];
+
+function applyServerCart(cart: ServerCart) {
+  update(({ items }) => ({
+    ready: true,
+    items: cart.items.map((line) => fromServerCartLine(line, findCartLine(items, line.product.id)?.product)),
+  }));
+}
+
+async function reload() {
+  const request = ++latestRequest;
   try {
-    const raw = window.localStorage.getItem(CART_STORAGE_KEY);
-    return raw ? { ...INITIAL_CART_STATE, ...(JSON.parse(raw) as Partial<CartState>) } : INITIAL_CART_STATE;
-  } catch {
-    return INITIAL_CART_STATE;
+    const { data } = await cartApi.get();
+    if (request === latestRequest && data) applyServerCart(data);
+  } catch (error) {
+    toast.error(apiErrorMessage(error));
+    update(() => ({ ready: true }));
   }
 }
 
-function writeStorage(next: CartState) {
+async function mirror(send: () => Promise<ApiResponse<ServerCart>>) {
+  const { userId } = store.getState();
+  if (!userId) return;
+
+  const request = ++latestRequest;
   try {
-    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(next));
-  } catch {
+    const { data } = await send();
+    if (request === latestRequest && data && store.getState().userId === userId) applyServerCart(data);
+  } catch (error) {
+    toast.error(apiErrorMessage(error));
+    if (request === latestRequest) void reload();
+  }
+}
+
+async function sync(userId: string | null) {
+  const current = store.getState();
+
+  if (!userId) {
+    update(() => (current.userId ? { userId: null, ready: true, items: [], removed: null } : { ready: true }));
     return;
   }
+
+  if (current.userId === userId && current.ready) return;
+
+  const guestItems = current.userId === null ? current.items : [];
+  update(() => ({ userId }));
+
+  if (!guestItems.length) return reload();
+
+  const request = ++latestRequest;
+  try {
+    const { data } = await cartApi.merge(
+      guestItems.map(({ product, quantity }) => ({ productId: product.id, quantity })),
+    );
+    if (request === latestRequest && data) applyServerCart(data.cart);
+  } catch (error) {
+    toast.error(apiErrorMessage(error));
+    void reload();
+  }
 }
 
-function ensureLoaded() {
-  if (loaded || typeof window === "undefined") return;
-  state = readStorage();
-  loaded = true;
+function add(product: ProductSummary, quantity = 1) {
+  const current = cartQuantity(store.getState().items, product.id);
+  const next = clampCartQuantity(product, current + quantity);
+
+  if (next <= current) {
+    const max = maxCartQuantity(product);
+    toast.error(max ? `You can add at most ${max} of this product` : "This product is out of stock", {
+      description: product.name,
+    });
+    return false;
+  }
+
+  update(({ items }) => ({ items: replaceLine(items, { product: toProductSnapshot(product), quantity: next }) }));
+  void mirror(() => cartApi.add(product.id, next - current));
+  return true;
 }
 
-function update(change: (current: CartState) => Partial<CartState>) {
-  ensureLoaded();
-  state = { ...state, ...change(state) };
-  writeStorage(state);
-  listeners.forEach((listener) => listener());
+function remove(productId: string) {
+  const line = findCartLine(store.getState().items, productId);
+  if (!line) return;
+
+  update(({ items }) => ({ items: items.filter((item) => item.product.id !== productId), removed: line }));
+  void mirror(() => cartApi.remove(productId));
 }
 
-function onStorage(event: StorageEvent) {
-  if (event.key !== CART_STORAGE_KEY) return;
-  state = readStorage();
-  listeners.forEach((listener) => listener());
+function setQuantity(productId: string, quantity: number) {
+  const line = findCartLine(store.getState().items, productId);
+  if (!line) return;
+
+  const next = clampCartQuantity(line.product, quantity);
+  if (next === 0) return remove(productId);
+  if (next === line.quantity) return;
+
+  update(({ items }) => ({ items: replaceLine(items, { ...line, quantity: next }) }));
+  void mirror(() => cartApi.update(productId, next));
 }
-
-function subscribe(listener: Listener) {
-  listeners.add(listener);
-  if (listeners.size === 1) window.addEventListener("storage", onStorage);
-  return () => {
-    listeners.delete(listener);
-    if (!listeners.size) window.removeEventListener("storage", onStorage);
-  };
-}
-
-function getSnapshot() {
-  ensureLoaded();
-  return state;
-}
-
-const getServerSnapshot = () => INITIAL_CART_STATE;
-
-const clampQuantity = (quantity: number) => Math.min(CART_MAX_QUANTITY, quantity);
 
 export const cartActions = {
-  setQuantity: (productId: number, quantity: number) =>
-    update(({ items }) => ({
-      items: items.map((item) =>
-        item.productId === productId ? { ...item, quantity: clampQuantity(quantity) } : item,
-      ),
-    })),
-  add: (productId: number, quantity = 1) =>
-    update(({ items }) => {
-      const existing = items.find((item) => item.productId === productId);
-      return {
-        items: existing
-          ? items.map((item) =>
-              item.productId === productId ? { ...item, quantity: clampQuantity(item.quantity + quantity) } : item,
-            )
-          : [...items, { productId, quantity }],
-      };
-    }),
-  remove: (productId: number) =>
-    update(({ items }) => ({
-      items: items.filter((item) => item.productId !== productId),
-      removed: items.find((item) => item.productId === productId) ?? null,
-    })),
-  undoRemove: () =>
-    update(({ items, removed }) => ({
-      items: removed ? [...items, removed] : items,
+  sync,
+  reload,
+  add,
+  remove,
+  setQuantity,
+  ensure: (product: ProductSummary) => cartQuantity(store.getState().items, product.id) > 0 || add(product),
+  undoRemove: () => {
+    const { removed } = store.getState();
+    if (!removed) return;
+    update(() => ({ removed: null }));
+    add(removed.product, removed.quantity);
+  },
+  saveForLater: (productId: string) => {
+    const line = findCartLine(store.getState().items, productId);
+    if (!line) return;
+    remove(productId);
+    update(({ saved }) => ({
       removed: null,
-    })),
-  saveForLater: (productId: number) =>
-    update(({ items, saved }) => ({
-      items: items.filter((item) => item.productId !== productId),
-      saved: saved.includes(productId) ? saved : [...saved, productId],
-    })),
-  moveToCart: (productId: number) =>
-    update(({ items, saved }) => ({
-      saved: saved.filter((id) => id !== productId),
-      items: items.some((item) => item.productId === productId) ? items : [...items, { productId, quantity: 1 }],
-    })),
-  setZone: (zone: CartZone) => update(() => ({ zone })),
-  applyCoupon: (couponCode: string) => update(() => ({ couponCode })),
+      saved: [...saved.filter((product) => product.id !== productId), line.product],
+    }));
+  },
+  moveToCart: (productId: string) => {
+    const product = store.getState().saved.find((item) => item.id === productId);
+    if (!product) return;
+    update(({ saved }) => ({ saved: saved.filter((item) => item.id !== productId) }));
+    if (!cartQuantity(store.getState().items, productId)) add(product);
+  },
+  removeSaved: (productId: string) =>
+    update(({ saved }) => ({ saved: saved.filter((item) => item.id !== productId) })),
+  clear: () => {
+    update(() => ({ items: [], removed: null }));
+    void mirror(cartApi.clear);
+  },
+  setZone: (zone: DeliveryZone) => update(() => ({ zone })),
+  applyCoupon: (couponCode: string) => update(() => ({ couponCode: couponCode.trim().toUpperCase() })),
   removeCoupon: () => update(() => ({ couponCode: "" })),
-  setGift: (gift: boolean) => update(() => ({ gift })),
-  setGiftNote: (giftNote: string) => update(() => ({ giftNote })),
   placeOrder: (order: PlacedOrder) => update(() => ({ order })),
-  settleOrder: () =>
-    update(({ order }) =>
-      order && !order.settled
-        ? {
-            order: { ...order, settled: true },
-            items: [],
-            couponCode: "",
-            removed: null,
-          }
-        : {},
-    ),
+  settleOrder: () => {
+    const { order, userId } = store.getState();
+    if (!order || order.settled) return;
+    update(() => ({ order: { ...order, settled: true }, items: [], couponCode: "", removed: null }));
+    if (userId) void mirror(cartApi.clear);
+  },
 };
 
 export function useStoreCart() {
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  return useSyncExternalStore(store.subscribe, store.getState, store.getServerState);
+}
+
+export function useCartQuantity(productId: string) {
+  return useSyncExternalStore(
+    store.subscribe,
+    () => cartQuantity(store.getState().items, productId),
+    () => 0,
+  );
+}
+
+export function useCartCount() {
+  return useSyncExternalStore(
+    store.subscribe,
+    () => store.getState().items.reduce((sum, line) => sum + line.quantity, 0),
+    () => 0,
+  );
+}
+
+export function useCartSummary() {
+  const { items, zone } = useStoreCart();
+  return useMemo(() => cartSummary(items, zone), [items, zone]);
 }

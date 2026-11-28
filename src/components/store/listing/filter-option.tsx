@@ -21,7 +21,6 @@ export function FilterOption({ option, variant }: FilterOptionProps) {
         sheet ? "rounded-full border border-[#e7e0da] bg-transparent px-3.5" : "rounded-[10px] border-0 bg-transparent px-2",
         option.selected && "font-medium text-ink",
         option.selected && sheet && "border-brand bg-brand-50 text-[#9a3412] hover:bg-brand-50",
-        option.count === 0 && !option.selected && "opacity-45",
       )}
     >
       {!sheet && (
@@ -36,7 +35,6 @@ export function FilterOption({ option, variant }: FilterOptionProps) {
         </span>
       )}
       <span className={sheet ? "flex-none" : "flex-1"}>{option.label}</span>
-      <span className="text-[12px] text-[#a69b95]">{option.count}</span>
     </ListingNavButton>
   );
 }

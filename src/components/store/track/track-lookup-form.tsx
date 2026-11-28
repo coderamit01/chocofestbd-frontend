@@ -9,7 +9,8 @@ import { TextLink } from "@/components/store/ui/text-link";
 type TrackLookupFormProps = {
   orderNumber: string;
   phone: string;
-  notFound: boolean;
+  error: string | null;
+  searching: boolean;
   onOrderNumberChange: (value: string) => void;
   onPhoneChange: (value: string) => void;
   onSubmit: () => void;
@@ -18,7 +19,8 @@ type TrackLookupFormProps = {
 export function TrackLookupForm({
   orderNumber,
   phone,
-  notFound,
+  error,
+  searching,
   onOrderNumberChange,
   onPhoneChange,
   onSubmit,
@@ -43,7 +45,7 @@ export function TrackLookupForm({
         <FormField label="Order number">
           <TextInput
             name="order"
-            placeholder="e.g. CF-260482"
+            placeholder="e.g. CF-261129-48213"
             autoComplete="off"
             value={orderNumber}
             onChange={(event) => onOrderNumberChange(event.target.value)}
@@ -60,13 +62,13 @@ export function TrackLookupForm({
             onChange={(event) => onPhoneChange(event.target.value)}
           />
         </FormField>
-        {notFound && (
+        {error && (
           <small role="alert" className="flex items-center gap-[5px] text-xs font-normal text-[#d92d20]">
             <Icon name="alert" size={13} strokeWidth={1.8} className="flex-none" />
-            We couldn’t find that order. Check the number in your SMS.
+            {error}
           </small>
         )}
-        <StoreButton type="submit">
+        <StoreButton type="submit" loading={searching}>
           <Icon name="search" size={17} strokeWidth={1.8} />
           Track order
         </StoreButton>

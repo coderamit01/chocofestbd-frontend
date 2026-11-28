@@ -4,8 +4,11 @@ import { SectionHeading } from "@/components/store/home/section-heading";
 import { SectionMoreLink } from "@/components/store/home/section-more-link";
 import { ProductCard } from "@/components/store/product/product-card";
 import type { HomeRail } from "@/types/store-home-rail";
+import type { ProductSummary } from "@/types/store-product";
 
-export function ProductRail({ rail }: { rail: HomeRail }) {
+type ProductRailProps = { rail: HomeRail; products: ProductSummary[] };
+
+export function ProductRail({ rail, products }: ProductRailProps) {
   const titleId = `${rail.id}-title`;
   const rowId = `${rail.id}-row`;
   const buttons = <RailScrollButtons targetId={rowId} prevLabel={rail.prevLabel} nextLabel={rail.nextLabel} />;
@@ -30,7 +33,7 @@ export function ProductRail({ rail }: { rail: HomeRail }) {
         id={rowId}
         className="-mt-0.5 -mb-7 grid snap-x snap-mandatory auto-cols-[calc((100%-72px)/5)] grid-flow-col gap-4.5 overflow-x-auto pt-0.5 pb-7 min-[901px]:scrollbar-none max-[1180px]:auto-cols-[calc((100%-36px)/3)] max-[900px]:-mb-5.5 max-[900px]:auto-cols-[calc((100%-10px)/2.15)] max-[900px]:gap-2.5"
       >
-        {rail.products.map((product) => (
+        {products.map((product) => (
           <ProductCard key={product.id} product={product} className="snap-start" />
         ))}
       </div>
