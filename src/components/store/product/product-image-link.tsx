@@ -18,7 +18,7 @@ export function ProductImageLink({ href, src, alt, sizes, outOfStock }: ProductI
         fill
         sizes={sizes}
         loading="lazy"
-        className="object-contain p-[9%] drop-shadow-[0_10px_12px_rgba(61,17,4,0.16)] transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] group-hover/card:scale-105"
+        className="object-contain p-[9%] transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] group-hover/card:scale-105"
       />
       {outOfStock && (
         <span className="absolute inset-0 flex items-center justify-center bg-white/60 font-sans text-[13px] leading-none font-semibold text-[#3f3531] backdrop-grayscale">

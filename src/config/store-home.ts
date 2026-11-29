@@ -21,7 +21,8 @@ export const HERO_FALLBACK_HREF = "/shop";
 
 export const HOME_BANNER_CATEGORIES = {
   promo: "promo",
-  offer: "offer-for-you",
+  /** Banners → "offer" category: the big image in Offer For You */
+  offer: "offer",
 };
 
 export const PROMO_BANNER_LIMIT = 3;
@@ -32,17 +33,19 @@ export const BRAND_TEXT_COLORS = ["#c8102e", "#b38b2d", "#5b2d91", "#e01a22", "#
 
 export const BEST_SELLING = {
   title: "Best Selling Products",
+  /** Products come from this collection (Catalog → Collections), in its order */
+  collectionSlug: "best-selling-products",
   ribbon: "Best Selling",
   count: 6,
-  ribbonCount: 3,
 };
 
 export const OFFER_FOR_YOU = {
   id: "ofy-h",
   title: "Offer For You",
   subtitle: "Hand-picked savings on our most-loved products.",
-  count: 4,
-  sourceLimit: 100,
+  /** Products come from this collection (Catalog → Collections), in its order */
+  collectionSlug: "offer-for-you",
+  count: 6,
 };
 
 export const CATEGORY_SECTION = { title: "Shop by category", moreLabel: "All categories", moreHref: "/shop" };

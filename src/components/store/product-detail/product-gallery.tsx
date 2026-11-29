@@ -57,7 +57,7 @@ export function ProductGallery({ images, discount, tag, backHref }: ProductGalle
           fill
           preload
           sizes="(max-width: 900px) 100vw, 640px"
-          className="object-contain p-[12%] drop-shadow-[0_10px_12px_rgba(61,17,4,0.16)] max-[900px]:pt-[12%] max-[900px]:pr-[22%] max-[900px]:pb-[12%] max-[900px]:pl-[8%]"
+          className="object-contain p-[12%] max-[900px]:pt-[12%] max-[900px]:pr-[22%] max-[900px]:pb-[12%] max-[900px]:pl-[8%]"
         />
         <GalleryBadges discount={discount} tag={tag} />
         <GalleryWishlistButton />
