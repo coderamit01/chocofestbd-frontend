@@ -1,6 +1,7 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { refresh, revalidateTag } from "next/cache";
+import { STORE_COUPONS_TAG } from "@/config/store-settings";
 import { ApiError, type ApiFieldError, type ApiResponse } from "@/lib/api-client";
 import { CouponService } from "@/services/coupon.service";
 import type { ActionResult } from "@/types/api";
@@ -11,6 +12,7 @@ type CouponActionResult = ActionResult & { status?: number; fieldErrors?: ApiFie
 async function runCouponAction(request: () => Promise<ApiResponse<unknown>>): Promise<CouponActionResult> {
   try {
     const { message } = await request();
+    revalidateTag(STORE_COUPONS_TAG, "max");
     refresh();
     return { success: true, message };
   } catch (error) {

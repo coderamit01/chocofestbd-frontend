@@ -108,6 +108,9 @@ export function GeneralSection({
         {text("whatsapp", "g4", "WhatsApp", { numeric: true })}
         {text("email", "g5", "Email", { type: "email" })}
         {text("address", "g6", "Address", { placeholder: "Store or warehouse address" })}
+        {text("businessHours", "g9", "Business hours", { placeholder: "10 AM – 10 PM, every day" })}
+        {text("mapUrl", "g10", "Map link", { placeholder: "https://maps.google.com/…" })}
+        {text("copyright", "g11", "Copyright name", { placeholder: "ChocoFest BD" })}
         {prefix("orderPrefix", "g7", "Order number prefix", "order")}
         {prefix("invoicePrefix", "g8", "Invoice prefix", "invoice")}
       </div>

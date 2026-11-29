@@ -1,28 +1,38 @@
 "use server";
 
-import { refresh } from "next/cache";
-import { ApiError } from "@/lib/api-client";
+import { refresh, revalidateTag } from "next/cache";
+import { STORE_FAQS_TAG } from "@/config/store-settings";
+import { ApiError, type ApiResponse } from "@/lib/api-client";
 import type { SortOrderChange } from "@/lib/sort-order";
 import { FaqService } from "@/services/faq.service";
 import type { ActionResult } from "@/types/api";
 import type { FaqPayload } from "@/types/faq";
 import { runCatalogAction } from "./catalog-action";
 
+const revalidateStoreFaqs = () => revalidateTag(STORE_FAQS_TAG, "max");
+
+async function runFaqAction<T>(request: () => Promise<ApiResponse<T>>) {
+  const result = await runCatalogAction(request);
+  if (result.success) revalidateStoreFaqs();
+  return result;
+}
+
 export async function saveFaqAction(faqId: string | null, payload: FaqPayload) {
-  return runCatalogAction(() => FaqService.saveFaq(faqId, payload));
+  return runFaqAction(() => FaqService.saveFaq(faqId, payload));
 }
 
 export async function setFaqActiveAction(faqId: string, isActive: boolean) {
-  return runCatalogAction(() => FaqService.updateFaq(faqId, { isActive }));
+  return runFaqAction(() => FaqService.updateFaq(faqId, { isActive }));
 }
 
 export async function deleteFaqAction(faqId: string) {
-  return runCatalogAction(() => FaqService.deleteFaq(faqId));
+  return runFaqAction(() => FaqService.deleteFaq(faqId));
 }
 
 export async function reorderFaqsAction(changes: SortOrderChange[]): Promise<ActionResult> {
   try {
     await Promise.all(changes.map(({ id, sortOrder }) => FaqService.updateFaq(id, { sortOrder })));
+    revalidateStoreFaqs();
     refresh();
     return { success: true, message: "Order saved" };
   } catch (error) {

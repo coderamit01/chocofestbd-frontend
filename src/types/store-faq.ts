@@ -10,8 +10,10 @@ export type FaqCategory = {
 };
 
 export type FaqEntry = {
-  id: number;
-  topic: FaqTopic;
+  id: string;
+  topic: FaqTopic | null;
   question: string;
   answer: string;
 };
+
+export type PublicFaq = FaqEntry & { sortOrder: number };

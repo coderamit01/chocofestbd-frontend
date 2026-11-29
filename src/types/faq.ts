@@ -1,7 +1,10 @@
+import type { FaqTopic } from "@/types/store-faq";
+
 export type Faq = {
   id: string;
   question: string;
   answer: string;
+  topic: FaqTopic | null;
   sortOrder: number;
   isActive: boolean;
   createdAt: string;
@@ -11,6 +14,7 @@ export type Faq = {
 export type FaqFormValues = {
   question: string;
   answer: string;
+  topic: FaqTopic | null;
   isActive: boolean;
 };
 

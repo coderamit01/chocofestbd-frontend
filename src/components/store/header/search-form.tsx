@@ -20,12 +20,13 @@ import { VoiceSearchButton } from "./voice-search-button";
 
 type SearchFormProps = {
   scopes?: SearchScope[];
+  popularSearches?: string[];
   withSuggestions?: boolean;
   autoFocus?: boolean;
   className?: string;
 };
 
-export function SearchForm({ scopes, withSuggestions = false, autoFocus, className }: SearchFormProps) {
+export function SearchForm({ scopes, popularSearches = [], withSuggestions = false, autoFocus, className }: SearchFormProps) {
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState(scopes?.[0]?.value ?? SEARCH_ALL_SCOPE.value);
   const [open, setOpen] = useState(false);
@@ -99,6 +100,7 @@ export function SearchForm({ scopes, withSuggestions = false, autoFocus, classNa
           query={term}
           products={products}
           loading={loading}
+          popularSearches={popularSearches}
           onPickTerm={fill}
           onNavigate={close}
         />

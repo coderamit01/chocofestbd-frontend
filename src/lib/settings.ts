@@ -10,7 +10,7 @@ export const parseSettingsTab = (value: string | string[] | undefined): Settings
 export function toSettingsState(groups: SettingGroupView[]) {
   const byGroup = Object.fromEntries(groups.map((group) => [group.group, group]));
   const values = Object.fromEntries(
-    (["general", "numbering", "payment", "notifications", "seo", "social", "legal"] as const).map((key) => [key, byGroup[key]?.value])
+    (["general", "numbering", "payment", "notifications", "seo", "social", "storefront", "legal"] as const).map((key) => [key, byGroup[key]?.value])
   ) as SettingValues;
 
   values.legal = Object.fromEntries(

@@ -24,6 +24,7 @@ export type Coupon = {
   expiresAt: string | null;
   isActive: boolean;
   excludeSaleItems: boolean;
+  isPublic: boolean;
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -86,6 +87,7 @@ export type CouponFormValues = {
   startsOn: string;
   expiresOn: string;
   excludeSaleItems: boolean;
+  isPublic: boolean;
   isActive: boolean;
 };
 
@@ -101,6 +103,7 @@ export type CouponPayload = {
   startsAt: string | null;
   expiresAt: string | null;
   excludeSaleItems: boolean;
+  isPublic: boolean;
   isActive: boolean;
   productIds?: string[];
   categoryIds?: string[];

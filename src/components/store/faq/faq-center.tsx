@@ -19,7 +19,7 @@ type FaqCenterProps = {
 export function FaqCenter({ categories, entries }: FaqCenterProps) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<FaqFilter>("All");
-  const [openId, setOpenId] = useState<number | null>(entries[0]?.id ?? null);
+  const [openId, setOpenId] = useState<string | null>(entries[0]?.id ?? null);
   const visible = filterFaqs(entries, filter, query);
 
   return (

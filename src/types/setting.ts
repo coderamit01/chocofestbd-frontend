@@ -1,3 +1,4 @@
+import type { IconName } from "@/components/shared/icon";
 import type { NotificationType } from "@/types/notification";
 
 export type WalletAccountType = "MERCHANT" | "PERSONAL";
@@ -73,6 +74,54 @@ export type LegalSettings = {
   deliveryPolicy: string;
 };
 
+export type StorefrontLink = { label: string; href: string; tag: string };
+
+export type StorefrontIcon = Extract<
+  IconName,
+  | "shield"
+  | "truck"
+  | "cash"
+  | "box"
+  | "refresh"
+  | "lock"
+  | "percent"
+  | "gift"
+  | "heart"
+  | "star"
+  | "clock"
+  | "phone"
+  | "home"
+  | "grid"
+  | "user"
+  | "send"
+  | "chat"
+  | "verified"
+  | "flame"
+  | "bag"
+  | "cart"
+  | "products"
+>;
+
+export type StorefrontMobileLink = StorefrontLink & { icon: StorefrontIcon };
+
+export type StorefrontTrustItem = { icon: StorefrontIcon; title: string; description: string };
+
+export type StorefrontFooterGroup = { heading: string; links: { label: string; href: string }[] };
+
+export type StorefrontHomeRail = { title: string; category: string; moreLabel: string };
+
+export type StorefrontSettings = {
+  announcements: string[];
+  announcementTrust: string;
+  popularSearches: string[];
+  headerLinks: StorefrontLink[];
+  mobileLinks: StorefrontMobileLink[];
+  footerGroups: StorefrontFooterGroup[];
+  trustItems: StorefrontTrustItem[];
+  productTrustItems: StorefrontTrustItem[];
+  homeRails: StorefrontHomeRail[];
+};
+
 export type SettingValues = {
   general: GeneralSettings;
   numbering: NumberingSettings;
@@ -80,6 +129,7 @@ export type SettingValues = {
   notifications: NotificationSettings;
   seo: SeoSettings;
   social: SocialSettings;
+  storefront: StorefrontSettings;
   legal: LegalSettings;
 };
 
@@ -104,4 +154,4 @@ export type TelegramStatus = {
   chatTitle: string | null;
 };
 
-export type SettingsTab = "general" | "payment" | "notifications" | "seo" | "social" | "pages";
+export type SettingsTab = "general" | "payment" | "notifications" | "seo" | "social" | "storefront" | "pages";

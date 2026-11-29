@@ -7,6 +7,7 @@ import { FormDialog } from "@/components/shared/form-dialog";
 import { ToggleSwitch } from "@/components/shared/toggle-switch";
 import { Button } from "@/components/ui/button";
 import { FAQ_ANSWER_TOOLS } from "@/config/faqs";
+import { FAQ_TOPICS } from "@/config/store-faq";
 import { hasBengali } from "@/lib/bengali";
 import { formStyles } from "@/lib/form-styles";
 import { cn } from "@/lib/utils";
@@ -16,8 +17,8 @@ export type FaqDialogState = { mode: "new"; nextSortOrder: number } | { mode: "e
 
 const toValues = (state: NonNullable<FaqDialogState>): FaqFormValues =>
   state.mode === "edit"
-    ? { question: state.faq.question, answer: state.faq.answer, isActive: state.faq.isActive }
-    : { question: "", answer: "", isActive: true };
+    ? { question: state.faq.question, answer: state.faq.answer, topic: state.faq.topic, isActive: state.faq.isActive }
+    : { question: "", answer: "", topic: null, isActive: true };
 
 export function FaqFormDialog({ state, onClose }: { state: FaqDialogState; onClose: () => void }) {
   return state ? <FaqForm key={state.mode === "edit" ? state.faq.id : "new"} state={state} onClose={onClose} /> : null;
@@ -53,6 +54,7 @@ function FaqForm({ state, onClose }: { state: NonNullable<FaqDialogState>; onClo
       const result = await saveFaqAction(faqId, {
         question,
         answer,
+        topic: values.topic,
         isActive: values.isActive,
         ...(state.mode === "new" && { sortOrder: state.nextSortOrder }),
       });
@@ -138,6 +140,31 @@ function FaqForm({ state, onClose }: { state: NonNullable<FaqDialogState>; onClo
           />
         </div>
         {errors.answer && <span className={formStyles.error}>{errors.answer}</span>}
+      </div>
+
+      <div className={formStyles.field}>
+        <span id="ftl" className={formStyles.label}>
+          Topic
+        </span>
+        <div role="radiogroup" aria-labelledby="ftl" className="flex flex-wrap gap-2">
+          {[null, ...FAQ_TOPICS].map((topic) => (
+            <Button
+              key={topic ?? "none"}
+              role="radio"
+              aria-checked={values.topic === topic}
+              variant={values.topic === topic ? "tint" : "soft"}
+              size="sm"
+              onClick={() => set({ topic })}
+            >
+              {topic ?? "No topic"}
+            </Button>
+          ))}
+        </div>
+        {errors.topic ? (
+          <span className={formStyles.error}>{errors.topic}</span>
+        ) : (
+          <span className={formStyles.hint}>Groups the question on the store’s Help & FAQ page.</span>
+        )}
       </div>
 
       <ToggleSwitch checked={values.isActive} onChange={(isActive) => set({ isActive })} label={<span className="order-last">Show on website</span>} />

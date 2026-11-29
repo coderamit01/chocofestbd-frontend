@@ -1,6 +1,7 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { refresh, revalidateTag } from "next/cache";
+import { STORE_SETTINGS_TAG } from "@/config/store-settings";
 import { ApiError, type ApiFieldError } from "@/lib/api-client";
 import { markdownToHtml } from "@/lib/markdown";
 import { SettingService } from "@/services/setting.service";
@@ -37,7 +38,10 @@ export async function saveSettingsAction(changes: Partial<SettingValues>): Promi
     }
   }
 
-  if (savedGroups.length) refresh();
+  if (savedGroups.length) {
+    revalidateTag(STORE_SETTINGS_TAG, "max");
+    refresh();
+  }
 
   const success = fieldErrors.length === 0;
   return { success, message: success ? "Changes are live on chocofestbd.com" : message, savedGroups, fieldErrors };
@@ -46,11 +50,16 @@ export async function saveSettingsAction(changes: Partial<SettingValues>): Promi
 export async function removeSettingImageAction(group: string, field: string): Promise<ActionResult> {
   try {
     const { message } = await SettingService.removeImage(group, field);
+    revalidateTag(STORE_SETTINGS_TAG, "max");
     refresh();
     return { success: true, message };
   } catch (error) {
     return { success: false, message: error instanceof ApiError ? error.message : "Something went wrong. Please try again." };
   }
+}
+
+export async function revalidateStoreSettingsAction() {
+  revalidateTag(STORE_SETTINGS_TAG, "max");
 }
 
 export async function sendTelegramTestAction(): Promise<ActionResult> {

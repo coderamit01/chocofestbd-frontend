@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import { BOTTOM_NAV_ITEMS } from "@/config/store-header";
 import { toSearchScopes, toStoreCategories } from "@/lib/store-header";
+import { toStoreContact } from "@/lib/store-settings";
 import { getStoreCategoryTree } from "@/services/store-category.service";
+import { getStoreSettings } from "@/services/store-setting.service";
 import { ActiveBottomNav } from "./active-bottom-nav";
 import { AnnouncementBar } from "./announcement-bar";
 import { BottomNav } from "./bottom-nav";
@@ -13,18 +15,19 @@ import { MobileMenu } from "./mobile-menu";
 import { SideCart } from "./side-cart";
 
 export async function StoreHeader() {
-  const tree = await getStoreCategoryTree();
+  const [tree, { general, storefront }] = await Promise.all([getStoreCategoryTree(), getStoreSettings()]);
   const categories = toStoreCategories(tree);
+  const contact = toStoreContact(general);
 
   return (
     <HeaderProvider>
       <header className="relative z-40 font-sans text-ink">
-        <AnnouncementBar />
-        <MainBar scopes={toSearchScopes(tree)} />
-        <MainNav categories={categories} />
+        <AnnouncementBar contact={contact} messages={storefront.announcements} trust={storefront.announcementTrust} />
+        <MainBar scopes={toSearchScopes(tree)} popularSearches={storefront.popularSearches} />
+        <MainNav categories={categories} links={storefront.headerLinks} />
         <SideCart />
         <CartDrawer />
-        <MobileMenu categories={categories} />
+        <MobileMenu categories={categories} links={storefront.mobileLinks} phoneHref={contact.phone?.href ?? null} />
         <Suspense fallback={<BottomNav items={BOTTOM_NAV_ITEMS} pathname={null} />}>
           <ActiveBottomNav items={BOTTOM_NAV_ITEMS} />
         </Suspense>

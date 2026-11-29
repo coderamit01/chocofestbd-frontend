@@ -1,12 +1,9 @@
-import type { Metadata } from "next";
 import { PolicyPage } from "@/components/store/policy/policy-page";
 import { PRIVACY_POLICY } from "@/config/store-policies";
+import { policyMetadata } from "@/lib/store-policy";
 
-export const metadata: Metadata = {
-  title: `${PRIVACY_POLICY.title} | Chocofest BD`,
-  description: PRIVACY_POLICY.description,
-};
+export const metadata = policyMetadata(PRIVACY_POLICY);
 
 export default function PrivacyPage() {
-  return <PolicyPage policy={PRIVACY_POLICY} />;
+  return <PolicyPage copy={PRIVACY_POLICY} />;
 }

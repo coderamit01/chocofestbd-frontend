@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/shared/icon";
-import { POPULAR_SEARCHES, STORE_ROUTES } from "@/config/store-header";
+import { STORE_ROUTES } from "@/config/store-header";
 import { productHref } from "@/lib/store-product";
 import { formatTaka } from "@/lib/utils";
 import type { ProductListItem } from "@/types/store-product";
@@ -11,16 +11,19 @@ type SearchSuggestionsProps = {
   query: string;
   products: ProductListItem[];
   loading: boolean;
+  popularSearches: string[];
   onPickTerm: (term: string) => void;
   onNavigate: () => void;
 };
 
-function PopularSearches({ onPickTerm }: Pick<SearchSuggestionsProps, "onPickTerm">) {
+function PopularSearches({ popularSearches, onPickTerm }: Pick<SearchSuggestionsProps, "popularSearches" | "onPickTerm">) {
+  if (!popularSearches.length) return null;
+
   return (
     <div className="flex flex-col gap-1.5">
       <SectionLabel>Popular right now</SectionLabel>
       <div className="flex flex-wrap gap-2">
-        {POPULAR_SEARCHES.map((term) => (
+        {popularSearches.map((term) => (
           <button
             key={term}
             type="button"
@@ -62,7 +65,7 @@ function ProductList({ products, onNavigate }: Pick<SearchSuggestionsProps, "pro
   return products.map((product) => <ProductSuggestion key={product.id} product={product} onNavigate={onNavigate} />);
 }
 
-function ProductResults({ query, products, loading, onNavigate }: Omit<SearchSuggestionsProps, "onPickTerm">) {
+function ProductResults({ query, products, loading, onNavigate }: Omit<SearchSuggestionsProps, "onPickTerm" | "popularSearches">) {
   return (
     <div className="flex flex-col gap-1.5">
       <SectionLabel>Products</SectionLabel>
@@ -85,14 +88,14 @@ function ProductResults({ query, products, loading, onNavigate }: Omit<SearchSug
   );
 }
 
-export function SearchSuggestions({ query, products, loading, onPickTerm, onNavigate }: SearchSuggestionsProps) {
+export function SearchSuggestions({ query, products, loading, popularSearches, onPickTerm, onNavigate }: SearchSuggestionsProps) {
   return (
     <div className="absolute top-[calc(100%+8px)] right-0 left-0 z-[55] animate-drop rounded-xl bg-white p-3.5 shadow-store-pop">
       {query ? (
         <ProductResults query={query} products={products} loading={loading} onNavigate={onNavigate} />
       ) : (
         <div className="flex flex-col gap-3.5">
-          <PopularSearches onPickTerm={onPickTerm} />
+          <PopularSearches popularSearches={popularSearches} onPickTerm={onPickTerm} />
           {products.length > 0 && (
             <div className="flex flex-col gap-1.5">
               <SectionLabel>Popular products</SectionLabel>

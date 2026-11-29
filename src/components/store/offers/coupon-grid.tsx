@@ -23,7 +23,7 @@ export function CouponGrid({ coupons }: CouponGridProps) {
     <div className="grid grid-cols-4 gap-3.5 max-[1180px]:grid-cols-2 max-[900px]:grid-cols-1">
       {coupons.map((coupon) => (
         <CouponCard
-          key={coupon.title}
+          key={coupon.id}
           coupon={coupon}
           action={
             coupon.code ? (

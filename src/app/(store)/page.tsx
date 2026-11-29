@@ -1,15 +1,18 @@
+import { TrustBand } from "@/components/store/footer/trust-band";
 import { BestSelling } from "@/components/store/home/best-selling";
 import { BrandGrid } from "@/components/store/home/brand-grid";
 import { CategoryCarousel } from "@/components/store/home/category-carousel";
 import { HeroBanner } from "@/components/store/home/hero-banner";
-import { KitkatRail, LindtRail, NewArrivalsRail, RecommendedRail } from "@/components/store/home/home-product-rails";
+import { CategoryRails, NewArrivalsRail, RecommendedRail } from "@/components/store/home/home-product-rails";
 import { OfferForYou } from "@/components/store/home/offer-for-you";
 import { PromoBanners } from "@/components/store/home/promo-banners";
 import { ReviewsCarousel } from "@/components/store/home/reviews-carousel";
-import { TrustBand } from "@/components/store/footer/trust-band";
-import { FOOTER_TRUST_ITEMS } from "@/config/store-footer";
+import { getStoreSettings } from "@/services/store-setting.service";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { storefront } = await getStoreSettings();
+  const [firstRail, ...otherRails] = storefront.homeRails;
+
   return (
     <>
       <div className="pb-10">
@@ -18,14 +21,14 @@ export default function HomePage() {
         <BestSelling />
         <OfferForYou />
         <NewArrivalsRail />
-        <LindtRail />
+        {firstRail && <CategoryRails rails={[firstRail]} />}
         <BrandGrid />
-        <KitkatRail />
+        <CategoryRails rails={otherRails} />
         <PromoBanners />
         <RecommendedRail />
         <ReviewsCarousel />
       </div>
-      <TrustBand items={FOOTER_TRUST_ITEMS} />
+      {storefront.trustItems.length > 0 && <TrustBand items={storefront.trustItems} />}
     </>
   );
 }

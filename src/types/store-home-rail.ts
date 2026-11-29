@@ -12,9 +12,17 @@ export type HomeRail = {
 };
 
 export type HomeReview = {
+  id: string;
   quote: string;
   name: string;
-  location: string;
+  product: string;
+  rating: number;
+  verified: boolean;
   initials: string;
   color: string;
+};
+
+export type HomeReviewSummary = {
+  reviews: HomeReview[];
+  rating: number;
 };

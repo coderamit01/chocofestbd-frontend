@@ -1,27 +1,23 @@
-import type { IconName } from "@/components/shared/icon";
-
-export type PolicyHighlight = {
-  icon: IconName;
-  value: string;
-  label: string;
-};
+import type { LegalSettings } from "@/types/setting";
 
 export type PolicySection = {
   id: string;
   title: string;
-  body: string;
+  html: string;
 };
 
-export type StorePolicy = {
+export type PolicyCopy = {
+  legalKey: keyof LegalSettings;
   title: string;
   description: string;
   kicker: string;
   lead: string;
-  updated: string;
-  highlights?: PolicyHighlight[];
+  helpTitle: string;
+};
+
+export type StorePolicy = PolicyCopy & {
+  intro: string;
   sections: PolicySection[];
-  help: {
-    title: string;
-    text: string;
-  };
+  updated: string;
+  helpText: string;
 };

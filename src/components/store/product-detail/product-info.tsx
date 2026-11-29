@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { brandHref, categoryHref } from "@/lib/store-product-detail";
+import { toStoreContact } from "@/lib/store-settings";
+import { getStoreSettings } from "@/services/store-setting.service";
 import type { ProductDetail } from "@/types/store-product";
 import { AddedToCartNotice } from "./added-to-cart-notice";
 import { ProductBuyRow } from "./product-buy-row";
@@ -24,7 +26,10 @@ function ProductKicker({ product }: { product: ProductDetail }) {
   );
 }
 
-export function ProductInfo({ product }: { product: ProductDetail }) {
+export async function ProductInfo({ product }: { product: ProductDetail }) {
+  const { general, storefront } = await getStoreSettings();
+  const { whatsapp, storeName } = toStoreContact(general);
+
   return (
     <div className="flex min-w-0 flex-col gap-4 rounded-[24px] border border-[#f0ebe6] bg-white px-[30px] py-7 max-[900px]:-mx-3.5 max-[900px]:gap-3 max-[900px]:rounded-[0_0_26px_26px] max-[900px]:border-0 max-[900px]:px-4 max-[900px]:py-[22px]">
       <ProductKicker product={product} />
@@ -36,10 +41,10 @@ export function ProductInfo({ product }: { product: ProductDetail }) {
       </div>
       <ProductPriceBlock product={product} />
       <ProductBuyRow />
-      <WhatsappOrderRow sku={product.sku} />
+      {whatsapp && <WhatsappOrderRow sku={product.sku} number={whatsapp.number} storeName={storeName} />}
       <AddedToCartNotice />
       <ProductMeta product={product} />
-      <ProductTrust />
+      {storefront.productTrustItems.length > 0 && <ProductTrust items={storefront.productTrustItems} />}
     </div>
   );
 }

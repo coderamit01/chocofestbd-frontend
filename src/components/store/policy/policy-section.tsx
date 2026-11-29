@@ -1,5 +1,5 @@
 import type { PolicySection as PolicySectionData } from "@/types/store-policy";
-import { POLICY_PARAGRAPH_CLASS } from "./policy-styles";
+import { POLICY_BODY_CLASS } from "./policy-styles";
 
 type PolicySectionProps = {
   section: PolicySectionData;
@@ -15,7 +15,7 @@ export function PolicySection({ section, index }: PolicySectionProps) {
       >
         {index}. {section.title}
       </h2>
-      <p className={POLICY_PARAGRAPH_CLASS}>{section.body}</p>
+      <div className={POLICY_BODY_CLASS} dangerouslySetInnerHTML={{ __html: section.html }} />
     </>
   );
 }

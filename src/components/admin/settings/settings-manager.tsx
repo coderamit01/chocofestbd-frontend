@@ -3,7 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { saveSettingsAction } from "@/actions/setting.actions";
+import { revalidateStoreSettingsAction, saveSettingsAction } from "@/actions/setting.actions";
 import { Icon } from "@/components/shared/icon";
 import { UnsavedChangesBar } from "@/components/shared/unsaved-changes-bar";
 import { SETTINGS_TABS, SETTINGS_TAB_GROUPS } from "@/config/settings";
@@ -16,6 +16,7 @@ import { PagesSection } from "./pages-section";
 import { PaymentSection } from "./payment-section";
 import { SeoSection } from "./seo-section";
 import { SocialSection } from "./social-section";
+import { StorefrontSection } from "./storefront-section";
 import { TelegramSection } from "./telegram-section";
 import type { ImageUploadHandler } from "./settings-types";
 
@@ -105,6 +106,7 @@ export function SettingsManager({ initialValues, images, telegramStatus, initial
     setUploadingField(field);
     try {
       await SettingClient.uploadImage(group, field, file);
+      await revalidateStoreSettingsAction();
       toast.success("Image updated", { description: "The new image is live." });
       router.refresh();
     } catch (error) {
@@ -184,6 +186,9 @@ export function SettingsManager({ initialValues, images, telegramStatus, initial
               storeName={draft.general.storeName}
               tagline={draft.general.tagline}
             />
+          )}
+          {tab === "storefront" && (
+            <StorefrontSection value={draft.storefront} onChange={update("storefront")} errorFor={errorFor} />
           )}
           {tab === "pages" && <PagesSection value={draft.legal} onChange={update("legal")} errorFor={errorFor} />}
         </section>

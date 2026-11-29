@@ -6,14 +6,20 @@ import { Breadcrumbs } from "@/components/store/ui/breadcrumbs";
 import { PageContainer } from "@/components/store/ui/page-container";
 import { PageHero } from "@/components/store/ui/page-hero";
 import { TextLink } from "@/components/store/ui/text-link";
-import { CONTACT_STORE, CONTACT_WAYS } from "@/config/store-contact";
+import { toContactStore, toContactWays, toStoreContact } from "@/lib/store-settings";
+import { getStoreSettings } from "@/services/store-setting.service";
 
 export const metadata: Metadata = {
   title: "Contact us | Chocofest BD",
-  description: "Call, WhatsApp, Messenger or send us a message — we reply 10 AM to 10 PM, every day.",
+  description: "Call, WhatsApp, Messenger or send us a message — we reply fast.",
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const { general, social } = await getStoreSettings();
+  const contact = toStoreContact(general);
+  const ways = toContactWays(contact, social.messenger);
+  const store = toContactStore(contact);
+
   return (
     <PageContainer page>
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Contact" }]} />
@@ -23,14 +29,18 @@ export default function ContactPage() {
         description={
           <>
             Most questions are answered in our <TextLink href="/faq">FAQ</TextLink>. For anything else, reach us below
-            — 10 AM to 10 PM, every day.
+            {contact.hours ? ` — ${contact.hours}.` : "."}
           </>
         }
       />
-      <ContactWays ways={CONTACT_WAYS} />
-      <div className="grid grid-cols-[1fr_400px] items-start gap-5 max-[900px]:grid-cols-1">
+      {ways.length > 0 && <ContactWays ways={ways} />}
+      <div
+        className={
+          store ? "grid grid-cols-[1fr_400px] items-start gap-5 max-[900px]:grid-cols-1" : "grid grid-cols-1 items-start gap-5"
+        }
+      >
         <ContactMessageCard />
-        <ContactLocation store={CONTACT_STORE} />
+        {store && <ContactLocation store={store} />}
       </div>
     </PageContainer>
   );

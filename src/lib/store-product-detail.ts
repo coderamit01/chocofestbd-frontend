@@ -1,4 +1,4 @@
-import { PRODUCT_WHATSAPP_NUMBER, REVIEW_AVATAR_COLORS, STORE_SITE_URL } from "@/config/store-product-detail";
+import { REVIEW_AVATAR_COLORS, STORE_SITE_URL } from "@/config/store-product-detail";
 import { productHref } from "@/lib/store-product";
 import { formatTaka, pickByHash } from "@/lib/utils";
 import type { ProductDetail, ProductRef, ProductSummary } from "@/types/store-product";
@@ -25,16 +25,18 @@ export const productBreadcrumbs = ({ name, category }: ProductDetail) => [
   { label: name },
 ];
 
-export const whatsappOrderHref = (product: ProductSummary, sku: string | null, quantity: number) => {
+type WhatsappTarget = { number: string; storeName: string };
+
+export const whatsappOrderHref = ({ number, storeName }: WhatsappTarget, product: ProductSummary, sku: string | null, quantity: number) => {
   const message = [
-    "Hello! ChocoFest BD, I'm interested in:",
+    `Hello! ${storeName}, I'm interested in:`,
     `Product: ${product.name}`,
     `Quantity: ${quantity}`,
     `Price: ${formatTaka(product.price * quantity)}`,
     ...(sku ? [`SKU: ${sku}`] : []),
     `Product URL: ${productShareUrl(product)}`,
   ].join("\n");
-  return `https://wa.me/${PRODUCT_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 };
 
 export const reviewAvatarColor = (name: string) => pickByHash(name, REVIEW_AVATAR_COLORS);

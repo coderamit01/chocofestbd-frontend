@@ -310,6 +310,16 @@ function CouponForm({ coupon, options, today, onClose }: { coupon: CouponDetail 
           </span>
         }
       />
+      <ToggleSwitch
+        checked={values.isPublic}
+        onChange={(isPublic) => set({ isPublic })}
+        label={
+          <span className="order-last flex flex-col">
+            <span className="font-medium">Show on offers page</span>
+            <span className="text-xs text-ink-3">Customers can see and copy this code on the store</span>
+          </span>
+        }
+      />
       <ToggleSwitch checked={values.isActive} onChange={(isActive) => set({ isActive })} label={<span className="order-last">Active</span>} />
 
       <div className="flex flex-col gap-1 rounded-[12px] bg-brand-50 px-4 py-3.5">

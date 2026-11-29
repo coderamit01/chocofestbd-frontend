@@ -3,8 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/shared/icon";
-import { MOBILE_MENU_LINKS, STORE_HOTLINE, STORE_ROUTES } from "@/config/store-header";
-import type { StoreCategory } from "@/types/store";
+import { STORE_ROUTES } from "@/config/store-header";
+import type { StoreCategory, StoreIconLink } from "@/types/store";
 import { CategoryTile } from "./category-tile";
 import { DrawerHeader } from "./drawer-header";
 import { useHeader } from "./header-provider";
@@ -16,7 +16,13 @@ import { SideDrawer } from "./side-drawer";
 import { storeButtonClass } from "@/components/store/ui/store-button";
 import { useOverlay } from "./use-overlay";
 
-export function MobileMenu({ categories }: { categories: StoreCategory[] }) {
+type MobileMenuProps = {
+  categories: StoreCategory[];
+  links: StoreIconLink[];
+  phoneHref: string | null;
+};
+
+export function MobileMenu({ categories, links, phoneHref }: MobileMenuProps) {
   const { panel, closePanel } = useHeader();
   const open = panel === "menu";
   const closeRef = useOverlay<HTMLButtonElement>(open, closePanel);
@@ -47,7 +53,7 @@ export function MobileMenu({ categories }: { categories: StoreCategory[] }) {
         <MobileCategoryAccordion categories={categories} onNavigate={closePanel} />
 
         <div className="flex flex-col gap-0.5">
-          {MOBILE_MENU_LINKS.map((link) => (
+          {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
@@ -70,10 +76,12 @@ export function MobileMenu({ categories }: { categories: StoreCategory[] }) {
             <Icon name="truck" size={16} strokeWidth={1.8} />
             Track order
           </Link>
-          <a href={STORE_HOTLINE.href} className={storeButtonClass({ variant: "ghost", className: "h-[42px] flex-1" })}>
-            <Icon name="phone" size={16} strokeWidth={1.8} />
-            Call us
-          </a>
+          {phoneHref && (
+            <a href={phoneHref} className={storeButtonClass({ variant: "ghost", className: "h-[42px] flex-1" })}>
+              <Icon name="phone" size={16} strokeWidth={1.8} />
+              Call us
+            </a>
+          )}
         </div>
       </SideDrawer>
     </>

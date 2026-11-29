@@ -1,7 +1,16 @@
 import type { IconName } from "@/components/shared/icon";
 import type { NotificationType } from "@/types/notification";
 import type { NotificationSeverity } from "@/types/status";
-import type { EditableSettingGroup, LegalSettings, PaymentSettings, SettingsTab, SocialSettings } from "@/types/setting";
+import type { SelectMenuOption } from "@/components/shared/select-menu";
+import type {
+  EditableSettingGroup,
+  LegalSettings,
+  PaymentSettings,
+  SettingsTab,
+  SocialSettings,
+  StorefrontSettings,
+  StorefrontTrustItem,
+} from "@/types/setting";
 
 export const SETTINGS_TABS: { value: SettingsTab; label: string; icon: IconName }[] = [
   { value: "general", label: "General", icon: "home" },
@@ -9,6 +18,7 @@ export const SETTINGS_TABS: { value: SettingsTab; label: string; icon: IconName 
   { value: "notifications", label: "Notifications", icon: "notifications" },
   { value: "seo", label: "SEO", icon: "globe" },
   { value: "social", label: "Social", icon: "link" },
+  { value: "storefront", label: "Storefront", icon: "banners" },
   { value: "pages", label: "Pages & policies", icon: "faqs" },
 ];
 
@@ -20,6 +30,7 @@ export const SETTINGS_TAB_GROUPS: Record<SettingsTab, EditableSettingGroup[]> = 
   notifications: ["notifications"],
   seo: ["seo"],
   social: ["social"],
+  storefront: ["storefront"],
   pages: ["legal"],
 };
 
@@ -55,6 +66,43 @@ export const LEGAL_PAGES: { key: keyof LegalSettings; label: string }[] = [
   { key: "privacyPolicy", label: "Privacy" },
   { key: "returnPolicy", label: "Return policy" },
   { key: "deliveryPolicy", label: "Delivery policy" },
+];
+
+export const STOREFRONT_LIMITS: Record<Exclude<keyof StorefrontSettings, "announcementTrust">, number> & { footerLinks: number } = {
+  announcements: 8,
+  popularSearches: 10,
+  headerLinks: 10,
+  mobileLinks: 8,
+  footerGroups: 4,
+  footerLinks: 10,
+  trustItems: 6,
+  productTrustItems: 4,
+  homeRails: 6,
+};
+
+export const STOREFRONT_ICON_OPTIONS: SelectMenuOption<StorefrontTrustItem["icon"]>[] = [
+  { value: "shield", label: "Shield" },
+  { value: "truck", label: "Truck" },
+  { value: "cash", label: "Cash" },
+  { value: "box", label: "Box" },
+  { value: "refresh", label: "Return" },
+  { value: "lock", label: "Lock" },
+  { value: "percent", label: "Percent" },
+  { value: "gift", label: "Gift" },
+  { value: "heart", label: "Heart" },
+  { value: "star", label: "Star" },
+  { value: "clock", label: "Clock" },
+  { value: "phone", label: "Phone" },
+  { value: "home", label: "Home" },
+  { value: "grid", label: "Grid" },
+  { value: "user", label: "User" },
+  { value: "send", label: "Send" },
+  { value: "chat", label: "Chat" },
+  { value: "verified", label: "Verified" },
+  { value: "flame", label: "Flame" },
+  { value: "bag", label: "Bag" },
+  { value: "cart", label: "Cart" },
+  { value: "products", label: "Products" },
 ];
 
 export const SEO_TITLE_LIMIT = 60;

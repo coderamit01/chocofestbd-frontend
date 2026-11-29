@@ -1,12 +1,9 @@
-import type { Metadata } from "next";
 import { PolicyPage } from "@/components/store/policy/policy-page";
 import { TERMS_POLICY } from "@/config/store-policies";
+import { policyMetadata } from "@/lib/store-policy";
 
-export const metadata: Metadata = {
-  title: `${TERMS_POLICY.title} | Chocofest BD`,
-  description: TERMS_POLICY.description,
-};
+export const metadata = policyMetadata(TERMS_POLICY);
 
 export default function TermsPage() {
-  return <PolicyPage policy={TERMS_POLICY} />;
+  return <PolicyPage copy={TERMS_POLICY} />;
 }

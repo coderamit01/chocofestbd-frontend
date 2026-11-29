@@ -127,6 +127,7 @@ export const emptyCouponValues = (today: string): CouponFormValues => ({
   startsOn: today,
   expiresOn: "",
   excludeSaleItems: false,
+  isPublic: false,
   isActive: true,
 });
 
@@ -145,6 +146,7 @@ export const couponToValues = (coupon: CouponDetail): CouponFormValues => ({
   startsOn: toDhakaDate(coupon.startsAt),
   expiresOn: toDhakaDate(coupon.expiresAt),
   excludeSaleItems: coupon.excludeSaleItems,
+  isPublic: coupon.isPublic,
   isActive: coupon.isActive,
 });
 
@@ -160,6 +162,7 @@ export const couponPayload = (values: CouponFormValues): CouponPayload => ({
   startsAt: fromDhakaDate(values.startsOn),
   expiresAt: fromDhakaDate(values.expiresOn, true),
   excludeSaleItems: values.excludeSaleItems,
+  isPublic: values.isPublic,
   isActive: values.isActive,
   ...(values.scope === "PRODUCTS" && { productIds: values.picks }),
   ...(values.scope === "CATEGORIES" && { categoryIds: values.picks }),
