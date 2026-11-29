@@ -7,11 +7,14 @@ import { CategoryRails, NewArrivalsRail, RecommendedRail } from "@/components/st
 import { OfferForYou } from "@/components/store/home/offer-for-you";
 import { PromoBanners } from "@/components/store/home/promo-banners";
 import { ReviewsCarousel } from "@/components/store/home/reviews-carousel";
+import { HOME_RAILS_BEFORE_BRANDS } from "@/config/store-home-rails";
 import { getStoreSettings } from "@/services/store-setting.service";
 
 export default async function HomePage() {
   const { storefront } = await getStoreSettings();
-  const [firstRail, ...otherRails] = storefront.homeRails;
+  // The first sections sit right after New arrivals, the rest after Shop by brand
+  const topRails = storefront.homeRails.slice(0, HOME_RAILS_BEFORE_BRANDS);
+  const otherRails = storefront.homeRails.slice(HOME_RAILS_BEFORE_BRANDS);
 
   return (
     <>
@@ -21,7 +24,7 @@ export default async function HomePage() {
         <BestSelling />
         <OfferForYou />
         <NewArrivalsRail />
-        {firstRail && <CategoryRails rails={[firstRail]} />}
+        <CategoryRails rails={topRails} />
         <BrandGrid />
         <CategoryRails rails={otherRails} />
         <PromoBanners />

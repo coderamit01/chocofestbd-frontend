@@ -5,7 +5,6 @@ import { NotifyMeButton } from "@/components/store/product/notify-me-button";
 import { ProductBadges } from "@/components/store/product/product-badges";
 import { ProductImageLink } from "@/components/store/product/product-image-link";
 import { ProductPrice } from "@/components/store/product/product-price";
-import { WishlistButton } from "@/components/store/product/wishlist-button";
 import { discountPercent, isInStock, isLowStock, productHref } from "@/lib/store-product";
 import type { ProductSummary } from "@/types/store-product";
 
@@ -21,7 +20,6 @@ export function ListingRowCard({ product }: { product: ProductSummary }) {
         <ProductImageLink href={href} src={product.image} alt={product.name} sizes={ROW_IMAGE_SIZES} outOfStock={!inStock} />
         <div className="pointer-events-none absolute top-0 left-0 z-[2] flex w-full items-start justify-between gap-2 *:pointer-events-auto">
           <ProductBadges discount={discountPercent(product)} tag={product.tag} />
-          <WishlistButton product={product} className="mt-2 ml-auto" />
         </div>
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 self-stretch pt-[22px]">

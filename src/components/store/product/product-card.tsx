@@ -7,7 +7,6 @@ import { NotifyMeButton } from "@/components/store/product/notify-me-button";
 import { ProductBadges } from "@/components/store/product/product-badges";
 import { ProductImageLink } from "@/components/store/product/product-image-link";
 import { ProductPrice } from "@/components/store/product/product-price";
-import { WishlistButton } from "@/components/store/product/wishlist-button";
 import { discountPercent, isInStock, isLowStock, productHref } from "@/lib/store-product";
 import type { ProductSummary } from "@/types/store-product";
 
@@ -34,7 +33,6 @@ export function ProductCard({ product, sizes = DEFAULT_SIZES, className }: Produ
         <ProductImageLink href={href} src={product.image} alt={product.name} sizes={sizes} outOfStock={!inStock} />
         <div className="pointer-events-none absolute top-0 right-2 left-0 z-[2] flex items-start justify-between gap-2 *:pointer-events-auto">
           <ProductBadges discount={discountPercent(product)} tag={product.tag} />
-          <WishlistButton product={product} className="mt-2 ml-auto" />
         </div>
       </div>
       <div className="flex flex-1 flex-col gap-2 px-1 pt-2.5">
