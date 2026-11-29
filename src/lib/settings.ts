@@ -1,5 +1,4 @@
 import { SETTINGS_TAB_VALUES, SETTINGS_TIME_ZONE } from "@/config/settings";
-import { htmlToMarkdown } from "@/lib/markdown";
 import type { ImageSettingGroup, MobileWallet, SettingGroupView, SettingImages, SettingsTab, SettingValues } from "@/types/setting";
 
 export const parseSettingsTab = (value: string | string[] | undefined): SettingsTab => {
@@ -12,10 +11,6 @@ export function toSettingsState(groups: SettingGroupView[]) {
   const values = Object.fromEntries(
     (["general", "numbering", "payment", "notifications", "seo", "social", "storefront", "legal"] as const).map((key) => [key, byGroup[key]?.value])
   ) as SettingValues;
-
-  values.legal = Object.fromEntries(
-    Object.entries(values.legal).map(([key, html]) => [key, htmlToMarkdown(String(html ?? ""))])
-  ) as SettingValues["legal"];
 
   const images = Object.fromEntries(
     (["general", "seo"] as ImageSettingGroup[]).map((key) => [key, byGroup[key]?.images ?? {}])

@@ -20,8 +20,10 @@ export const NOTIFICATION_TYPES: Record<NotificationType, NotificationTypeConfig
   "stock.low": { label: "Low stock", cta: "View product", icon: "alert", tile: "amber" },
   "stock.out": { label: "Out of stock", cta: "Restock", icon: "alert", listIcon: "box", tile: "rose" },
   "review.pending": { label: "Review pending", cta: "Moderate", icon: "reviews", tile: "lav" },
-  "system.error": { label: "System error", cta: "Check settings", icon: "alert", tile: "rose" },
 };
+
+/** Shown for a notification whose type is no longer used (e.g. older server-error alerts). */
+export const FALLBACK_NOTIFICATION_TYPE: NotificationTypeConfig = { label: "Notification", cta: "View", icon: "notifications", tile: "gray" };
 
 export const NOTIFICATION_TYPE_KEYS = Object.keys(NOTIFICATION_TYPES) as NotificationType[];
 

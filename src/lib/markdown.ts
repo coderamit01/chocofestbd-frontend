@@ -1,15 +1,6 @@
 const escapeHtml = (value: string) =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const decodeHtml = (value: string) =>
-  value
-    .replace(/&nbsp;/g, " ")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&amp;/g, "&");
-
 const inlineToHtml = (value: string) =>
   escapeHtml(value)
     .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2">$1</a>')
@@ -36,27 +27,18 @@ export function markdownToHtml(markdown: string) {
     .join("\n");
 }
 
-const inlineToMarkdown = (value: string) =>
-  decodeHtml(
-    value
-      .replace(/<br\s*\/?>/gi, "\n")
-      .replace(/<a\s[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, "[$2]($1)")
-      .replace(/<(strong|b)>([\s\S]*?)<\/\1>/gi, "**$2**")
-      .replace(/<(em|i)>([\s\S]*?)<\/\1>/gi, "_$2_")
-      .replace(/<[^>]+>/g, "")
-  ).trim();
+const HTML_TAG = /<(p|h[1-6]|ul|ol|li|br|strong|em|a|table|div|span|b|i|u|s|blockquote)[^>]*>/i;
 
-export function htmlToMarkdown(html: string) {
-  if (!html.trim()) return "";
+/** True when the text was written in the rich text editor (HTML) rather than the old Markdown-style box. */
+export const isHtml = (value: string) => HTML_TAG.test(value);
 
-  return html
-    .replace(/<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/gi, (_, level, text) => `\n\n${"#".repeat(Math.min(Math.max(Number(level), 2), 3))} ${inlineToMarkdown(text)}\n\n`)
-    .replace(/<ul[^>]*>([\s\S]*?)<\/ul>/gi, (_, items: string) =>
-      `\n\n${[...items.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)].map((item) => `- ${inlineToMarkdown(item[1])}`).join("\n")}\n\n`
-    )
-    .replace(/<p[^>]*>([\s\S]*?)<\/p>/gi, (_, text) => `\n\n${inlineToMarkdown(text)}\n\n`)
-    .split(/\n{2,}/)
-    .map((block) => (block.startsWith("#") || block.startsWith("- ") ? block.trim() : inlineToMarkdown(block)))
-    .filter(Boolean)
-    .join("\n\n");
-}
+/** Descriptions are HTML now; older ones were Markdown-style text, so convert those on the fly. */
+export const richTextToHtml = (value: string) => (isHtml(value) ? value : markdownToHtml(value));
+
+/** Plain text of an HTML snippet, for "is this empty?" checks. */
+export const htmlToText = (html: string) =>
+  html
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();

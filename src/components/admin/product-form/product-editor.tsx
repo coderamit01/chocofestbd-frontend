@@ -10,6 +10,7 @@ import { UnsavedChangesBar } from "@/components/shared/unsaved-changes-bar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { productEditPath } from "@/config/products";
+import { richTextToHtml } from "@/lib/markdown";
 import { STATUS_BADGES } from "@/config/status-badges";
 import { ApiError } from "@/lib/api-client";
 import { generateSlug } from "@/lib/slug";
@@ -60,7 +61,8 @@ const toValues = (product: ProductDetail | null): ProductFormValues => ({
   slug: product?.slug ?? "",
   sku: product?.sku ?? "",
   shortDescription: product?.shortDescription ?? "",
-  description: product?.description ?? "",
+  // Older descriptions are Markdown-style text; the editor works in HTML
+  description: richTextToHtml(product?.description ?? ""),
   price: product ? String(Number(product.price)) : "",
   discountPrice: product?.discountPrice ? String(Number(product.discountPrice)) : "",
   costPrice: product?.costPrice ? String(Number(product.costPrice)) : "",

@@ -8,7 +8,7 @@ import { Icon } from "@/components/shared/icon";
 import {
   NOTIFICATIONS_CHANGED_EVENT,
   NOTIFICATION_TILE_CLASSES,
-  NOTIFICATION_TYPES,
+  FALLBACK_NOTIFICATION_TYPE, NOTIFICATION_TYPES,
   TOPBAR_NOTIFICATION_LIMIT,
 } from "@/config/notifications";
 import { NOTIFICATIONS_PATH, UNREAD_POLL_MS } from "@/config/topbar";
@@ -139,7 +139,7 @@ export function TopbarNotifications({ open, canViewAll, onToggle, onClose }: Top
           ))}
 
         {notifications.map((notification) => {
-          const visual = NOTIFICATION_TYPES[notification.type] ?? NOTIFICATION_TYPES["system.error"];
+          const visual = NOTIFICATION_TYPES[notification.type] ?? FALLBACK_NOTIFICATION_TYPE;
 
           return (
             <button

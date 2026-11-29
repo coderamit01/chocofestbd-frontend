@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import { MobileBottomNav } from "@/components/admin/mobile-nav/mobile-bottom-nav";
 import { AdminSidebar } from "@/components/admin/sidebar/admin-sidebar";
+import { AdminSidebarWithCounts } from "@/components/admin/sidebar/admin-sidebar-counts";
 import { AdminTopbar } from "@/components/admin/topbar/admin-topbar";
 import { AppToaster } from "@/components/shared/app-toaster";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -8,8 +9,9 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <SidebarProvider>
-      <Suspense>
-        <AdminSidebar />
+      {/* Show the sidebar right away; the badges appear once the counts load */}
+      <Suspense fallback={<AdminSidebar />}>
+        <AdminSidebarWithCounts />
       </Suspense>
       <SidebarInset>
         <Suspense>

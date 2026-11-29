@@ -49,7 +49,6 @@ export const TELEGRAM_EVENTS: { type: NotificationType; label: string; descripti
   { type: "stock.low", label: "Low stock", description: "Stock reaches its threshold", priority: "WARNING" },
   { type: "stock.out", label: "Out of stock", description: "Stock reaches zero", priority: "CRITICAL" },
   { type: "review.pending", label: "Review pending", description: "A new review needs approval", priority: "INFO" },
-  { type: "system.error", label: "System error", description: "SMS, payment gateway or server errors", priority: "CRITICAL" },
 ];
 
 export type SocialKey = keyof Omit<SocialSettings, "messenger">;

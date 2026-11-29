@@ -1,4 +1,4 @@
 export const POLICY_PARAGRAPH_CLASS = "m-0 text-[14.5px] leading-[1.75] text-[#3f3531]";
 
 export const POLICY_BODY_CLASS =
-  "flex flex-col gap-3 text-[14.5px] leading-[1.75] text-[#3f3531] [&_a]:text-brand-text [&_a]:underline [&_li]:mt-1 [&_ol]:m-0 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:m-0 [&_strong]:font-semibold [&_ul]:m-0 [&_ul]:list-disc [&_ul]:pl-5";
+  "flex flex-col gap-3 text-[14.5px] leading-[1.75] text-[#3f3531] [&_a]:text-brand-text [&_a]:underline [&_li]:mt-1 [&_ol]:m-0 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:m-0 [&_strong]:font-semibold [&_ul]:m-0 [&_ul]:list-disc [&_ul]:pl-5 [&_h3]:mt-2 [&_h3]:mb-0 [&_h3]:font-heading [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-ink [&_h4]:m-0 [&_h4]:font-semibold [&_h4]:text-ink [&_blockquote]:m-0 [&_blockquote]:border-l-[3px] [&_blockquote]:border-[#ece5df] [&_blockquote]:pl-4 [&_blockquote]:text-ink-2 [&_table]:w-full [&_table]:border-collapse [&_table]:text-[13.5px] [&_td]:border [&_td]:border-[#ece5df] [&_td]:px-3 [&_td]:py-2 [&_th]:border [&_th]:border-[#ece5df] [&_th]:bg-[#faf7f5] [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-semibold";

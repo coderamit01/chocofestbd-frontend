@@ -6,8 +6,7 @@ export type NotificationType =
   | "order.cancelledByCustomer"
   | "stock.low"
   | "stock.out"
-  | "review.pending"
-  | "system.error";
+  | "review.pending";
 
 export type AppNotification = {
   id: string;

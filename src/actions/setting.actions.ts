@@ -3,7 +3,6 @@
 import { refresh, revalidateTag } from "next/cache";
 import { STORE_SETTINGS_TAG } from "@/config/store-settings";
 import { ApiError, type ApiFieldError } from "@/lib/api-client";
-import { markdownToHtml } from "@/lib/markdown";
 import { SettingService } from "@/services/setting.service";
 import type { ActionResult } from "@/types/api";
 import type { EditableSettingGroup, SettingValues } from "@/types/setting";
@@ -13,11 +12,6 @@ export type SaveSettingsResult = ActionResult & {
   fieldErrors: ApiFieldError[];
 };
 
-const prepare = <G extends EditableSettingGroup>(group: G, value: SettingValues[G]): SettingValues[G] =>
-  group === "legal"
-    ? (Object.fromEntries(Object.entries(value).map(([key, text]) => [key, markdownToHtml(String(text))])) as SettingValues[G])
-    : value;
-
 export async function saveSettingsAction(changes: Partial<SettingValues>): Promise<SaveSettingsResult> {
   const savedGroups: EditableSettingGroup[] = [];
   const fieldErrors: ApiFieldError[] = [];
@@ -25,7 +19,7 @@ export async function saveSettingsAction(changes: Partial<SettingValues>): Promi
 
   for (const group of Object.keys(changes) as EditableSettingGroup[]) {
     try {
-      await SettingService.updateGroup(group, prepare(group, changes[group] as SettingValues[typeof group]));
+      await SettingService.updateGroup(group, changes[group] as SettingValues[typeof group]);
       savedGroups.push(group);
     } catch (error) {
       const apiError = error instanceof ApiError ? error : null;

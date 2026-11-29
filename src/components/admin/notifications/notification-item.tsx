@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Icon } from "@/components/shared/icon";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { NOTIFICATION_SEVERITY_BADGES, NOTIFICATION_TILE_CLASSES, NOTIFICATION_TYPES } from "@/config/notifications";
+import { NOTIFICATION_SEVERITY_BADGES, NOTIFICATION_TILE_CLASSES, FALLBACK_NOTIFICATION_TYPE, NOTIFICATION_TYPES } from "@/config/notifications";
 import { hasBengali } from "@/lib/bengali";
 import { formatNotificationTime } from "@/lib/notification-time";
 import { cn } from "@/lib/utils";
@@ -17,7 +17,7 @@ type NotificationItemProps = {
 };
 
 export function NotificationItem({ notification, now, isPending, onToggleRead, onOpen }: NotificationItemProps) {
-  const type = NOTIFICATION_TYPES[notification.type] ?? NOTIFICATION_TYPES["system.error"];
+  const type = NOTIFICATION_TYPES[notification.type] ?? FALLBACK_NOTIFICATION_TYPE;
   const severity = NOTIFICATION_SEVERITY_BADGES[notification.severity];
   const toggleLabel = notification.isRead ? "Mark unread" : "Mark read";
 

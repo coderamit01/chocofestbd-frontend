@@ -1,5 +1,6 @@
 "use client";
 
+import { RichTextEditor } from "@/components/shared/rich-text-editor";
 import { buttonVariants } from "@/components/ui/button";
 import { formStyles } from "@/lib/form-styles";
 import { generateSlug } from "@/lib/slug";
@@ -7,15 +8,6 @@ import { cn } from "@/lib/utils";
 import { FormCard, type SectionProps } from "./form-card";
 
 const SHORT_LIMIT = 160;
-
-const TOOLS = [
-  { label: "Heading", glyph: "H2", snippet: "\n\n## Heading" },
-  { label: "Bold", glyph: "B", snippet: " **bold**" },
-  { label: "Italic", glyph: "I", snippet: " _italic_" },
-  { label: "Bulleted list", glyph: "•", snippet: "\n- " },
-  { label: "Numbered list", glyph: "1.", snippet: "\n1. " },
-  { label: "Link", glyph: "Link", snippet: " [text](https://)" },
-];
 
 type BasicSectionProps = SectionProps & {
   isNew: boolean;
@@ -112,30 +104,16 @@ export function ProductBasicSection({ values, set, errors, isNew, customSlug, sa
         </div>
 
         <div className={formStyles.field}>
-          <span id="dl" className={formStyles.label}>
+          <span className={formStyles.label}>
             Description
           </span>
-          <div className="overflow-hidden rounded-[12px] border border-input bg-surface-2">
-            <div role="toolbar" aria-labelledby="dl" className="flex flex-wrap items-center gap-1 border-b border-input bg-surface p-2">
-              {TOOLS.map((tool) => (
-                <button
-                  key={tool.label}
-                  type="button"
-                  aria-label={tool.label}
-                  onClick={() => set({ description: values.description + tool.snippet })}
-                  className="inline-flex h-8.5 min-w-8.5 items-center justify-center rounded-md px-2.25 text-[13px] font-semibold text-ink-2 outline-none hover:bg-surface-2 hover:text-ink focus-visible:shadow-focus"
-                >
-                  {tool.glyph}
-                </button>
-              ))}
-            </div>
-            <textarea
-              aria-labelledby="dl"
-              value={values.description}
-              onChange={(event) => set({ description: event.target.value })}
-              className={cn(formStyles.textarea, "min-h-40 rounded-none border-0 focus:shadow-none")}
-            />
-          </div>
+          <RichTextEditor
+            value={values.description}
+            onChange={(description) => set({ description })}
+            label="Product description"
+            minHeight={280}
+            invalid={!!errors.description}
+          />
           {errors.description && <span className={formStyles.error}>{errors.description}</span>}
         </div>
       </div>
