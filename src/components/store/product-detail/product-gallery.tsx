@@ -9,7 +9,6 @@ import type { ProductImage } from "@/types/store-product";
 import { GalleryArrow } from "./gallery-arrow";
 import { GalleryBadges } from "./gallery-badges";
 import { GalleryThumb } from "./gallery-thumb";
-import { GalleryWishlistButton } from "./gallery-wishlist-button";
 
 type ProductGalleryProps = {
   images: ProductImage[];
@@ -40,7 +39,7 @@ export function ProductGallery({ images, discount, tag, backHref }: ProductGalle
       <div
         className={cn(
           "group/main relative flex aspect-square items-center justify-center overflow-hidden rounded-[18px]",
-          "max-[900px]:w-full max-[900px]:rounded-[24px] max-[900px]:bg-[radial-gradient(circle_at_50%_42%,#fdf8f4_0%,#f3e6dc_80%)]",
+          "max-[900px]:w-full max-[900px]:rounded-[24px] max-[900px]:bg-white",
         )}
       >
         <Link
@@ -60,7 +59,6 @@ export function ProductGallery({ images, discount, tag, backHref }: ProductGalle
           className="object-contain p-[12%] max-[900px]:pt-[12%] max-[900px]:pr-[22%] max-[900px]:pb-[12%] max-[900px]:pl-[8%]"
         />
         <GalleryBadges discount={discount} tag={tag} />
-        <GalleryWishlistButton />
         {many && (
           <>
             <span className="absolute bottom-[18px] left-1/2 -translate-x-1/2 rounded-full bg-white/85 px-3 py-[7px] font-sans text-xs text-ink-2 backdrop-blur-[6px] max-[900px]:hidden">

@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { hasBengali } from "@/lib/bengali";
 import { brandHref, categoryHref } from "@/lib/store-product-detail";
 import { toStoreContact } from "@/lib/store-settings";
+import { cn } from "@/lib/utils";
 import { getStoreSettings } from "@/services/store-setting.service";
 import type { ProductDetail } from "@/types/store-product";
 import { AddedToCartNotice } from "./added-to-cart-notice";
@@ -40,6 +42,11 @@ export async function ProductInfo({ product }: { product: ProductDetail }) {
         <ProductQuantity compact />
       </div>
       <ProductPriceBlock product={product} />
+      {product.shortDescription && (
+        <p className={cn("m-0 font-sans text-[14px] leading-[1.6] whitespace-pre-line text-ink-2", hasBengali(product.shortDescription) && "font-bengali")}>
+          {product.shortDescription}
+        </p>
+      )}
       <ProductBuyRow />
       {whatsapp && <WhatsappOrderRow sku={product.sku} number={whatsapp.number} storeName={storeName} />}
       <AddedToCartNotice />
