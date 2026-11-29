@@ -1,16 +1,16 @@
 "use client";
 
 import Form from "next/form";
-import { useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { cn } from "cn";
 import { Icon } from "@/components/shared/icon";
 import {
-  SAMPLE_PRODUCTS,
+  SEARCH_ALL_SCOPE,
   SEARCH_LISTENING_PLACEHOLDER,
   SEARCH_PLACEHOLDER,
-  SEARCH_SUGGESTION_LIMIT,
   STORE_ROUTES,
 } from "@/config/store-header";
+import { useProductSuggestions } from "@/hooks/use-product-suggestions";
 import type { SearchScope } from "@/types/store";
 import { Scrim } from "./scrim";
 import { SearchScopeSelect } from "./search-scope-select";
@@ -27,7 +27,7 @@ type SearchFormProps = {
 
 export function SearchForm({ scopes, withSuggestions = false, autoFocus, className }: SearchFormProps) {
   const [query, setQuery] = useState("");
-  const [scope, setScope] = useState(scopes?.[0]?.value ?? "all");
+  const [scope, setScope] = useState(scopes?.[0]?.value ?? SEARCH_ALL_SCOPE.value);
   const [open, setOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -38,19 +38,11 @@ export function SearchForm({ scopes, withSuggestions = false, autoFocus, classNa
   };
   const voice = useVoiceSearch(fill);
 
-  const term = query.trim().toLowerCase();
-  const products = useMemo(
-    () =>
-      term
-        ? SAMPLE_PRODUCTS.filter((product) => `${product.name} ${product.brand}`.toLowerCase().includes(term)).slice(
-            0,
-            SEARCH_SUGGESTION_LIMIT,
-          )
-        : [],
-    [term],
-  );
-
   const showSuggestions = withSuggestions && open;
+  const term = query.trim();
+  const category = scope === SEARCH_ALL_SCOPE.value ? undefined : scope;
+  const { products, loading } = useProductSuggestions(term, showSuggestions, category);
+
   const close = () => setOpen(false);
 
   const handleVoice = () => {
@@ -76,7 +68,7 @@ export function SearchForm({ scopes, withSuggestions = false, autoFocus, classNa
         {scopes && (
           <>
             <SearchScopeSelect scopes={scopes} value={scope} onChange={setScope} onOpen={close} />
-            {scope !== "all" && <input type="hidden" name="category" value={scope} />}
+            {category && <input type="hidden" name="category" value={category} />}
           </>
         )}
         <input
@@ -103,7 +95,13 @@ export function SearchForm({ scopes, withSuggestions = false, autoFocus, classNa
         </button>
       </Form>
       {showSuggestions && (
-        <SearchSuggestions query={query.trim()} products={products} onPickTerm={fill} onNavigate={close} />
+        <SearchSuggestions
+          query={term}
+          products={products}
+          loading={loading}
+          onPickTerm={fill}
+          onNavigate={close}
+        />
       )}
     </div>
   );

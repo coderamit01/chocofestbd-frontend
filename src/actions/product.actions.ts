@@ -1,6 +1,7 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { refresh, revalidateTag } from "next/cache";
+import { STORE_PRODUCTS_TAG } from "@/config/store-catalog";
 import { ApiError, type ApiResponse } from "@/lib/api-client";
 import { CollectionService } from "@/services/collection.service";
 import { ProductService } from "@/services/product.service";
@@ -12,6 +13,7 @@ type DataResult<T> = ActionResult & { data?: T };
 async function runProductAction<T>(request: () => Promise<ApiResponse<T>>): Promise<DataResult<T>> {
   try {
     const { message, data } = await request();
+    revalidateTag(STORE_PRODUCTS_TAG, "max");
     refresh();
     return { success: true, message, data };
   } catch (error) {

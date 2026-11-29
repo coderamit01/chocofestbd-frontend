@@ -27,3 +27,22 @@ export type CategoryFormValues = {
   image: File | null;
   removeImage: boolean;
 };
+
+export type PublicCategoryNode = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  image: string | null;
+  parentId: string | null;
+  sortOrder: number;
+  children: PublicCategoryNode[];
+};
+
+export type PublicCategoryDetail = Omit<PublicCategoryNode, "children"> & {
+  metaTitle: string | null;
+  metaDescription: string | null;
+  metaImage: string | null;
+  parent: { id: string; name: string; slug: string } | null;
+  children: { id: string; name: string; slug: string; image: string | null }[];
+};

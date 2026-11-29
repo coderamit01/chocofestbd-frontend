@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { cn } from "cn";
 import { Icon } from "@/components/shared/icon";
+import { useCartCount } from "@/hooks/use-store-cart";
 import type { BottomNavItem } from "@/types/store";
 import { CountBadge } from "./count-badge";
 import { useHeader } from "./header-provider";
@@ -17,7 +18,8 @@ const ITEM_CLASS =
   "flex flex-col items-center gap-1 rounded-[12px] px-3.5 py-1.5 font-sans text-[11px] leading-none font-medium";
 
 export function BottomNav({ items, pathname }: BottomNavProps) {
-  const { count, panel, openPanel } = useHeader();
+  const { panel, openPanel } = useHeader();
+  const count = useCartCount();
 
   return (
     <nav

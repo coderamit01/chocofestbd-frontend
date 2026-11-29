@@ -36,7 +36,7 @@ export function MegaCategoryList({ categories, activeIndex, onSelect }: MegaCate
               iconClassName={active ? "text-brand" : "text-store-faint"}
             />
             <span className="min-w-0 flex-1">{category.name}</span>
-            <span className="text-xs leading-[1.2] text-ink-3">{category.count}</span>
+            {category.count !== undefined && <span className="text-xs text-ink-3">{category.count}</span>}
             <Icon
               name="chevronRight"
               size={15}

@@ -26,3 +26,5 @@ export type BannerFormValues = {
   isActive: boolean;
   image: File | null;
 };
+
+export type PublicBanner = Pick<Banner, "id" | "title" | "image" | "link" | "sortOrder">;

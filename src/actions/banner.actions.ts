@@ -1,6 +1,7 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { refresh, revalidateTag } from "next/cache";
+import { STORE_BANNERS_TAG } from "@/config/store-banners";
 import { ApiError, type ApiResponse } from "@/lib/api-client";
 import { BannerService } from "@/services/banner.service";
 import type { ActionResult } from "@/types/api";
@@ -10,6 +11,7 @@ type BannerActionResult = ActionResult & { status?: number };
 async function runBannerAction(request: () => Promise<ApiResponse<unknown>>): Promise<BannerActionResult> {
   try {
     const { message } = await request();
+    revalidateTag(STORE_BANNERS_TAG, "max");
     refresh();
     return { success: true, message };
   } catch (error) {

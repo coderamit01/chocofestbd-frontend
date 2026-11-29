@@ -40,7 +40,7 @@ export function CategoryMegaMenu({ categories }: CategoryMegaMenuProps) {
           className={cn("transition-transform duration-200", open && "rotate-180")}
         />
       </button>
-      {open && (
+      {open && categories.length > 0 && (
         <div
           id="store-mega-menu"
           className="absolute top-full left-0 z-[60] grid w-[880px] animate-drop grid-cols-[280px_1fr] overflow-hidden rounded-b-2xl bg-white shadow-store-mega"

@@ -52,3 +52,6 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
 
   return body;
 }
+
+export const apiErrorMessage = (error: unknown, fallback = "Something went wrong. Please try again.") =>
+  error instanceof ApiError ? error.message : fallback;

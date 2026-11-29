@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/shared/icon";
-import { MOBILE_MENU_LINKS, STORE_CATEGORIES, STORE_HOTLINE, STORE_ROUTES } from "@/config/store-header";
+import { MOBILE_MENU_LINKS, STORE_HOTLINE, STORE_ROUTES } from "@/config/store-header";
+import type { StoreCategory } from "@/types/store";
 import { CategoryTile } from "./category-tile";
 import { DrawerHeader } from "./drawer-header";
 import { useHeader } from "./header-provider";
@@ -12,10 +13,10 @@ import { MobileCategoryAccordion } from "./mobile-category-accordion";
 import { Scrim } from "./scrim";
 import { SectionLabel } from "./section-label";
 import { SideDrawer } from "./side-drawer";
-import { storeButtonClass } from "./store-button";
+import { storeButtonClass } from "@/components/store/ui/store-button";
 import { useOverlay } from "./use-overlay";
 
-export function MobileMenu() {
+export function MobileMenu({ categories }: { categories: StoreCategory[] }) {
   const { panel, closePanel } = useHeader();
   const open = panel === "menu";
   const closeRef = useOverlay<HTMLButtonElement>(open, closePanel);
@@ -43,7 +44,7 @@ export function MobileMenu() {
         </Link>
 
         <SectionLabel className="px-1 py-0">Categories</SectionLabel>
-        <MobileCategoryAccordion categories={STORE_CATEGORIES} onNavigate={closePanel} />
+        <MobileCategoryAccordion categories={categories} onNavigate={closePanel} />
 
         <div className="flex flex-col gap-0.5">
           {MOBILE_MENU_LINKS.map((link) => (
@@ -64,12 +65,12 @@ export function MobileMenu() {
           <Link
             href={STORE_ROUTES.trackOrder}
             onClick={closePanel}
-            className={storeButtonClass("ghost", "h-[42px] flex-1")}
+            className={storeButtonClass({ variant: "ghost", className: "h-[42px] flex-1" })}
           >
             <Icon name="truck" size={16} strokeWidth={1.8} />
             Track order
           </Link>
-          <a href={STORE_HOTLINE.href} className={storeButtonClass("ghost", "h-[42px] flex-1")}>
+          <a href={STORE_HOTLINE.href} className={storeButtonClass({ variant: "ghost", className: "h-[42px] flex-1" })}>
             <Icon name="phone" size={16} strokeWidth={1.8} />
             Call us
           </a>
