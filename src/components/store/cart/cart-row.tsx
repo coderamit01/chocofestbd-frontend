@@ -62,7 +62,7 @@ export function CartRow({ line, onQuantity, onRemove, onSave }: CartRowProps) {
       <div className="flex min-w-0 flex-col gap-[3px] max-[900px]:[grid-area:info]">
         <Link
           href={href}
-          className="font-sans text-[15px] leading-[1.35] font-medium text-ink no-underline hover:text-brand max-[900px]:text-sm"
+          className="line-clamp-2 font-sans text-[15px] leading-[1.35] font-medium text-ink no-underline hover:text-brand max-[900px]:text-sm"
         >
           {product.name}
         </Link>

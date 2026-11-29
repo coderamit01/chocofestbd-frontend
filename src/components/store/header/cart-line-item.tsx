@@ -25,7 +25,7 @@ export function CartLineItem({ line, onNavigate, onQuantityChange, onRemove }: C
         <Link
           href={productHref(product)}
           onClick={onNavigate}
-          className="truncate text-sm font-medium text-ink hover:text-brand"
+          className="line-clamp-2 text-sm font-medium text-ink hover:text-brand"
         >
           {product.name}
         </Link>

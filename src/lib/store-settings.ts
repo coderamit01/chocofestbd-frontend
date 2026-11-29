@@ -39,7 +39,7 @@ export const toFooterPaymentMethods = (methods: PublicPaymentMethod[]): FooterPa
 export const toFooterContactItems = (contact: StoreContact): FooterContactItem[] => {
   const items: FooterContactItem[] = [];
   if (contact.phone) items.push({ label: contact.phone.display, icon: "phone", href: contact.phone.href });
-  if (contact.whatsapp) items.push({ label: "WhatsApp us", icon: "whatsapp", href: contact.whatsapp.href, external: true });
+  if (contact.whatsapp) items.push({ label: contact.whatsapp.display, icon: "whatsapp", href: contact.whatsapp.href, external: true });
   if (contact.email) items.push({ label: contact.email, icon: "send", href: `mailto:${contact.email}` });
   if (contact.hours) items.push({ label: contact.hours, icon: "clock" });
   return items;

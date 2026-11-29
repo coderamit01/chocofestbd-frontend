@@ -23,7 +23,7 @@ export function CartUpsell({ products, onAdd }: CartUpsellProps) {
           <div key={product.id} className="flex min-w-0 items-center gap-3 rounded-[14px] border border-[#f0ebe6] p-2">
             <ProductThumb src={product.image} alt={product.name} />
             <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
-              <span className="truncate text-[13px] text-[#3f3531]">{product.name}</span>
+              <span className="line-clamp-2 text-[13px] text-[#3f3531]">{product.name}</span>
               <b className="font-heading text-sm leading-none font-bold">{formatTaka(product.price)}</b>
             </span>
             <button

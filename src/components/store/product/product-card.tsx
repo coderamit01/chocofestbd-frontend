@@ -39,7 +39,7 @@ export function ProductCard({ product, sizes = DEFAULT_SIZES, className }: Produ
         <Link
           href={href}
           title={product.name}
-          className="truncate font-sans text-[16px] leading-[1.3] font-medium text-ink no-underline hover:text-brand @max-[200px]:text-[14px]"
+          className="line-clamp-2 min-h-[2.6em] font-sans text-sm leading-[1.3] font-medium text-ink no-underline hover:text-brand"
         >
           {product.name}
         </Link>

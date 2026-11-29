@@ -17,7 +17,7 @@ export function SavedForLater({ products, onMove }: SavedForLaterProps) {
           <div key={product.id} className="flex items-center gap-3">
             <ProductThumb src={product.image} alt={product.name} />
             <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
-              <b className="truncate text-sm font-medium">{product.name}</b>
+              <b className="line-clamp-2 text-sm font-medium">{product.name}</b>
               <span className="text-[13px] text-ink-2">{formatTaka(product.price)}</span>
             </span>
             <StoreButton variant="ghost" size="xs" onClick={() => onMove(product.id)}>

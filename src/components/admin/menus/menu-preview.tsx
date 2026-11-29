@@ -65,7 +65,7 @@ export function MenuPreview({ menus, location, store }: MenuPreviewProps) {
           <div className="flex min-w-0 flex-col gap-[7px] text-[12.5px] text-ink-2">
             <b className={columnHeadingClass}>Contact</b>
             {store.phone && <span>{store.phone}</span>}
-            {store.whatsapp && <span>WhatsApp us</span>}
+            {store.whatsapp && <span className="tabular-nums">{store.whatsapp}</span>}
             {store.email && <span className="truncate">{store.email}</span>}
             {store.hours && <span>{store.hours}</span>}
           </div>

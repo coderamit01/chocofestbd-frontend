@@ -20,11 +20,11 @@ export function OrderLineItem({ image, name, quantity, total, note }: OrderLineI
       </span>
       {note ? (
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-[13.5px] leading-[1.3] font-medium">{name}</span>
+          <span className="line-clamp-2 text-[13.5px] leading-[1.3] font-medium">{name}</span>
           <small className="text-xs font-medium text-brand-text">{note}</small>
         </span>
       ) : (
-        <span className="flex-1 text-[13.5px] leading-[1.3] font-medium">{name}</span>
+        <span className="line-clamp-2 flex-1 text-[13.5px] leading-[1.3] font-medium">{name}</span>
       )}
       <b className="font-sans text-sm leading-none font-semibold whitespace-nowrap">{formatTaka(total)}</b>
     </div>

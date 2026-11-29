@@ -2,7 +2,7 @@ import type { IconName } from "@/components/shared/icon";
 import type { SocialSettings } from "@/types/setting";
 import type { FooterLink, FooterPaymentMethod } from "@/types/store-footer";
 
-export const FOOTER_DEVELOPER = "Amit";
+export const FOOTER_DEVELOPER = { name: "Amit", href: "https://www.linkedin.com/in/procoderamit/" };
 
 export const FOOTER_SOCIAL_LINKS: { key: keyof SocialSettings; label: string; icon: IconName }[] = [
   { key: "facebook", label: "Facebook", icon: "facebook" },

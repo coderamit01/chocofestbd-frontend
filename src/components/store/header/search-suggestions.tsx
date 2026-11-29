@@ -50,7 +50,7 @@ function ProductSuggestion({ product, onNavigate }: { product: ProductListItem; 
     >
       <ProductThumb src={product.image} alt={product.name} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-sm font-medium text-ink">{product.name}</span>
+        <span className="line-clamp-2 text-sm font-medium text-ink">{product.name}</span>
         {subtitle && <span className="text-xs text-ink-3">{subtitle}</span>}
       </span>
       <span className="flex flex-col items-end gap-0.5">

@@ -3,7 +3,7 @@ import { Container } from "@/components/store/shared/container";
 import type { FooterLink } from "@/types/store-footer";
 import { CopyrightYear } from "./copyright-year";
 
-type FooterBottomBarProps = { brandName: string; links: FooterLink[]; developer: string };
+type FooterBottomBarProps = { brandName: string; links: FooterLink[]; developer: { name: string; href: string } };
 
 export function FooterBottomBar({ brandName, links, developer }: FooterBottomBarProps) {
   return (
@@ -21,7 +21,15 @@ export function FooterBottomBar({ brandName, links, developer }: FooterBottomBar
         </span>
         <span className="min-w-0 flex-1 max-[900px]:hidden" />
         <span>
-          Developed by <b className="font-semibold text-brand">{developer}</b>
+          Developed by{" "}
+          <a
+            href={developer.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-brand no-underline hover:underline"
+          >
+            {developer.name}
+          </a>
         </span>
       </Container>
     </div>
