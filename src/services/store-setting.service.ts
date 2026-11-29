@@ -8,6 +8,8 @@ const withDefaults = (data: Partial<PublicStoreSettings> | undefined): PublicSto
   social: { ...EMPTY_STORE_SETTINGS.social, ...data?.social },
   paymentMethods: data?.paymentMethods ?? EMPTY_STORE_SETTINGS.paymentMethods,
   storefront: { ...EMPTY_STORE_SETTINGS.storefront, ...data?.storefront },
+  menus: { ...EMPTY_STORE_SETTINGS.menus, ...data?.menus },
+  shopByCategory: { ...EMPTY_STORE_SETTINGS.shopByCategory, ...data?.shopByCategory },
 });
 
 export async function getStoreSettings(): Promise<PublicStoreSettings> {

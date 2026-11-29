@@ -10,6 +10,7 @@ export const EMPTY_STORE_SETTINGS: PublicStoreSettings = {
   general: {
     storeName: "",
     tagline: "",
+    footerText: "",
     phone: "",
     whatsapp: "",
     email: "",
@@ -27,13 +28,13 @@ export const EMPTY_STORE_SETTINGS: PublicStoreSettings = {
     announcements: [],
     announcementTrust: "",
     popularSearches: [],
-    headerLinks: [],
     mobileLinks: [],
-    footerGroups: [],
     trustItems: [],
     productTrustItems: [],
     homeRails: [],
   },
+  menus: { header: [], footer: [] },
+  shopByCategory: { categoryIds: [] },
 };
 
 export const EMPTY_LEGAL_PAGES: PublicLegalPages = {

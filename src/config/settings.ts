@@ -68,13 +68,10 @@ export const LEGAL_PAGES: { key: keyof LegalSettings; label: string }[] = [
   { key: "deliveryPolicy", label: "Delivery policy" },
 ];
 
-export const STOREFRONT_LIMITS: Record<Exclude<keyof StorefrontSettings, "announcementTrust">, number> & { footerLinks: number } = {
+export const STOREFRONT_LIMITS: Record<Exclude<keyof StorefrontSettings, "announcementTrust">, number> = {
   announcements: 8,
   popularSearches: 10,
-  headerLinks: 10,
   mobileLinks: 8,
-  footerGroups: 4,
-  footerLinks: 10,
   trustItems: 6,
   productTrustItems: 4,
   homeRails: 6,

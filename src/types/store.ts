@@ -9,6 +9,9 @@ export type StoreLink = {
 
 export type StoreNavLink = StoreLink & {
   tag?: string;
+  newTab?: boolean;
+  /** Dropdown links under this one */
+  children?: StoreNavLink[];
 };
 
 export type StoreIconLink = StoreNavLink & {

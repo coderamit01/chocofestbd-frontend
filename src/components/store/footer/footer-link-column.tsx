@@ -32,7 +32,12 @@ export function FooterLinkColumn({ id, heading, links, open, onToggle }: FooterL
       </button>
       <div id={id} className={cn("flex flex-col gap-3 max-[900px]:pb-4", !open && "max-[900px]:hidden")}>
         {links.map((link) => (
-          <Link key={link.href} href={link.href} className={cn(footerItemClass, "hover:text-brand")}>
+          <Link
+            key={`${link.href}-${link.label}`}
+            href={link.href}
+            {...(link.newTab && { target: "_blank", rel: "noopener noreferrer" })}
+            className={cn(footerItemClass, "hover:text-brand")}
+          >
             {link.label}
           </Link>
         ))}

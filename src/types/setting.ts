@@ -13,6 +13,8 @@ export type MobileWallet = {
 export type GeneralSettings = {
   storeName: string;
   tagline: string;
+  /** Short text under the logo in the website footer */
+  footerText: string;
   phone: string;
   whatsapp: string;
   email: string;
@@ -46,6 +48,8 @@ export type PaymentSettings = {
 
 export type NotificationSettings = {
   telegramEnabled: boolean;
+  telegramBotToken: string;
+  telegramChatId: string;
   events: Record<NotificationType, { telegram: boolean }>;
 };
 
@@ -106,17 +110,13 @@ export type StorefrontMobileLink = StorefrontLink & { icon: StorefrontIcon };
 
 export type StorefrontTrustItem = { icon: StorefrontIcon; title: string; description: string };
 
-export type StorefrontFooterGroup = { heading: string; links: { label: string; href: string }[] };
-
 export type StorefrontHomeRail = { title: string; category: string; moreLabel: string };
 
 export type StorefrontSettings = {
   announcements: string[];
   announcementTrust: string;
   popularSearches: string[];
-  headerLinks: StorefrontLink[];
   mobileLinks: StorefrontMobileLink[];
-  footerGroups: StorefrontFooterGroup[];
   trustItems: StorefrontTrustItem[];
   productTrustItems: StorefrontTrustItem[];
   homeRails: StorefrontHomeRail[];

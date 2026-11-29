@@ -1,6 +1,6 @@
 import type { IconName } from "@/components/shared/icon";
 
-export type FooterLink = { label: string; href: string };
+export type FooterLink = { label: string; href: string; newTab?: boolean };
 
 export type FooterTrustItem = { icon: IconName; title: string; description: string };
 

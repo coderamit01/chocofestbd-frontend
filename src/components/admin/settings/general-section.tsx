@@ -1,6 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 import { STORE_FACTS } from "@/config/settings";
+import { hasBengali } from "@/lib/bengali";
 import { formStyles } from "@/lib/form-styles";
+import { cn } from "@/lib/utils";
 import type { GeneralSettings, NumberingSettings, SettingImages } from "@/types/setting";
 import { ImageDrop } from "./image-drop";
 import { SettingsField, SettingsSectionHeader } from "./settings-field";
@@ -19,6 +21,8 @@ type GeneralSectionProps = {
 };
 
 const monoClass = `${formStyles.input} font-mono`;
+
+const FOOTER_TEXT_MAX = 300;
 
 function BrandMark({ size }: { size: "lg" | "sm" }) {
   return size === "lg" ? (
@@ -114,6 +118,25 @@ export function GeneralSection({
         {prefix("orderPrefix", "g7", "Order number prefix", "order")}
         {prefix("invoicePrefix", "g8", "Invoice prefix", "invoice")}
       </div>
+
+      <SettingsField
+        label="Footer text"
+        htmlFor="g12"
+        counter={`${general.footerText.length}/${FOOTER_TEXT_MAX}`}
+        counterInvalid={general.footerText.length > FOOTER_TEXT_MAX}
+        error={errorFor("general.footerText")}
+        hint="Shown under the logo in the website footer."
+      >
+        <textarea
+          id="g12"
+          rows={3}
+          placeholder="Authentic imported chocolates and gifts, delivered fresh across Bangladesh."
+          value={general.footerText}
+          aria-invalid={!!errorFor("general.footerText") || undefined}
+          onChange={(event) => onGeneralChange({ footerText: event.target.value })}
+          className={cn(formStyles.textarea, "min-h-0", hasBengali(general.footerText) && "font-bengali")}
+        />
+      </SettingsField>
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-3">
         {STORE_FACTS.map((fact) => (

@@ -24,7 +24,12 @@ async function loadSettings() {
       SettingService.getAll(),
       SettingService.getTelegramStatus().catch(() => null),
     ]);
-    return { ...toSettingsState(settings.data ?? []), telegramStatus: telegram?.data ?? null, dateCode: orderDateCode(Date.now()), error: null };
+    return {
+      ...toSettingsState(settings.data ?? []),
+      telegramStatus: telegram?.data ?? null,
+      dateCode: orderDateCode(Date.now()),
+      error: null,
+    };
   } catch (error) {
     return {
       error: error instanceof ApiError ? error.message : "Something went wrong while loading settings. Please refresh the page.",

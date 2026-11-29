@@ -76,12 +76,14 @@ const TILE_TONES: Record<SettingsTileTone, string> = {
   rose: "bg-danger-soft text-danger",
 };
 
-export function SettingsTile({ icon, tone, small }: { icon: IconName; tone: SettingsTileTone; small?: boolean }) {
+type SettingsTileProps = { icon: IconName; tone: SettingsTileTone; small?: boolean; iconSize?: number };
+
+export function SettingsTile({ icon, tone, small, iconSize = 24 }: SettingsTileProps) {
   return (
     <span
       className={cn("flex flex-none items-center justify-center rounded-[36%]", small ? "size-[34px]" : "size-14", TILE_TONES[tone])}
     >
-      <Icon name={icon} size={24} strokeWidth={1.8} />
+      <Icon name={icon} size={iconSize} strokeWidth={1.8} />
     </span>
   );
 }

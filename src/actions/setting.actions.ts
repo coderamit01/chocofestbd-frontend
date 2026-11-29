@@ -62,9 +62,10 @@ export async function revalidateStoreSettingsAction() {
   revalidateTag(STORE_SETTINGS_TAG, "max");
 }
 
-export async function sendTelegramTestAction(): Promise<ActionResult> {
+/** Sends with the token and chat ID typed in the form, so they can be checked before saving. */
+export async function sendTelegramTestAction(credentials: { botToken: string; chatId: string }): Promise<ActionResult> {
   try {
-    const { message } = await SettingService.sendTelegramTest();
+    const { message } = await SettingService.sendTelegramTest(credentials);
     return { success: true, message };
   } catch (error) {
     return { success: false, message: error instanceof ApiError ? error.message : "Something went wrong. Please try again." };

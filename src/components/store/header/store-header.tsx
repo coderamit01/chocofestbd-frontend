@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { BOTTOM_NAV_ITEMS } from "@/config/store-header";
-import { toSearchScopes, toStoreCategories } from "@/lib/store-header";
+import { toHeaderNavLinks, toSearchScopes, toStoreCategories } from "@/lib/store-header";
 import { toStoreContact } from "@/lib/store-settings";
 import { getStoreCategoryTree } from "@/services/store-category.service";
 import { getStoreSettings } from "@/services/store-setting.service";
@@ -15,7 +15,7 @@ import { MobileMenu } from "./mobile-menu";
 import { SideCart } from "./side-cart";
 
 export async function StoreHeader() {
-  const [tree, { general, storefront }] = await Promise.all([getStoreCategoryTree(), getStoreSettings()]);
+  const [tree, { general, storefront, menus }] = await Promise.all([getStoreCategoryTree(), getStoreSettings()]);
   const categories = toStoreCategories(tree);
   const contact = toStoreContact(general);
 
@@ -24,7 +24,7 @@ export async function StoreHeader() {
       <header className="relative z-40 font-sans text-ink">
         <AnnouncementBar contact={contact} messages={storefront.announcements} trust={storefront.announcementTrust} />
         <MainBar scopes={toSearchScopes(tree)} popularSearches={storefront.popularSearches} />
-        <MainNav categories={categories} links={storefront.headerLinks} />
+        <MainNav categories={categories} links={toHeaderNavLinks(menus.header)} />
         <SideCart />
         <CartDrawer />
         <MobileMenu categories={categories} links={storefront.mobileLinks} phoneHref={contact.phone?.href ?? null} />

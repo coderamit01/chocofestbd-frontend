@@ -12,5 +12,6 @@ export const SettingService = {
 
   getTelegramStatus: () => serverApiRequest<TelegramStatus>("/notifications/telegram/status"),
 
-  sendTelegramTest: () => serverApiRequest("/notifications/telegram/test", { method: "POST" }),
+  sendTelegramTest: (credentials: { botToken: string; chatId: string }) =>
+    serverApiRequest("/notifications/telegram/test", { method: "POST", body: JSON.stringify(credentials) }),
 };

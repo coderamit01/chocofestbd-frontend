@@ -8,7 +8,7 @@ import { FooterContact } from "./footer-contact";
 import { FooterLinkColumns } from "./footer-link-columns";
 
 export async function StoreFooter() {
-  const { general, social, paymentMethods, storefront } = await getStoreSettings();
+  const { general, social, paymentMethods, menus } = await getStoreSettings();
 
   return (
     <footer className="font-sans">
@@ -18,11 +18,11 @@ export async function StoreFooter() {
             <FooterBrand
               storeName={general.storeName}
               logo={general.logo}
-              tagline={general.tagline}
+              text={general.footerText}
               socials={toFooterSocials(social)}
               paymentMethods={toFooterPaymentMethods(paymentMethods)}
             />
-            <FooterLinkColumns groups={storefront.footerGroups} />
+            <FooterLinkColumns groups={menus.footer} />
             <FooterContact heading="Contact" items={toFooterContactItems(toStoreContact(general))} />
           </div>
         </Container>

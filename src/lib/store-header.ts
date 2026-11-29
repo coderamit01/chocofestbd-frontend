@@ -7,7 +7,8 @@ import {
   SEARCH_ALL_SCOPE,
 } from "@/config/store-header";
 import type { PublicCategoryNode } from "@/types/category";
-import type { MegaGroup, SearchScope, StoreCategory, StoreLink } from "@/types/store";
+import type { PublicMenuLink } from "@/types/menu";
+import type { MegaGroup, SearchScope, StoreCategory, StoreLink, StoreNavLink } from "@/types/store";
 
 const toLink = ({ name, slug }: PublicCategoryNode): StoreLink => ({ label: name, href: categoryHref(slug) });
 
@@ -49,3 +50,12 @@ export const toSearchScopes = (tree: PublicCategoryNode[]): SearchScope[] => [
   SEARCH_ALL_SCOPE,
   ...tree.map(({ name, slug }) => ({ value: slug, label: name })),
 ];
+
+export const toHeaderNavLinks = (links: PublicMenuLink[]): StoreNavLink[] =>
+  links.map((link) => ({
+    label: link.label,
+    href: link.href,
+    tag: link.badge,
+    newTab: link.newTab,
+    children: toHeaderNavLinks(link.children),
+  }));

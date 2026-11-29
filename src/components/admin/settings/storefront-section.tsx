@@ -1,4 +1,8 @@
+import Link from "next/link";
+import { Icon } from "@/components/shared/icon";
 import { SelectMenu } from "@/components/shared/select-menu";
+import { buttonVariants } from "@/components/ui/button";
+import { MENUS_PATH } from "@/config/menus";
 import { STOREFRONT_ICON_OPTIONS, STOREFRONT_LIMITS } from "@/config/settings";
 import { formStyles } from "@/lib/form-styles";
 import { cn } from "@/lib/utils";
@@ -80,7 +84,13 @@ export function StorefrontSection({ value, onChange, errorFor }: SectionProps<"s
     <div className="flex flex-col gap-6">
       <SettingsSectionHeader
         title="Storefront"
-        description="Announcements, menus, badges and home page sections on chocofestbd.com."
+        description="Announcements, the mobile menu, badges and home page sections on chocofestbd.com."
+        action={
+          <Link href={MENUS_PATH} className={buttonVariants({ variant: "soft", size: "sm" })}>
+            <Icon name="menus" size={15} strokeWidth={1.8} />
+            Header & footer menus
+          </Link>
+        }
       />
 
       <SettingsPanel>
@@ -117,27 +127,6 @@ export function StorefrontSection({ value, onChange, errorFor }: SectionProps<"s
 
       <SettingsPanel>
         <SettingsList
-          label="Header menu"
-          hint="Links next to “All categories”. A tag shows a small badge, for example “Hot”."
-          items={value.headerLinks}
-          max={STOREFRONT_LIMITS.headerLinks}
-          addLabel="Add link"
-          error={err("headerLinks")}
-          createItem={() => ({ label: "", href: "/", tag: "" })}
-          onChange={(headerLinks) => onChange({ headerLinks })}
-        >
-          {(link, update, index) => (
-            <>
-              <TextInput id={`header-${index}-label`} label="Label" value={link.label} error={err(`headerLinks.${index}.label`)} onChange={(label) => update({ label })} />
-              <TextInput id={`header-${index}-href`} label="Link" placeholder="/offers" value={link.href} error={err(`headerLinks.${index}.href`)} onChange={(href) => update({ href })} />
-              <TextInput id={`header-${index}-tag`} label="Tag" value={link.tag} error={err(`headerLinks.${index}.tag`)} className="max-w-28" onChange={(tag) => update({ tag })} />
-            </>
-          )}
-        </SettingsList>
-      </SettingsPanel>
-
-      <SettingsPanel>
-        <SettingsList
           label="Mobile menu"
           hint="Shortcut links under the categories in the mobile menu."
           items={value.mobileLinks}
@@ -154,61 +143,6 @@ export function StorefrontSection({ value, onChange, errorFor }: SectionProps<"s
               <TextInput id={`mobile-${index}-href`} label="Link" placeholder="/offers" value={link.href} error={err(`mobileLinks.${index}.href`)} onChange={(href) => update({ href })} />
               <TextInput id={`mobile-${index}-tag`} label="Tag" value={link.tag} error={err(`mobileLinks.${index}.tag`)} className="max-w-28" onChange={(tag) => update({ tag })} />
             </>
-          )}
-        </SettingsList>
-      </SettingsPanel>
-
-      <SettingsPanel>
-        <SettingsList
-          label="Footer columns"
-          hint="Link columns between the logo and the contact details."
-          items={value.footerGroups}
-          max={STOREFRONT_LIMITS.footerGroups}
-          addLabel="Add column"
-          error={err("footerGroups")}
-          createItem={() => ({ heading: "", links: [] })}
-          onChange={(footerGroups) => onChange({ footerGroups })}
-        >
-          {(group, update, index) => (
-            <div className="flex w-full flex-col gap-3">
-              <TextInput
-                id={`footer-${index}-heading`}
-                label="Column heading"
-                value={group.heading}
-                error={err(`footerGroups.${index}.heading`)}
-                className="max-w-80"
-                onChange={(heading) => update({ heading })}
-              />
-              <SettingsList
-                label="Links"
-                items={group.links}
-                max={STOREFRONT_LIMITS.footerLinks}
-                addLabel="Add link"
-                error={err(`footerGroups.${index}.links`)}
-                createItem={() => ({ label: "", href: "/" })}
-                onChange={(links) => update({ links })}
-              >
-                {(link, updateLink, linkIndex) => (
-                  <>
-                    <TextInput
-                      id={`footer-${index}-${linkIndex}-label`}
-                      label="Label"
-                      value={link.label}
-                      error={err(`footerGroups.${index}.links.${linkIndex}.label`)}
-                      onChange={(label) => updateLink({ label })}
-                    />
-                    <TextInput
-                      id={`footer-${index}-${linkIndex}-href`}
-                      label="Link"
-                      placeholder="/faq"
-                      value={link.href}
-                      error={err(`footerGroups.${index}.links.${linkIndex}.href`)}
-                      onChange={(href) => updateLink({ href })}
-                    />
-                  </>
-                )}
-              </SettingsList>
-            </div>
           )}
         </SettingsList>
       </SettingsPanel>
