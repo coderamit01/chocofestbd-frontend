@@ -46,10 +46,8 @@ export function CartSummary({
       <SummaryTitle>Order summary</SummaryTitle>
       {zones.length > 0 && <DeliveryAreaPicker zones={zones} value={zone?.id} onChange={onZone} />}
       <div className="flex flex-col gap-2.5 border-t border-dashed border-[#ece4de] pt-3.5">
-        <SummaryRow label={`Subtotal (${pluralItems(amounts.count)})`} value={formatTaka(amounts.regular)} />
-        {amounts.discount > 0 && (
-          <SummaryRow saving label="Product discounts" value={`−${formatTaka(amounts.discount)}`} />
-        )}
+        {/* Sale prices are already in the subtotal, so product discounts get no line of their own */}
+        <SummaryRow label={`Subtotal (${pluralItems(amounts.count)})`} value={formatTaka(amounts.subtotal)} />
         {couponCode && (
           <SummaryRow
             saving

@@ -93,3 +93,14 @@ export const PAYMENT_LABELS: Record<PaymentMethodId, string> = {
   ROCKET: "Rocket",
   BANK_TRANSFER: "Bank transfer",
 };
+
+/** Thank-you hero decoration: scattered brand-colour dots over a soft peach glow. */
+export const ORDER_SUCCESS_CONFETTI = [
+  "radial-gradient(circle at 12% 18%, #ffd9c2 0 4px, transparent 5px)",
+  "radial-gradient(circle at 86% 22%, #b8d72a 0 4px, transparent 5px)",
+  "radial-gradient(circle at 78% 70%, #ee5615 0 3px, transparent 4px)",
+  "radial-gradient(circle at 20% 78%, #3d1104 0 3px, transparent 4px)",
+  "radial-gradient(circle at 92% 50%, #ffd9c2 0 6px, transparent 7px)",
+  "radial-gradient(circle at 6% 52%, #fbe3a6 0 5px, transparent 6px)",
+  "radial-gradient(600px 240px at 50% -10%, #fff1e8, transparent 70%)",
+].join(", ");

@@ -1,4 +1,5 @@
 import { apiRequest } from "@/lib/api-client";
+import type { OrderInvoice } from "@/types/order";
 import type { Profile } from "@/types/profile";
 import type { ProfileValues } from "@/types/store-account";
 import type { ServerCustomerOrderDetail, ServerTrackedOrder, TrackQuery } from "@/types/store-order";
@@ -14,6 +15,11 @@ export const accountApi = {
   track: ({ orderNumber, phone }: TrackQuery) =>
     apiRequest<ServerTrackedOrder>(
       `/orders/track?${new URLSearchParams({ orderNumber, phone })}`,
+      { cache: "no-store" },
+    ),
+  invoice: ({ orderNumber, phone }: TrackQuery) =>
+    apiRequest<OrderInvoice>(
+      `/orders/track/invoice?${new URLSearchParams({ orderNumber, phone })}`,
       { cache: "no-store" },
     ),
 };

@@ -7,6 +7,7 @@ export const STORE_ROUTES = {
   cart: "/cart",
   checkout: "/checkout",
   login: "/login",
+  account: "/account",
   wishlist: "/wishlist",
   trackOrder: "/track-order",
   bestSellers: "/shop?sort=best-sellers",
@@ -43,5 +44,5 @@ export const BOTTOM_NAV_ITEMS: BottomNavItem[] = [
   { label: "Home", icon: "home", href: "/" },
   { label: "Categories", icon: "grid", action: "menu" },
   { label: "Cart", icon: "cart", action: "cart" },
-  { label: "Account", icon: "user", href: STORE_ROUTES.login },
+  { label: "Account", icon: "user", href: STORE_ROUTES.account },
 ];

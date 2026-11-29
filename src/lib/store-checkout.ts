@@ -82,6 +82,8 @@ export function orderAmounts(totals: CartTotals, zone: DeliveryZone | null, prev
   return {
     count: totals.count,
     regular: totals.regular,
+    /** What the products cost after their own discounts, before coupon and delivery */
+    subtotal,
     discount,
     coupon,
     delivery,

@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Icon } from "@/components/shared/icon";
 import { OrderAccountCta } from "@/components/store/checkout/order-account-cta";
-import { OrderDeliveryDetails } from "@/components/store/checkout/order-delivery-details";
+import { OrderDeliveryDetails, type DeliveryDetail } from "@/components/store/checkout/order-delivery-details";
+import { OrderInvoiceDialog } from "@/components/store/checkout/order-invoice-dialog";
+import { OrderHelpCard } from "@/components/store/checkout/order-help-card";
 import { OrderSuccessEmpty } from "@/components/store/checkout/order-success-empty";
 import { OrderSuccessHero } from "@/components/store/checkout/order-success-hero";
+import { OrderSummaryCard } from "@/components/store/checkout/order-summary-card";
 import { OrderTimeline } from "@/components/store/checkout/order-timeline";
-import { StoreButton } from "@/components/store/ui/store-button";
 import { StoreCard } from "@/components/store/ui/store-card";
-import { StoreCardTitle } from "@/components/store/ui/store-card-title";
 import { PAYMENT_LABELS } from "@/config/store-checkout";
 import { cartActions, useStoreCart } from "@/hooks/use-store-cart";
 import { copyWithToast } from "@/lib/clipboard";
@@ -18,10 +18,12 @@ import { firstName } from "@/lib/store-cart";
 import { deliveryDays } from "@/lib/store-checkout";
 import { formatPhone, formatTaka } from "@/lib/utils";
 import type { OrderTimelineStep } from "@/types/store-checkout";
+import type { StoreContact } from "@/types/store-settings";
 
-export function OrderSuccessView() {
+export function OrderSuccessView({ contact }: { contact: StoreContact }) {
   const orderNumber = useSearchParams().get("order");
   const { ready, order: placed } = useStoreCart();
+  const [invoiceOpen, setInvoiceOpen] = useState(false);
   const current = placed && (!orderNumber || placed.order.orderNumber === orderNumber) ? placed : null;
 
   useEffect(() => {
@@ -32,67 +34,59 @@ export function OrderSuccessView() {
   if (!current) return <OrderSuccessEmpty orderNumber={orderNumber} />;
 
   const { order, estimatedDays, guest } = current;
-  const phone = formatPhone(order.recipientPhone);
   const eta = deliveryDays({ estimatedDays });
   const cod = order.paymentMethod === "COD";
 
-  const timeline: OrderTimelineStep[] = [
+  const steps: OrderTimelineStep[] = [
     { title: "Order placed", description: "Just now", state: "done" },
     cod
-      ? { title: "Confirmation call", description: "We’ll call you shortly", state: "now" }
-      : { title: "Payment check", description: `We’re verifying TrxID ${order.paymentTransactionId ?? ""}`, state: "now" },
-    { title: "Packed & dispatched", description: "We’ll share the rider’s number", state: "todo" },
+      ? { title: "Confirmation call", description: "Within 30 min", state: "now" }
+      : { title: "Payment check", description: "We’re verifying it", state: "now" },
+    { title: "Packed & on the way", description: "We’ll SMS you", state: "todo" },
     { title: "Delivered", description: eta, state: "todo" },
   ];
 
-  const details = [
+  const details: DeliveryDetail[] = [
     {
+      icon: "deliveries",
       label: "Deliver to",
-      value: (
-        <>
-          {order.recipientName} · {phone}
-          <br />
-          {order.address}, {order.area}, {order.district}
-        </>
-      ),
+      title: order.recipientName,
+      text: `${order.address}, ${order.area}, ${order.district}`,
     },
-    { label: "Delivery", value: `${order.deliveryZoneName} · ${eta}` },
-    {
-      label: "Payment",
-      value: (
-        <>
-          {PAYMENT_LABELS[order.paymentMethod]} · <b>{formatTaka(order.total)}</b>{" "}
-          {cod ? "due on delivery" : "sent, awaiting verification"}
-        </>
-      ),
-    },
+    { icon: "phone", label: "Phone", title: formatPhone(order.recipientPhone) },
+    { icon: "truck", label: "Delivery", title: order.deliveryZoneName, text: `Arrives ${eta}` },
   ];
 
   return (
-    <div className="mx-auto flex max-w-[1040px] flex-col gap-[18px] pt-7 max-[900px]:pt-3.5">
+    <div className="mx-auto mt-2 flex max-w-[1080px] flex-col gap-[18px] max-[900px]:mt-0">
       <OrderSuccessHero
         firstName={firstName(order.recipientName)}
-        phone={phone}
         orderNumber={order.orderNumber}
+        eta={eta}
+        paymentLabel={PAYMENT_LABELS[order.paymentMethod]}
+        total={formatTaka(Number(order.total))}
+        paymentNote={cod ? "due on delivery" : "being verified"}
         onCopy={() => copyWithToast(order.orderNumber, "Copied", `Order ${order.orderNumber}`)}
+        onInvoice={() => setInvoiceOpen(true)}
       />
-      <div className="grid grid-cols-2 gap-[18px] max-[900px]:grid-cols-1">
-        <StoreCard as="section">
-          <StoreCardTitle>What happens next</StoreCardTitle>
-          <OrderTimeline steps={timeline} />
-          <div className="flex flex-wrap gap-2.5">
-            <StoreButton href="/track-order" className="flex-1">
-              <Icon name="truck" size={17} strokeWidth={1.8} />
-              Track order
-            </StoreButton>
-            <StoreButton href="/" variant="ghost" className="flex-1">
-              Continue shopping
-            </StoreButton>
-          </div>
-        </StoreCard>
-        <OrderDeliveryDetails details={details} items={order.items} />
+
+      <StoreCard as="section" aria-label="Order progress" className="px-[30px] pt-[26px] pb-[22px] max-[900px]:px-3.5 max-[900px]:pt-5 max-[900px]:pb-[18px]">
+        <OrderTimeline steps={steps} />
+      </StoreCard>
+
+      <div className="grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-start gap-[18px] max-[900px]:grid-cols-1">
+        <OrderSummaryCard order={order} />
+        <div className="flex flex-col gap-[18px]">
+          <OrderDeliveryDetails details={details} />
+          <OrderHelpCard contact={contact} />
+        </div>
       </div>
+
       {guest && <OrderAccountCta phone={order.recipientPhone} />}
+
+      {invoiceOpen && (
+        <OrderInvoiceDialog orderNumber={order.orderNumber} phone={order.recipientPhone} onClose={() => setInvoiceOpen(false)} />
+      )}
     </div>
   );
 }

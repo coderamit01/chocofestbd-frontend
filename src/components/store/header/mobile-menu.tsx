@@ -15,6 +15,7 @@ import { SectionLabel } from "./section-label";
 import { SideDrawer } from "./side-drawer";
 import { storeButtonClass } from "@/components/store/ui/store-button";
 import { useOverlay } from "./use-overlay";
+import { useStoreAccount } from "./use-store-account";
 
 type MobileMenuProps = {
   categories: StoreCategory[];
@@ -26,6 +27,7 @@ export function MobileMenu({ categories, links, phoneHref }: MobileMenuProps) {
   const { panel, closePanel } = useHeader();
   const open = panel === "menu";
   const closeRef = useOverlay<HTMLButtonElement>(open, closePanel);
+  const account = useStoreAccount();
 
   if (!open) return null;
 
@@ -38,14 +40,16 @@ export function MobileMenu({ categories, links, phoneHref }: MobileMenuProps) {
         </DrawerHeader>
 
         <Link
-          href={STORE_ROUTES.login}
+          href={account.href}
           onClick={closePanel}
           className="flex items-center gap-3 rounded-xl bg-store-cream p-3 text-ink hover:text-ink"
         >
           <CategoryTile icon="user" tone="brand" size={44} />
           <span className="flex flex-col gap-0.5">
-            <b className="font-bold">Sign in or create account</b>
-            <span className="text-xs leading-normal text-ink-3">Track orders &amp; save addresses</span>
+            <b className="font-bold">{account.signedIn ? account.name : "Sign in or create account"}</b>
+            <span className="text-xs leading-normal text-ink-3">
+              {account.signedIn ? "My orders, profile & addresses" : "Track orders & save addresses"}
+            </span>
           </span>
         </Link>
 

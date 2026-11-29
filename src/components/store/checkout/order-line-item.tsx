@@ -11,7 +11,7 @@ type OrderLineItemProps = {
 
 export function OrderLineItem({ image, name, quantity, total, note }: OrderLineItemProps) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-3 border-b border-dashed border-[#ebe3dd] pb-3 last:border-b-0 last:pb-0">
       <span className="relative">
         <ProductThumb src={image} alt={name} />
         <b className="absolute -top-1.5 -right-1.5 box-border h-5 min-w-5 rounded-full bg-choco px-[5px] text-center font-sans text-[11px] leading-5 font-semibold text-white">

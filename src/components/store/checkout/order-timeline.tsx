@@ -1,45 +1,47 @@
 import { cn } from "cn";
+import { Icon } from "@/components/shared/icon";
 import type { OrderTimelineStep } from "@/types/store-checkout";
 
 const STATES = {
   done: {
-    item: "before:bg-[#1f8a4c]",
-    dot: "border-[#1f8a4c] bg-[#1f8a4c]",
+    line: "before:bg-[#1f8a4c]",
+    dot: "bg-[#1f8a4c] text-white",
     title: "text-ink",
-    note: "text-[#a69b95]",
   },
   now: {
-    item: "before:bg-[#ece5df]",
-    dot: "border-[5px] border-brand bg-white shadow-[0_0_0_5px_rgba(238,86,21,0.15)]",
+    line: "before:bg-[#1f8a4c]",
+    dot: "bg-white shadow-[inset_0_0_0_2px_var(--color-brand),0_0_0_5px_#fff1e8]",
     title: "text-ink",
-    note: "text-brand-text",
   },
   todo: {
-    item: "before:bg-[#ece5df]",
-    dot: "border-[#d6cdc6] bg-white",
-    title: "text-[#8a7f79]",
-    note: "text-[#a69b95]",
+    line: "before:bg-[#eee6df]",
+    dot: "bg-[#f3eee9] shadow-[inset_0_0_0_2px_#e6ddd5]",
+    title: "text-[#8a7a72]",
   },
 };
 
+/** Horizontal order progress: a dot per step, joined by a line that turns green as steps complete. */
 export function OrderTimeline({ steps }: { steps: OrderTimelineStep[] }) {
   return (
-    <ol className="m-0 flex list-none flex-col p-0">
+    <ol className="m-0 grid list-none p-0" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
       {steps.map((step) => (
         <li
           key={step.title}
+          aria-current={step.state === "now" ? "step" : undefined}
           className={cn(
-            "relative flex gap-3.5 pb-5 not-last:before:absolute not-last:before:top-5 not-last:before:bottom-0 not-last:before:left-2 not-last:before:w-0.5 not-last:before:content-['']",
-            STATES[step.state].item,
+            "relative flex flex-col items-center gap-1 px-1.5 text-center",
+            "not-first:before:absolute not-first:before:top-[15px] not-first:before:right-[calc(50%+18px)] not-first:before:left-[calc(-50%+18px)] not-first:before:h-[3px] not-first:before:rounded-full not-first:before:content-['']",
+            STATES[step.state].line,
           )}
         >
-          <span
-            className={cn("mt-0.5 box-border size-[18px] flex-none rounded-full border-2", STATES[step.state].dot)}
-          />
-          <span className="flex flex-col gap-0.5">
-            <b className={cn("text-sm font-semibold", STATES[step.state].title)}>{step.title}</b>
-            <small className={cn("text-[12.5px]", STATES[step.state].note)}>{step.description}</small>
+          <span className={cn("mb-1.5 flex size-8 items-center justify-center rounded-full", STATES[step.state].dot)}>
+            {step.state === "done" && <Icon name="check" size={14} strokeWidth={2.4} />}
+            {step.state === "now" && <span className="size-2.5 rounded-full bg-brand" />}
           </span>
+          <b className={cn("font-sans text-sm leading-[1.25] font-semibold max-[900px]:text-xs", STATES[step.state].title)}>
+            {step.title}
+          </b>
+          <small className="text-[12.5px] text-[#8a7a72] max-[900px]:text-[11px]">{step.description}</small>
         </li>
       ))}
     </ol>

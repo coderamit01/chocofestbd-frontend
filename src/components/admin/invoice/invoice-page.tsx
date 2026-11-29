@@ -4,7 +4,7 @@ import { LoadError } from "@/components/shared/load-error";
 import { ORDER_ROLES, ORDERS_PATH, orderPath } from "@/config/orders";
 import { getCurrentUser } from "@/lib/current-user";
 import { loadInvoices } from "@/lib/order-page-data";
-import { InvoiceSheet } from "./invoice-sheet";
+import { InvoiceSheet } from "@/components/shared/invoice/invoice-sheet";
 import { InvoiceToolbar } from "./invoice-toolbar";
 
 export async function InvoicePage({ orderIds }: { orderIds: string[] }) {

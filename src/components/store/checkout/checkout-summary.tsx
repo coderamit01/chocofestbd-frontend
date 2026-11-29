@@ -72,10 +72,9 @@ export function CheckoutSummary({
         )}
       </div>
       <div className="flex flex-col gap-2.5">
-        <SummaryRow label="Subtotal" value={formatTaka(amounts.regular)} />
-        {amounts.discount + amounts.coupon > 0 && (
-          <SummaryRow saving label="Discounts" value={`−${formatTaka(amounts.discount + amounts.coupon)}`} />
-        )}
+        {/* Sale prices are already in the subtotal; only the coupon gets its own line */}
+        <SummaryRow label="Subtotal" value={formatTaka(amounts.subtotal)} />
+        {amounts.coupon > 0 && <SummaryRow saving label="Coupon discount" value={`−${formatTaka(amounts.coupon)}`} />}
         {deliveryName && (
           <SummaryRow label={`Delivery · ${deliveryName}`} value={freeOr(amounts.delivery)} free={!amounts.delivery} />
         )}

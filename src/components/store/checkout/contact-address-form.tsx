@@ -67,15 +67,6 @@ export function ContactAddressForm({
           className="h-12 text-base font-medium tracking-[0.04em]"
         />
       </FormField>
-      {welcomeName && (
-        <div className="col-span-full flex gap-2.5 rounded-[12px] bg-[#e6f6ec] px-3.5 py-3 text-[13px] leading-[1.5] text-[#1f8a4c]">
-          <Icon name="check" size={16} strokeWidth={1.8} className="mt-0.5 flex-none" />
-          <span className="text-[#2f5e41]">
-            <b>Welcome back, {welcomeName}!</b> We filled in your saved address.{" "}
-            <TextLink onClick={onClearKnown}>Use a different one</TextLink>
-          </span>
-        </div>
-      )}
       <FormField label="Full name" required error={errors.name?.message} className="min-w-0">
         <TextInput
           type="text"
@@ -87,6 +78,15 @@ export function ContactAddressForm({
           className="h-12"
         />
       </FormField>
+      {welcomeName && (
+        <div className="col-span-full flex gap-2.5 rounded-[12px] bg-[#e6f6ec] px-3.5 py-3 text-[13px] leading-[1.5] text-[#1f8a4c]">
+          <Icon name="check" size={16} strokeWidth={1.8} className="mt-0.5 flex-none" />
+          <span className="text-[#2f5e41]">
+            <b>Welcome back, {welcomeName}!</b> We filled in your saved address.{" "}
+            <TextLink onClick={onClearKnown}>Use a different one</TextLink>
+          </span>
+        </div>
+      )}
       <FormField label="District" required error={errors.district?.message} className="min-w-0">
         <SelectMenu
           ariaLabel="District"

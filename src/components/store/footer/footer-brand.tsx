@@ -22,7 +22,7 @@ export function FooterBrand({ storeName, logo, text, socials, paymentMethods }: 
         height={360}
         className="h-16 w-auto self-start object-contain"
       />
-      {text && <p className="m-0 max-w-[260px] text-[13.5px] leading-[1.6] text-ink-3">{text}</p>}
+      {text && <p className="m-0 max-w-[260px] text-[13.5px] max-[900px]:max-w-none leading-[1.6] text-ink-3">{text}</p>}
       {socials.length > 0 && <SocialLinks socials={socials} />}
       {paymentMethods.length > 0 && <PaymentBadges label="We accept" methods={paymentMethods} />}
     </div>

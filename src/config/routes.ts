@@ -25,5 +25,5 @@ export const ROLE_HOME: Record<UserRole, string> = {
   MANAGER: "/admin",
   ORDER_HANDLER: "/admin",
   RIDER: "/admin",
-  CUSTOMER: "/",
+  CUSTOMER: "/account",
 };
