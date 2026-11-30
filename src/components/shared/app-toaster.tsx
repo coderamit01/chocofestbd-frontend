@@ -20,12 +20,17 @@ function ToastIcon({ tone }: { tone: "success" | "error" }) {
 export function AppToaster() {
   return (
     <Toaster
-      position="bottom-right"
+      position="top-right"
       offset={24}
       mobileOffset={16}
-      duration={4200}
+      duration={3000}
+      closeButton
       gap={10}
-      icons={{ success: <ToastIcon tone="success" />, error: <ToastIcon tone="error" /> }}
+      icons={{
+        success: <ToastIcon tone="success" />,
+        error: <ToastIcon tone="error" />,
+        close: <Icon name="close" size={14} strokeWidth={2} />,
+      }}
       toastOptions={{
         unstyled: true,
         classNames: {
@@ -35,6 +40,8 @@ export function AppToaster() {
           content: "flex flex-1 flex-col gap-0.5",
           title: "font-semibold text-ink",
           description: "text-caption text-ink-3",
+          closeButton:
+            "order-last -mr-1 flex size-6 flex-none cursor-pointer items-center justify-center rounded-full text-ink-4 transition-colors hover:bg-surface-2 hover:text-ink focus-visible:shadow-focus",
           actionButton: "cursor-pointer self-center text-[13px] leading-none font-medium text-brand-text hover:text-choco",
         },
       }}
