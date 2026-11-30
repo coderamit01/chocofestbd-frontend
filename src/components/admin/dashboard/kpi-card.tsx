@@ -59,15 +59,15 @@ export function KpiCard({ kpi }: { kpi: Kpi }) {
   const hasDelta = kpi.change !== undefined && kpi.change !== null;
 
   return (
-    <article className="flex flex-col gap-4 rounded-xl bg-card px-6 py-5.5 max-[900px]:p-4.5">
-      <div className="flex items-center gap-3">
-        <Tile icon={kpi.icon} tone={kpi.tone} />
-        <span className="text-[14.5px] text-ink-2">{kpi.label}</span>
+    <article className="flex min-w-0 flex-col gap-4 rounded-xl bg-card px-6 py-5.5 max-[900px]:p-4.5 max-[560px]:gap-3 max-[560px]:p-3.5">
+      <div className="flex items-center gap-3 max-[560px]:gap-2">
+        <Tile icon={kpi.icon} tone={kpi.tone} className="max-[560px]:size-9 max-[560px]:[&_svg]:size-[18px]" />
+        <span className="min-w-0 text-[14.5px] text-ink-2 max-[560px]:text-[12.5px] max-[560px]:leading-tight">{kpi.label}</span>
       </div>
-      <div className="flex items-end justify-between gap-2">
-        <span className="font-heading text-[30px] leading-[1.1] font-semibold tracking-[-0.02em] tabular-nums">{kpi.value}</span>
+      <div className="flex items-end justify-between gap-2 max-[560px]:flex-col max-[560px]:items-start">
+        <span className="font-heading text-[30px] leading-[1.1] font-semibold tracking-[-0.02em] tabular-nums max-[560px]:text-[20px]">{kpi.value}</span>
         {hasDelta && (
-          <span className="flex flex-col items-end gap-1">
+          <span className="flex flex-col items-end gap-1 max-[560px]:flex-row max-[560px]:items-center max-[560px]:gap-1.5">
             <Delta change={kpi.change!} invert={kpi.invert} />
             <span className="text-xs text-ink-3">{kpi.note ?? "from last week"}</span>
           </span>
@@ -83,7 +83,7 @@ export function KpiCard({ kpi }: { kpi: Kpi }) {
   );
 }
 
-const KPI_GRID_CLASS = "grid grid-cols-4 gap-6 max-[1280px]:grid-cols-2 max-[900px]:gap-4 max-[560px]:grid-cols-1";
+const KPI_GRID_CLASS = "grid grid-cols-4 gap-6 max-[1280px]:grid-cols-2 max-[900px]:gap-3";
 
 export function KpiGrid({ kpis }: { kpis: Kpi[] }) {
   return (
@@ -99,14 +99,14 @@ export function KpiGridSkeleton({ count = 4 }: { count?: number }) {
   return (
     <section aria-busy="true" className={KPI_GRID_CLASS}>
       {Array.from({ length: count }, (_, index) => (
-        <div key={index} className="flex flex-col gap-4 rounded-xl bg-card px-6 py-5.5 max-[900px]:p-4.5">
-          <div className="flex items-center gap-3">
-            <span className="size-14 flex-none rounded-[36%] skel" />
+        <div key={index} className="flex flex-col gap-4 rounded-xl bg-card px-6 py-5.5 max-[900px]:p-4.5 max-[560px]:gap-3 max-[560px]:p-3.5">
+          <div className="flex items-center gap-3 max-[560px]:gap-2">
+            <span className="size-14 flex-none rounded-[36%] skel max-[560px]:size-9" />
             <span className="h-4 w-28 rounded-[6px] skel" />
           </div>
-          <div className="flex items-end justify-between gap-2">
-            <span className="h-[33px] w-24 rounded-[6px] skel" />
-            <span className="flex flex-col items-end gap-1">
+          <div className="flex items-end justify-between gap-2 max-[560px]:flex-col max-[560px]:items-start">
+            <span className="h-[33px] w-24 rounded-[6px] skel max-[560px]:h-[22px] max-[560px]:w-20" />
+            <span className="flex flex-col items-end gap-1 max-[560px]:flex-row max-[560px]:items-center">
               <span className="h-5 w-14 rounded-full skel" />
               <span className="h-3 w-20 rounded-[6px] skel" />
             </span>

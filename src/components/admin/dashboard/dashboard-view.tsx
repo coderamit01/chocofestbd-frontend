@@ -107,10 +107,7 @@ export function DashboardView({ data, query }: { data: DashboardData; query: Das
 
   return (
     <div className={cn("flex flex-col gap-6 transition-opacity max-[900px]:gap-4", isNavigating && "opacity-60")}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[14.5px] text-ink-2">
-          Showing <strong className="font-semibold text-ink">{period.label}</strong> · compared with the previous {period.compareLabel}
-        </p>
+      <div className="flex flex-wrap items-center justify-end gap-3">
         <div className="flex flex-wrap items-center gap-2.5 max-[900px]:w-full max-[900px]:flex-nowrap">
           <div ref={pickerRef} className="relative max-[900px]:min-w-0 max-[900px]:flex-1">
             <div

@@ -5,6 +5,12 @@ const dayKeyFormat = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE, yea
 const dateFormat = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, day: "numeric", month: "short", year: "numeric" });
 const dayMonthFormat = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, day: "numeric", month: "short" });
 const clockFormat = new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, hour: "numeric", minute: "2-digit" });
+const longDateFormat = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+export const dhakaLongDate = (value: string | number | Date) => {
+  const parts = Object.fromEntries(longDateFormat.formatToParts(new Date(value)).map((part) => [part.type, part.value]));
+  return `${parts.weekday}, ${parts.day} ${parts.month} ${parts.year}`;
+};
 
 export const dhakaDayKey = (value: string | number | Date) => dayKeyFormat.format(new Date(value));
 

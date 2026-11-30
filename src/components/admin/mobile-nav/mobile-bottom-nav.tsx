@@ -56,7 +56,7 @@ export function MobileBottomNav({ counts }: { counts?: NavCounts }) {
           className="relative flex h-[68px] items-center justify-between gap-0.5 rounded-3xl bg-surface px-2 mask-notch"
         >
           {items.slice(0, 2).map(renderItem)}
-          <span className="relative block flex-[0_0_120px] self-stretch">
+          <span className="relative block flex-[0_0_100px] self-stretch">
             {actions.length > 0 && (
               <span className="pointer-events-none absolute right-0 bottom-[11px] left-0 text-center font-sans text-[11px] leading-none font-medium text-[#8a7f79]">
                 {quickOpen ? "Close" : "Create"}
