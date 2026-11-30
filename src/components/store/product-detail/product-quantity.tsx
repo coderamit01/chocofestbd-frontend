@@ -1,6 +1,5 @@
 "use client";
 
-import { cn } from "cn";
 import { QuantityStepper } from "@/components/store/ui/quantity-stepper";
 import { useProductDetail } from "./product-detail-provider";
 
@@ -16,7 +15,7 @@ export function ProductQuantity({ compact = false }: { compact?: boolean }) {
       onChange={setQuantity}
       max={Math.max(1, maxQuantity)}
       size="lg"
-      className={cn(compact && COMPACT)}
+      className={compact ? COMPACT : "max-[900px]:hidden"}
     />
   );
 }

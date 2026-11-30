@@ -12,7 +12,6 @@ import { ProductGallery } from "./product-gallery";
 import { ProductInfo } from "./product-info";
 import { ProductReviewsSection } from "./product-reviews-section";
 import { ProductSectionNav } from "./product-section-nav";
-import { ProductStickyBar } from "./product-sticky-bar";
 import { RecentlyViewed } from "./recently-viewed";
 import { RelatedProducts } from "./related-products";
 
@@ -41,7 +40,6 @@ export function ProductDetailView({ product, reviews, related }: ProductDetailVi
         </div>
         <RelatedProducts products={related} moreHref={listHref} />
         <RecentlyViewed product={snapshot} />
-        <ProductStickyBar />
       </PageContainer>
     </ProductDetailProvider>
   );
