@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { Icon } from "@/components/shared/icon";
 import { ProductThumb } from "@/components/store/ui/product-thumb";
 import { SectionHeader } from "@/components/store/ui/section-header";
@@ -8,11 +9,12 @@ import type { ProductSummary } from "@/types/store-product";
 type CartUpsellProps = {
   products: ProductSummary[];
   onAdd: (product: ProductSummary) => void;
+  className?: string;
 };
 
-export function CartUpsell({ products, onAdd }: CartUpsellProps) {
+export function CartUpsell({ products, onAdd, className }: CartUpsellProps) {
   return (
-    <div className="rounded-[20px] border border-[#f0ebe6] bg-white px-5 py-[18px] max-[900px]:p-3.5">
+    <div className={cn("rounded-[20px] border border-[#f0ebe6] bg-white px-5 py-[18px] max-[900px]:p-3.5", className)}>
       <SectionHeader
         title={`Add a little extra · under ${formatTaka(UPSELL_MAX_PRICE)}`}
         className="mb-3"

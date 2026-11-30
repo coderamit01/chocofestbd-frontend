@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { toast } from "sonner";
 import { CartHeading } from "@/components/store/cart/cart-heading";
 import { CartItemsBox } from "@/components/store/cart/cart-items-box";
-import { CartStickyBar } from "@/components/store/cart/cart-sticky-bar";
 import { CartSummary } from "@/components/store/cart/cart-summary";
 import { CartUpsell } from "@/components/store/cart/cart-upsell";
 import { SavedForLater } from "@/components/store/cart/saved-for-later";
@@ -68,7 +67,7 @@ export function CartView({ zones, payments, upsell, empty }: CartViewProps) {
             onUndo={cartActions.undoRemove}
           />
           {cart.saved.length > 0 && <SavedForLater products={cart.saved} onMove={cartActions.moveToCart} />}
-          {extras.length > 0 && <CartUpsell products={extras} onAdd={addExtra} />}
+          {extras.length > 0 && <CartUpsell products={extras} onAdd={addExtra} className="max-[900px]:hidden" />}
         </div>
         <aside className="sticky top-[calc(var(--store-header-h)+16px)] flex flex-col gap-3 max-[1180px]:static">
           <CartSummary
@@ -86,9 +85,9 @@ export function CartView({ zones, payments, upsell, empty }: CartViewProps) {
             onApplyCoupon={coupon.apply}
             onRemoveCoupon={cartActions.removeCoupon}
           />
+          {extras.length > 0 && <CartUpsell products={extras} onAdd={addExtra} className="min-[901px]:hidden" />}
         </aside>
       </div>
-      <CartStickyBar count={amounts.count} total={amounts.total} />
     </>
   );
 }

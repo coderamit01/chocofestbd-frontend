@@ -1,6 +1,5 @@
 import type { RecentlyViewedState } from "@/types/store-product-detail";
 
-export const STORE_SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://chocofestbd.com";
 
 export const PRODUCT_RAIL_SIZE = 5;
 

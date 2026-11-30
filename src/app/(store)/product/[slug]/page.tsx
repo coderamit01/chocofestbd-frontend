@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { ProductDetailSkeleton } from "@/components/store/product-detail/product-detail-skeleton";
 import { ProductDetailView } from "@/components/store/product-detail/product-detail-view";
 import { PRODUCT_RAIL_SIZE, PRODUCT_REVIEW_LIMIT } from "@/config/store-product-detail";
+import { productShareUrl } from "@/lib/store-product-detail";
 import { getStoreProduct, getStoreProducts } from "@/services/store-product.service";
 import { getProductReviews } from "@/services/store-review.service";
 
@@ -11,11 +12,17 @@ export async function generateMetadata({ params }: PageProps<"/product/[slug]">)
   const product = await getStoreProduct((await params).slug);
   if (!product) return { title: "Product not found | Chocofest BD" };
 
-  const image = product.metaImage ?? product.image;
+  const title = product.metaTitle ?? product.name;
+  const description = product.metaDescription ?? product.shortDescription ?? undefined;
+  const url = productShareUrl(product);
+  const image = { url: product.metaImage ?? product.image, alt: product.name };
+
   return {
-    title: `${product.metaTitle ?? product.name} | Chocofest BD`,
-    description: product.metaDescription ?? product.shortDescription ?? undefined,
-    openGraph: { images: [image] },
+    title: `${title} | Chocofest BD`,
+    description,
+    alternates: { canonical: url },
+    openGraph: { type: "website", siteName: "Chocofest BD", url, title, description, images: [image] },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
 

@@ -20,7 +20,7 @@ export function MainBar({ scopes, popularSearches }: { scopes: SearchScope[]; po
         />
         <HeaderActions />
       </Container>
-      <MobileSearchPanel />
+      <MobileSearchPanel popularSearches={popularSearches} />
     </div>
   );
 }

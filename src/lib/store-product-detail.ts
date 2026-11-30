@@ -1,4 +1,5 @@
-import { REVIEW_AVATAR_COLORS, STORE_SITE_URL } from "@/config/store-product-detail";
+import { STORE_SITE_URL } from "@/config/site";
+import { REVIEW_AVATAR_COLORS } from "@/config/store-product-detail";
 import { productHref } from "@/lib/store-product";
 import { formatTaka, pickByHash } from "@/lib/utils";
 import type { ProductDetail, ProductRef, ProductSummary } from "@/types/store-product";

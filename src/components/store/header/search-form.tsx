@@ -23,10 +23,20 @@ type SearchFormProps = {
   popularSearches?: string[];
   withSuggestions?: boolean;
   autoFocus?: boolean;
+  inline?: boolean;
+  onNavigate?: () => void;
   className?: string;
 };
 
-export function SearchForm({ scopes, popularSearches = [], withSuggestions = false, autoFocus, className }: SearchFormProps) {
+export function SearchForm({
+  scopes,
+  popularSearches = [],
+  withSuggestions = false,
+  autoFocus,
+  inline = false,
+  onNavigate,
+  className,
+}: SearchFormProps) {
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState(scopes?.[0]?.value ?? SEARCH_ALL_SCOPE.value);
   const [open, setOpen] = useState(false);
@@ -39,12 +49,15 @@ export function SearchForm({ scopes, popularSearches = [], withSuggestions = fal
   };
   const voice = useVoiceSearch(fill);
 
-  const showSuggestions = withSuggestions && open;
+  const showSuggestions = withSuggestions && (open || inline);
   const term = query.trim();
   const category = scope === SEARCH_ALL_SCOPE.value ? undefined : scope;
   const { products, loading } = useProductSuggestions(term, showSuggestions, category);
 
-  const close = () => setOpen(false);
+  const close = () => {
+    setOpen(false);
+    onNavigate?.();
+  };
 
   const handleVoice = () => {
     if (!voice.listening) setQuery("");
@@ -57,13 +70,13 @@ export function SearchForm({ scopes, popularSearches = [], withSuggestions = fal
 
   return (
     <div className={cn("relative", className)}>
-      {showSuggestions && <Scrim onClick={close} />}
+      {showSuggestions && !inline && <Scrim onClick={close} />}
       <Form
         action={STORE_ROUTES.search}
         onSubmit={close}
         className={cn(
           "relative flex h-[50px] items-center rounded-[14px] border-[1.5px] border-store-field-line bg-store-field transition-[border-color,box-shadow,background-color] duration-150 focus-within:border-brand focus-within:bg-white focus-within:shadow-store-field-focus",
-          withSuggestions && "z-[55]",
+          withSuggestions && !inline && "z-[55]",
         )}
       >
         {scopes && (
@@ -103,6 +116,7 @@ export function SearchForm({ scopes, popularSearches = [], withSuggestions = fal
           popularSearches={popularSearches}
           onPickTerm={fill}
           onNavigate={close}
+          inline={inline}
         />
       )}
     </div>

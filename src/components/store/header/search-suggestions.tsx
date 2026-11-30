@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cn } from "cn";
 import { Icon } from "@/components/shared/icon";
 import { STORE_ROUTES } from "@/config/store-header";
 import { productHref } from "@/lib/store-product";
@@ -14,6 +15,7 @@ type SearchSuggestionsProps = {
   popularSearches: string[];
   onPickTerm: (term: string) => void;
   onNavigate: () => void;
+  inline?: boolean;
 };
 
 function PopularSearches({ popularSearches, onPickTerm }: Pick<SearchSuggestionsProps, "popularSearches" | "onPickTerm">) {
@@ -88,9 +90,15 @@ function ProductResults({ query, products, loading, onNavigate }: Omit<SearchSug
   );
 }
 
-export function SearchSuggestions({ query, products, loading, popularSearches, onPickTerm, onNavigate }: SearchSuggestionsProps) {
+export function SearchSuggestions({ query, products, loading, popularSearches, onPickTerm, onNavigate, inline }: SearchSuggestionsProps) {
   return (
-    <div className="absolute top-[calc(100%+8px)] right-0 left-0 z-[55] animate-drop rounded-xl bg-white p-3.5 shadow-store-pop">
+    <div
+      className={cn(
+        inline
+          ? "pt-4"
+          : "absolute top-[calc(100%+8px)] right-0 left-0 z-[55] animate-drop rounded-xl bg-white p-3.5 shadow-store-pop",
+      )}
+    >
       {query ? (
         <ProductResults query={query} products={products} loading={loading} onNavigate={onNavigate} />
       ) : (

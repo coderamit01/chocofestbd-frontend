@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Hind_Siliguri, Outfit, Poppins, Roboto } from "next/font/google";
+import { STORE_SITE_URL } from "@/config/site";
 import "./globals.css";
 
 
@@ -29,6 +30,7 @@ const hindSiliguri = Hind_Siliguri({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(STORE_SITE_URL),
   title: "Chocofest BD | Imported chocolates, coffee & snacks",
   description: "Imported chocolates, coffee & snacks",
 };
