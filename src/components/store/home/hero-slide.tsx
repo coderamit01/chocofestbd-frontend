@@ -10,6 +10,7 @@ export function HeroSlide({ slide, active, preload }: HeroSlideProps) {
       href={slide.href}
       aria-hidden={!active}
       tabIndex={active ? 0 : -1}
+      draggable={false}
       className="relative block h-full w-full flex-none"
     >
       <Image
@@ -17,6 +18,7 @@ export function HeroSlide({ slide, active, preload }: HeroSlideProps) {
         alt={slide.alt}
         fill
         preload={preload}
+        draggable={false}
         sizes="(max-width: 1180px) 100vw, 780px"
         className="block object-cover"
       />
