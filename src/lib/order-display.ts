@@ -30,11 +30,6 @@ export function paymentDisplay(order: Pick<OrderDetail, "paymentMethod" | "payme
   return { label: "Unpaid · verify", short: "Awaiting", variant: "warning" };
 }
 
-export function splitStoreName(name: string) {
-  const match = name.match(/^(.*?)(\s+BD)$/i);
-  return match ? { main: match[1], accent: match[2].trim() } : { main: name, accent: "" };
-}
-
 const csvCell = (value: string | number | null | undefined) => {
   const text = value === null || value === undefined ? "" : String(value);
   return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;

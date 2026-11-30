@@ -10,7 +10,7 @@ export const TRACK_STAGES: TrackStageStep[] = [
 ];
 
 export const TRACK_HEADLINES: Record<OrderStatus, string> = {
-  PENDING: "Order received 🎉",
+  PENDING: "Order received",
   CONFIRMED: "Order confirmed",
   PROCESSING: "Being prepared",
   PACKED: "Packed and ready",

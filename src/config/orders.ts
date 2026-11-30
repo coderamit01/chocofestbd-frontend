@@ -91,7 +91,7 @@ export const ORDER_SOURCE_LABELS = { website: "via website", staff: "by staff" }
 
 export const INVOICE_COPY = {
   thanks: "Thank you for choosing",
-  policy: "Check your parcel in front of the rider. Unopened items can be returned within 3 days.",
+  policy: "Check your parcel in front of the rider.",
   helpPrefix: "যেকোনো প্রয়োজনে WhatsApp করুন",
   signature: "Authorised signature",
   timeZoneLabel: "Asia/Dhaka",
