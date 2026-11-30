@@ -99,7 +99,7 @@ export function StickyHeader() {
         <button
           type="button"
           onClick={() => openPanel("menu")}
-          className="inline-flex h-11 flex-none cursor-pointer items-center gap-2 rounded-[12px] border-0 bg-choco px-4 font-sans text-[13.5px] leading-none font-semibold text-white transition-[background-color] duration-150 hover:bg-[#5a1d08] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[rgba(238,86,21,.35)] max-[900px]:hidden"
+          className="inline-flex h-11 flex-none cursor-pointer items-center gap-2 rounded-[12px] border-0 bg-transparent px-2 font-sans text-[13.5px] leading-none font-semibold text-ink transition-colors duration-150 hover:text-brand focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[rgba(238,86,21,.35)] max-[900px]:hidden"
         >
           <CategoriesIcon />
           Categories
