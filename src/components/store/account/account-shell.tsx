@@ -23,7 +23,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
     <PageContainer page>
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "My account" }]} />
       <div className="grid grid-cols-[280px_1fr] items-start gap-6 pt-2.5 max-[900px]:grid-cols-1">
-        <aside className="sticky top-4 flex flex-col gap-2.5 max-[900px]:static">
+        <aside className="sticky top-[calc(var(--store-header-h)+16px)] flex flex-col gap-2.5 max-[900px]:static">
           <Suspense fallback={<AccountNav tabs={ACCOUNT_TABS} />}>
             <AccountSidebar />
           </Suspense>

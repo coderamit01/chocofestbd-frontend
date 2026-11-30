@@ -17,7 +17,7 @@ export function ProductSectionNav({ reviewCount }: ProductSectionNavProps) {
   return (
     <nav
       aria-label="Product sections"
-      className="sticky top-0 z-5 mt-11 flex w-max max-w-full gap-1.5 overflow-x-auto rounded-[16px] border border-[#f0ebe6] bg-white/92 p-1.5 backdrop-blur-[8px] max-[900px]:mt-[26px] max-[900px]:w-auto max-[900px]:rounded-[14px]"
+      className="sticky top-[var(--store-header-h)] z-5 mt-11 flex w-max max-w-full gap-1.5 overflow-x-auto rounded-[16px] border border-[#f0ebe6] bg-white/92 p-1.5 backdrop-blur-[8px] max-[900px]:mt-[26px] max-[900px]:w-auto max-[900px]:rounded-[14px]"
     >
       {tabs.map((tab) => {
         const on = tab.id === active;

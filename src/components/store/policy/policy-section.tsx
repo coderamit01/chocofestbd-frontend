@@ -11,7 +11,7 @@ export function PolicySection({ section, index }: PolicySectionProps) {
     <>
       <h2
         id={section.id}
-        className="mt-[26px] mb-2 scroll-mt-5 font-heading text-[19px] leading-[1.3] font-bold tracking-normal text-ink"
+        className="mt-[26px] mb-2 scroll-mt-[calc(var(--store-header-h)+20px)] font-heading text-[19px] leading-[1.3] font-bold tracking-normal text-ink"
       >
         {index}. {section.title}
       </h2>

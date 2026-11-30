@@ -22,6 +22,9 @@ const toGroup = (heading: string, parent: PublicCategoryNode, children: PublicCa
   links: [...children.slice(0, MEGA_MENU_LINK_LIMIT - 1).map(toLink), allLink(parent)],
 });
 
+const descendants = (category: PublicCategoryNode): PublicCategoryNode[] =>
+  category.children.flatMap((child) => [child, ...descendants(child)]);
+
 function megaGroups(category: PublicCategoryNode): MegaGroup[] {
   const leaves = category.children.filter((child) => !child.children.length);
   const branches = category.children.filter((child) => child.children.length);
@@ -38,12 +41,7 @@ export const toStoreCategories = (tree: PublicCategoryNode[]): StoreCategory[] =
     href: categoryHref(category.slug),
     ...CATEGORY_TILE_STYLES[index % CATEGORY_TILE_STYLES.length],
     groups: megaGroups(category),
-    promo: {
-      tag: MEGA_MENU_COPY.promoTag,
-      title: MEGA_MENU_COPY.allLabel(category.name),
-      subtitle: MEGA_MENU_COPY.promoSubtitle,
-      href: categoryHref(category.slug),
-    },
+    subcategories: descendants(category).map(toLink),
   }));
 
 export const toSearchScopes = (tree: PublicCategoryNode[]): SearchScope[] => [

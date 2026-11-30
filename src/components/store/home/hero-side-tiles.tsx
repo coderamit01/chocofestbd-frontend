@@ -11,7 +11,7 @@ export function HeroSideTiles({ tiles }: { tiles: HeroTile[] }) {
           key={tile.id}
           href={tile.href}
           className={cn(
-            "group block min-h-0 overflow-hidden rounded-[22px] bg-[#efe7e1] max-[900px]:aspect-square max-[900px]:rounded-[20px]",
+            "group block min-h-0 overflow-hidden rounded-[12px] bg-[#efe7e1] max-[900px]:aspect-square max-[900px]:rounded-[10px]",
             tile.wide && "col-span-full max-[1180px]:col-auto max-[900px]:hidden",
           )}
         >

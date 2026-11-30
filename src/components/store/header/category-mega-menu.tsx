@@ -7,6 +7,7 @@ import { useDismiss } from "@/hooks/use-dismiss";
 import type { StoreCategory } from "@/types/store";
 import { MegaCategoryList } from "./mega-category-list";
 import { MegaCategoryPanel } from "./mega-category-panel";
+import { CategoriesIcon } from "./categories-icon";
 
 type CategoryMegaMenuProps = {
   categories: StoreCategory[];
@@ -20,7 +21,12 @@ export function CategoryMegaMenu({ categories }: CategoryMegaMenuProps) {
   useDismiss(ref, open, close);
 
   return (
-    <div ref={ref} onMouseLeave={close} className="relative flex h-full items-center">
+    <div
+      ref={ref}
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={close}
+      className="relative flex h-full items-center"
+    >
       <button
         type="button"
         aria-expanded={open}
@@ -31,7 +37,7 @@ export function CategoryMegaMenu({ categories }: CategoryMegaMenuProps) {
           open ? "bg-brand" : "bg-choco",
         )}
       >
-        <Icon name="grid" size={18} strokeWidth={1.8} />
+        <CategoriesIcon active={open} />
         Shop by category
         <Icon
           name="chevronDown"
@@ -43,7 +49,7 @@ export function CategoryMegaMenu({ categories }: CategoryMegaMenuProps) {
       {open && categories.length > 0 && (
         <div
           id="store-mega-menu"
-          className="absolute top-full left-0 z-[60] grid w-[880px] animate-drop grid-cols-[280px_1fr] overflow-hidden rounded-b-2xl bg-white shadow-store-mega"
+          className="absolute top-full left-0 z-[60] grid h-[440px] w-[900px] animate-drop grid-cols-[270px_1fr] grid-rows-[100%] overflow-hidden rounded-b-[20px] bg-white shadow-[0_30px_60px_-20px_rgba(61,17,4,.35),0_0_0_1px_#f0ebe6]"
         >
           <MegaCategoryList categories={categories} activeIndex={activeIndex} onSelect={setActiveIndex} />
           <MegaCategoryPanel category={categories[activeIndex]} onNavigate={close} />

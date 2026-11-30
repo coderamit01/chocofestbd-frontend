@@ -246,7 +246,7 @@ export function CheckoutView({ zones, payments, districts }: CheckoutViewProps) 
             </CheckoutSection>
           </div>
         </div>
-        <aside className="sticky top-4 flex flex-col gap-4 max-[1180px]:static max-[900px]:hidden">
+        <aside className="sticky top-[calc(var(--store-header-h)+16px)] flex flex-col gap-4 max-[1180px]:static max-[900px]:hidden">
           <CheckoutSummary {...summaryProps} />
           <CheckoutSection step={3} title="Payment" description="All transactions are secure and encrypted." compact>
             {paymentSection}

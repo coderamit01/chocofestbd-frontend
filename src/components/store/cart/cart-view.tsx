@@ -70,7 +70,7 @@ export function CartView({ zones, payments, upsell, empty }: CartViewProps) {
           {cart.saved.length > 0 && <SavedForLater products={cart.saved} onMove={cartActions.moveToCart} />}
           {extras.length > 0 && <CartUpsell products={extras} onAdd={addExtra} />}
         </div>
-        <aside className="sticky top-4 flex flex-col gap-3 max-[1180px]:static">
+        <aside className="sticky top-[calc(var(--store-header-h)+16px)] flex flex-col gap-3 max-[1180px]:static">
           <CartSummary
             amounts={amounts}
             zones={zones}

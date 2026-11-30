@@ -11,6 +11,7 @@ type HeaderContextValue = {
   closePanel: () => void;
   mobileSearchOpen: boolean;
   toggleMobileSearch: () => void;
+  closeMobileSearch: () => void;
 };
 
 const HeaderContext = createContext<HeaderContextValue | null>(null);
@@ -23,10 +24,14 @@ export function HeaderProvider({ children }: { children: ReactNode }) {
   const value = useMemo<HeaderContextValue>(
     () => ({
       panel,
-      openPanel: setPanel,
+      openPanel: (next) => {
+        setPanel(next);
+        setMobileSearchOpen(false);
+      },
       closePanel: () => setPanel(null),
       mobileSearchOpen,
       toggleMobileSearch: () => setMobileSearchOpen((open) => !open),
+      closeMobileSearch: () => setMobileSearchOpen(false),
     }),
     [panel, mobileSearchOpen],
   );

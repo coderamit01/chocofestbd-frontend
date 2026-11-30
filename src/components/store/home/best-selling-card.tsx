@@ -37,7 +37,7 @@ export function BestSellingCard({ product, ribbon }: BestSellingCardProps) {
       <div className="flex min-w-0 flex-col items-start gap-2">
         <Link
           href={href}
-          className="line-clamp-2 max-w-full font-sans text-[17px] leading-[1.35] font-medium text-ink no-underline hover:text-brand max-[700px]:text-[15px] @max-[440px]:text-base"
+          className="line-clamp-2 max-w-full font-sans text-[17px] leading-[1.35] font-medium text-ink no-underline hover:text-brand min-[701px]:@max-[440px]:text-base max-[700px]:text-sm"
         >
           {product.name}
         </Link>
@@ -57,8 +57,8 @@ export function BestSellingCard({ product, ribbon }: BestSellingCardProps) {
           </span>
         ) : null}
         <div className="mt-2.5 grid w-full max-w-[280px] grid-cols-2 gap-2 max-[700px]:mt-1">
-          <BuyNowLink product={product} className="h-[38px] px-2 text-[13.5px]" />
-          <AddToCartButton product={product} className="h-[38px] px-2 text-[13.5px]" />
+          <BuyNowLink product={product} className="h-[38px] px-2 text-[13.5px] max-[700px]:text-xs" />
+          <AddToCartButton product={product} className="h-[38px] px-2 text-[13.5px] max-[700px]:text-xs" />
         </div>
       </div>
     </article>

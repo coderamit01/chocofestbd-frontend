@@ -30,7 +30,7 @@ export function OfferCard({ product }: { product: ProductSummary }) {
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <Link
           href={href}
-          className="line-clamp-2 font-sans text-[14.5px] leading-[1.3] font-medium text-ink no-underline hover:text-brand max-[900px]:text-[13px]"
+          className="line-clamp-2 font-sans text-[14.5px] leading-[1.3] font-medium text-ink no-underline hover:text-brand max-[900px]:text-sm"
         >
           {product.name}
         </Link>

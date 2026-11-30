@@ -23,13 +23,6 @@ export type MegaGroup = {
   links: StoreLink[];
 };
 
-export type MegaPromo = {
-  tag: string;
-  title: string;
-  subtitle: string;
-  href: string;
-};
-
 export type CategoryTileStyle = {
   icon: IconName;
   tone: TileTone;
@@ -42,7 +35,7 @@ export type StoreCategory = {
   tone: TileTone;
   count?: number;
   groups: MegaGroup[];
-  promo: MegaPromo;
+  subcategories: StoreLink[];
 };
 
 export type SearchScope = {
@@ -51,8 +44,9 @@ export type SearchScope = {
 };
 
 export type BottomNavItem = {
+  key: "home" | "shop" | "cart" | "account";
   label: string;
-  icon: IconName;
-  href?: string;
-  action?: "menu" | "cart";
+  icon: string;
+  href: string;
+  activePaths?: string[];
 };

@@ -448,6 +448,14 @@
 }
 
 @layer base {
+  :root {
+    --store-header-h: 69px;
+  }
+  @media (max-width: 900px) {
+    :root {
+      --store-header-h: 61px;
+    }
+  }
   * {
     @apply border-border outline-ring/50;
   }
@@ -539,6 +547,9 @@
 
 @theme {
   --animate-pop: pop 0.12s ease-out;
+  --animate-sbn-up: sbn-up 0.2s ease-out;
+  --animate-tt-in: tt-in 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-sticky-in: sticky-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-sheet-up: sheet-up 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-fade: fade 0.2s ease;
   --animate-auth-in: auth-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -547,6 +558,26 @@
     from {
       opacity: 0;
       transform: translateY(8px);
+    }
+  }
+
+  @keyframes sticky-in {
+    from {
+      transform: translateY(-100%);
+    }
+  }
+
+  @keyframes tt-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.9);
+    }
+  }
+
+  @keyframes sbn-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
     }
   }
 
@@ -585,7 +616,6 @@
   --animate-slide-in-left: slide-in-left 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-bag-wiggle: bag-wiggle 0.5s ease;
   --animate-mic-pulse: mic-pulse 1.1s ease-out infinite;
-  --animate-hb-zoom: hb-zoom 6s ease-out both;
   --animate-drip: drip 2.4s ease-in-out infinite;
 
   @keyframes drip {
@@ -601,14 +631,6 @@
     }
   }
 
-  @keyframes hb-zoom {
-    from {
-      transform: scale(1.06);
-    }
-    to {
-      transform: scale(1);
-    }
-  }
 
   @keyframes drop {
     from {

@@ -5,7 +5,6 @@ import { useState } from "react";
 import { cn } from "cn";
 import { Icon } from "@/components/shared/icon";
 import type { StoreCategory } from "@/types/store";
-import { CategoryTile } from "./category-tile";
 
 type MobileCategoryAccordionProps = {
   categories: StoreCategory[];
@@ -27,9 +26,8 @@ export function MobileCategoryAccordion({ categories, onNavigate }: MobileCatego
               aria-expanded={open}
               aria-controls={panelId}
               onClick={() => setOpenIndex(open ? -1 : index)}
-              className="flex w-full items-center gap-3 px-1 py-2 text-left font-sans text-[14.5px] leading-[1.2] font-medium text-ink"
+              className="flex w-full items-center gap-3 px-1 py-3 text-left font-sans text-[14.5px] leading-[1.2] font-medium text-ink"
             >
-              <CategoryTile icon={category.icon} tone={category.tone} size={36} />
               <span className="min-w-0 flex-1">{category.name}</span>
               <span
                 className={cn(
@@ -41,7 +39,7 @@ export function MobileCategoryAccordion({ categories, onNavigate }: MobileCatego
               </span>
             </button>
             {open && (
-              <div id={panelId} className="flex flex-col pt-0.5 pb-2 pl-[52px]">
+              <div id={panelId} className="flex flex-col pt-0.5 pb-2 pl-4">
                 {category.groups[0].links.map((link) => (
                   <Link
                     key={link.label}

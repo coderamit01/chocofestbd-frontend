@@ -17,7 +17,7 @@ export function PolicyToc({ sections, updated }: PolicyTocProps) {
   return (
     <nav
       aria-label="On this page"
-      className="sticky top-4 flex flex-col gap-0.5 rounded-[18px] border border-[#f0ebe6] bg-white p-3.5 leading-[normal] max-[900px]:hidden"
+      className="sticky top-[calc(var(--store-header-h)+16px)] flex flex-col gap-0.5 rounded-[18px] border border-[#f0ebe6] bg-white p-3.5 leading-[normal] max-[900px]:hidden"
     >
       <b className="px-2.5 pt-1 pb-2 text-[12px] tracking-[0.08em] text-[#8a7f79] uppercase">On this page</b>
       {sections.map((section) => {

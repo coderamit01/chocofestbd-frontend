@@ -24,7 +24,7 @@ export function ProductGallery({ images, discount, tag, backHref }: ProductGalle
   const step = (delta: number) => setActive((active + delta + images.length) % images.length);
 
   return (
-    <div className="sticky top-4 grid grid-cols-[84px_1fr] gap-3.5 rounded-[24px] border border-[#f0ebe6] bg-white p-3.5 max-[900px]:relative max-[900px]:top-auto max-[900px]:-mx-3.5 max-[900px]:block max-[900px]:rounded-none max-[900px]:border-0 max-[900px]:px-3 max-[900px]:pt-3 max-[900px]:pb-0">
+    <div className="sticky top-[calc(var(--store-header-h)+16px)] grid grid-cols-[84px_1fr] gap-3.5 rounded-[24px] border border-[#f0ebe6] bg-white p-3.5 max-[900px]:relative max-[900px]:top-auto max-[900px]:-mx-3.5 max-[900px]:block max-[900px]:rounded-none max-[900px]:border-0 max-[900px]:px-3 max-[900px]:pt-3 max-[900px]:pb-0">
       <div className="flex flex-col gap-2.5 max-[900px]:absolute max-[900px]:top-[82px] max-[900px]:right-6 max-[900px]:z-3 max-[900px]:gap-2">
         {images.map((item, index) => (
           <GalleryThumb
