@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import { ToggleSwitch } from "@/components/shared/toggle-switch";
+import { FeaturedStarButton } from "@/components/admin/products/featured-star-button";
 import { productEditPath } from "@/config/products";
 import { productPrice, productRating, productStatus, productStock } from "@/lib/product-display";
 import { tableStyles } from "@/lib/table-styles";
@@ -16,6 +16,7 @@ type ProductsTableProps = {
   products: AdminProduct[];
   selected: Set<string>;
   canTrash: boolean;
+  canDelete: boolean;
   isPending: boolean;
   onToggle: (id: string) => void;
   onToggleAll: () => void;
@@ -23,7 +24,7 @@ type ProductsTableProps = {
   onAction: (action: ProductMenuAction, product: AdminProduct) => void;
 };
 
-export function ProductsTable({ products, selected, canTrash, isPending, onToggle, onToggleAll, onFeatured, onAction }: ProductsTableProps) {
+export function ProductsTable({ products, selected, canTrash, canDelete, isPending, onToggle, onToggleAll, onFeatured, onAction }: ProductsTableProps) {
   const allOn = products.length > 0 && products.every((product) => selected.has(product.id));
 
   return (
@@ -108,16 +109,16 @@ export function ProductsTable({ products, selected, canTrash, isPending, onToggl
                   {productRating(product)} <span className="text-ink-3">({product.reviewCount})</span>
                 </td>
                 <td className={cell} data-label="Featured">
-                  <ToggleSwitch
-                    ariaLabel={`Featured: ${product.name}`}
-                    checked={product.isFeatured}
+                  <FeaturedStarButton
+                    name={product.name}
+                    featured={product.isFeatured}
                     disabled={isPending || !!product.deletedAt}
                     onChange={(featured) => onFeatured(product, featured)}
                   />
                 </td>
                 <td className={cn(tableStyles.bareCell, on && "bg-brand-50")}>
                   <div className="flex justify-end">
-                    <ProductRowMenu product={product} canTrash={canTrash} disabled={isPending} onAction={onAction} />
+                    <ProductRowMenu product={product} canTrash={canTrash} canDelete={canDelete} disabled={isPending} onAction={onAction} />
                   </div>
                 </td>
               </tr>

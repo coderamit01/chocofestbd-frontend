@@ -25,10 +25,11 @@ export const PRODUCT_STOCK_FILTERS: { value: ProductStockFilter; label: string }
   { value: "out", label: "Out of stock" },
 ];
 
-export const PRODUCT_PAGE_SIZES = [5, 10, 20];
-export const DEFAULT_PRODUCT_PAGE_SIZE = 10;
+export const PRODUCT_PAGE_SIZES = [5, 10, 20, 50, 100];
+export const DEFAULT_PRODUCT_PAGE_SIZE = 20;
 
 export const PRODUCT_TRASH_ROLES: UserRole[] = ["SUPER_ADMIN", "ADMIN"];
+export const PRODUCT_DELETE_ROLES: UserRole[] = ["SUPER_ADMIN", "ADMIN"];
 export const PRODUCT_ROLES: UserRole[] = ["SUPER_ADMIN", "ADMIN", "MANAGER"];
 
 export const PRODUCT_FORM_PATH = "/admin/products/new";

@@ -55,3 +55,27 @@ export async function syncProductCollectionsAction(productId: string, added: str
     return { success: false, message: error instanceof ApiError ? error.message : "Couldn’t update collections." };
   }
 }
+
+export async function deleteProductsPermanentlyAction(productIds: string[]): Promise<DataResult<{ deleted: number; failed: number }>> {
+  try {
+    await ProductService.bulkTrash(productIds);
+  } catch (error) {
+    return { success: false, message: error instanceof ApiError ? error.message : "Something went wrong. Please try again." };
+  }
+
+  const results = await Promise.allSettled(productIds.map((productId) => ProductService.deletePermanently(productId)));
+  const failures = results.filter((result): result is PromiseRejectedResult => result.status === "rejected");
+  const deleted = results.length - failures.length;
+
+  if (deleted) {
+    revalidateTag(STORE_PRODUCTS_TAG, "max");
+    refresh();
+  }
+
+  if (!deleted) {
+    const reason = failures[0]?.reason;
+    return { success: false, message: reason instanceof ApiError ? reason.message : "Something went wrong. Please try again." };
+  }
+
+  return { success: true, message: "Deleted permanently", data: { deleted, failed: failures.length } };
+}

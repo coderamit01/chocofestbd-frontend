@@ -4,7 +4,7 @@ import { ProductsManager } from "@/components/admin/products/products-manager";
 import { ProductsSkeleton } from "@/components/admin/products/products-skeleton";
 import { AccessDenied } from "@/components/shared/access-denied";
 import { Icon } from "@/components/shared/icon";
-import { PRODUCT_ROLES, PRODUCT_TRASH_ROLES } from "@/config/products";
+import { PRODUCT_DELETE_ROLES, PRODUCT_ROLES, PRODUCT_TRASH_ROLES } from "@/config/products";
 import { ApiError } from "@/lib/api-client";
 import { getCurrentUser } from "@/lib/current-user";
 import { parseProductsQuery } from "@/lib/product-query";
@@ -41,6 +41,7 @@ async function ProductsSection({ searchParams }: ProductsPageProps) {
   }
 
   const canTrash = PRODUCT_TRASH_ROLES.includes(currentUser.role);
+  const canDelete = PRODUCT_DELETE_ROLES.includes(currentUser.role);
   const parsed = parseProductsQuery(params);
   const query = parsed.tab === "trash" && !canTrash ? { ...parsed, tab: "all" as const } : parsed;
   const { products, meta, summary, error } = await loadProducts(query);
@@ -57,7 +58,7 @@ async function ProductsSection({ searchParams }: ProductsPageProps) {
     );
   }
 
-  return <ProductsManager products={products} meta={meta} summary={summary} query={query} canTrash={canTrash} />;
+  return <ProductsManager products={products} meta={meta} summary={summary} query={query} canTrash={canTrash} canDelete={canDelete} />;
 }
 
 export default function ProductsPage({ searchParams }: ProductsPageProps) {

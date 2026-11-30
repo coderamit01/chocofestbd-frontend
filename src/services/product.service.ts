@@ -44,6 +44,8 @@ export const ProductService = {
 
   restore: (productId: string) => serverApiRequest(`/products/${productId}/restore`, { method: "PATCH" }),
 
+  deletePermanently: (productId: string) => serverApiRequest(`/products/${productId}`, { method: "DELETE" }),
+
   duplicate: (productId: string) =>
     serverApiRequest<{ id: string; name: string }>(`/products/${productId}/duplicate`, { method: "POST" }),
 };

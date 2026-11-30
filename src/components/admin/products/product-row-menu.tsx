@@ -6,11 +6,12 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { cn } from "@/lib/utils";
 import type { AdminProduct } from "@/types/product";
 
-export type ProductMenuAction = "edit" | "duplicate" | "archive" | "restore" | "trash";
+export type ProductMenuAction = "edit" | "duplicate" | "archive" | "restore" | "trash" | "delete";
 
 type ProductRowMenuProps = {
   product: AdminProduct;
   canTrash: boolean;
+  canDelete: boolean;
   disabled?: boolean;
   onAction: (action: ProductMenuAction, product: AdminProduct) => void;
 };
@@ -30,7 +31,7 @@ function MenuItem({ icon, label, danger, onClick }: { icon: IconName; label: str
   );
 }
 
-export function ProductRowMenu({ product, canTrash, disabled, onAction }: ProductRowMenuProps) {
+export function ProductRowMenu({ product, canTrash, canDelete, disabled, onAction }: ProductRowMenuProps) {
   const inTrash = !!product.deletedAt;
 
   return (
@@ -44,13 +45,17 @@ export function ProductRowMenu({ product, canTrash, disabled, onAction }: Produc
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={6} className="w-auto min-w-[190px] rounded-[14px] p-1.5 shadow-pop ring-0">
         {inTrash ? (
-          <MenuItem icon="refresh" label="Restore" onClick={() => onAction("restore", product)} />
+          <>
+            <MenuItem icon="refresh" label="Restore" onClick={() => onAction("restore", product)} />
+            {canDelete && <MenuItem icon="trash" label="Delete permanently" danger onClick={() => onAction("delete", product)} />}
+          </>
         ) : (
           <>
             <MenuItem icon="edit" label="Edit" onClick={() => onAction("edit", product)} />
             <MenuItem icon="copy" label="Duplicate" onClick={() => onAction("duplicate", product)} />
             <MenuItem icon="box" label="Archive / restore" onClick={() => onAction("archive", product)} />
             {canTrash && <MenuItem icon="trash" label="Move to trash" danger onClick={() => onAction("trash", product)} />}
+            {canDelete && <MenuItem icon="trash" label="Delete permanently" danger onClick={() => onAction("delete", product)} />}
           </>
         )}
       </DropdownMenuContent>

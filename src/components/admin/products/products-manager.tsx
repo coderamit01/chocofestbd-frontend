@@ -4,7 +4,13 @@ import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { duplicateProductAction, restoreProductAction, trashProductsAction, updateProductsAction } from "@/actions/product.actions";
+import {
+  deleteProductsPermanentlyAction,
+  duplicateProductAction,
+  restoreProductAction,
+  trashProductsAction,
+  updateProductsAction,
+} from "@/actions/product.actions";
 import { DangerDialog } from "@/components/shared/danger-dialog";
 import { DataPagination } from "@/components/shared/data-pagination";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -39,11 +45,12 @@ type ProductsManagerProps = {
   summary: ProductSummary;
   query: ProductsQuery;
   canTrash: boolean;
+  canDelete: boolean;
 };
 
 type TrashTarget = { ids: string[]; title: string } | null;
 
-export function ProductsManager({ products, meta, summary, query, canTrash }: ProductsManagerProps) {
+export function ProductsManager({ products, meta, summary, query, canTrash, canDelete }: ProductsManagerProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [isNavigating, startNavigating] = useTransition();
@@ -53,6 +60,7 @@ export function ProductsManager({ products, meta, summary, query, canTrash }: Pr
   const [maxPrice, setMaxPrice] = useState(query.maxPrice ? String(query.maxPrice) : "");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [trashTarget, setTrashTarget] = useState<TrashTarget>(null);
+  const [deleteTarget, setDeleteTarget] = useState<TrashTarget>(null);
 
   const navigate = (next: Partial<ProductsQuery>, resetPage = true) => {
     const params = new URLSearchParams(productsQueryParams({ ...query, ...(resetPage && { page: 1 }), ...next }));
@@ -116,6 +124,7 @@ export function ProductsManager({ products, meta, summary, query, canTrash }: Pr
   const handleAction = (action: ProductMenuAction, product: AdminProduct) => {
     if (action === "edit") return router.push(productEditPath(product.id));
     if (action === "trash") return setTrashTarget({ ids: [product.id], title: `Move “${product.name}” to trash?` });
+    if (action === "delete") return setDeleteTarget({ ids: [product.id], title: `Delete “${product.name}” permanently?` });
     if (action === "duplicate") {
       return run(
         () => duplicateProductAction(product.id),
@@ -140,6 +149,25 @@ export function ProductsManager({ products, meta, summary, query, canTrash }: Pr
       () => toast.success("Moved to trash", { description: `${ids.length} ${ids.length > 1 ? "products" : "product"}` }),
       () => {
         setTrashTarget(null);
+        setSelected(new Set());
+      }
+    );
+  };
+
+  const confirmDelete = () => {
+    if (!deleteTarget) return;
+    const { ids } = deleteTarget;
+    run(
+      async () => {
+        const result = await deleteProductsPermanentlyAction(ids);
+        if (result.success && result.data?.failed) {
+          toast.warning(`${result.data.failed} not deleted`, { description: "Some products couldn’t be deleted. Please try again." });
+        }
+        return result;
+      },
+      () => toast.success("Deleted permanently", { description: `${ids.length} ${ids.length > 1 ? "products" : "product"}` }),
+      () => {
+        setDeleteTarget(null);
         setSelected(new Set());
       }
     );
@@ -187,6 +215,15 @@ export function ProductsManager({ products, meta, summary, query, canTrash }: Pr
           Filters
         </button>
         <span className="flex-1" />
+        <span className="text-[12.5px] text-ink-3 max-[900px]:hidden">Show:</span>
+        <SelectMenu
+          ariaLabel="Products per page"
+          size="sm"
+          className="w-19"
+          value={String(query.limit)}
+          onChange={(limit) => navigate({ limit: Number(limit) })}
+          options={PRODUCT_PAGE_SIZES.map((size) => ({ value: String(size), label: String(size) }))}
+        />
         <span className="text-[12.5px] text-ink-3 max-[900px]:hidden">Sort by:</span>
         <SelectMenu<ProductsQuery["sort"]>
           ariaLabel="Sort by"
@@ -306,6 +343,7 @@ export function ProductsManager({ products, meta, summary, query, canTrash }: Pr
           disabled={isSaving}
           showActions={!inTrash}
           canTrash={canTrash}
+          canDelete={canDelete}
           categories={summary.categories}
           onClear={() => setSelected(new Set())}
           onActivate={() => bulkUpdate({ status: "ACTIVE" }, "Activated", (n) => `${n} products are live`)}
@@ -313,6 +351,7 @@ export function ProductsManager({ products, meta, summary, query, canTrash }: Pr
           onFeature={() => bulkUpdate({ isFeatured: true }, "Featured", (n) => `${n} products`)}
           onCategory={(category) => bulkUpdate({ categoryId: category.id }, "Category changed", (n) => `${n} → ${category.name}`)}
           onTrash={() => setTrashTarget({ ids: selectedIds, title: `Move ${selectedIds.length} products to trash?` })}
+          onDeletePermanently={() => setDeleteTarget({ ids: selectedIds, title: `Delete ${selectedIds.length} products permanently?` })}
         />
       )}
 
@@ -334,6 +373,7 @@ export function ProductsManager({ products, meta, summary, query, canTrash }: Pr
             products={products}
             selected={selected}
             canTrash={canTrash}
+            canDelete={canDelete}
             isPending={isSaving}
             onToggle={toggle}
             onToggleAll={toggleAll}
@@ -348,16 +388,6 @@ export function ProductsManager({ products, meta, summary, query, canTrash }: Pr
           meta={meta}
           pathname={pathname}
           query={productsQueryParams(query)}
-          pageSizeControl={
-            <SelectMenu
-              ariaLabel="Rows per page"
-              size="sm"
-              className="w-19"
-              value={String(query.limit)}
-              onChange={(limit) => navigate({ limit: Number(limit) })}
-              options={PRODUCT_PAGE_SIZES.map((size) => ({ value: String(size), label: String(size) }))}
-            />
-          }
         />
       )}
 
@@ -370,6 +400,17 @@ export function ProductsManager({ products, meta, summary, query, canTrash }: Pr
         isPending={isSaving}
         onOpenChange={(open) => !open && setTrashTarget(null)}
         onConfirm={confirmTrash}
+      />
+
+      <DangerDialog
+        open={!!deleteTarget}
+        title={deleteTarget?.title ?? ""}
+        description="This can’t be undone. The product, its images and its reviews are removed for good. Past orders keep their details."
+        confirmLabel="Delete permanently"
+        pendingLabel="Deleting…"
+        isPending={isSaving}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+        onConfirm={confirmDelete}
       />
     </section>
   );

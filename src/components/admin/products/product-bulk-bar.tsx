@@ -14,6 +14,7 @@ type ProductBulkBarProps = {
   disabled: boolean;
   showActions: boolean;
   canTrash: boolean;
+  canDelete: boolean;
   categories: ProductRef[];
   onClear: () => void;
   onActivate: () => void;
@@ -21,6 +22,7 @@ type ProductBulkBarProps = {
   onFeature: () => void;
   onCategory: (category: ProductRef) => void;
   onTrash: () => void;
+  onDeletePermanently: () => void;
 };
 
 export function ProductBulkBar({
@@ -28,6 +30,7 @@ export function ProductBulkBar({
   disabled,
   showActions,
   canTrash,
+  canDelete,
   categories,
   onClear,
   onActivate,
@@ -35,6 +38,7 @@ export function ProductBulkBar({
   onFeature,
   onCategory,
   onTrash,
+  onDeletePermanently,
 }: ProductBulkBarProps) {
   const actions: BulkAction[] = [
     { icon: "check", label: "Activate", onClick: onActivate },
@@ -81,9 +85,10 @@ export function ProductBulkBar({
             triggerClassName={cn("h-[34px] bg-surface disabled:opacity-45", raised)}
             options={[{ value: "", label: "Change category…" }, ...categories.map((category) => ({ value: category.id, label: category.name }))]}
           />
-          {canTrash && renderAction({ icon: "trash", label: "Delete", danger: true, onClick: onTrash })}
+          {canTrash && renderAction({ icon: "trash", label: "Move to trash", danger: true, onClick: onTrash })}
         </div>
       )}
+      {canDelete && renderAction({ icon: "trash", label: "Delete permanently", danger: true, onClick: onDeletePermanently })}
     </div>
   );
 }
