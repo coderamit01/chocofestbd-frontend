@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { LOGIN_PATH } from "@/config/routes";
-import { findProtectedRoute, homeFor, isAuthRoute, isSafeRedirect } from "@/lib/route-guard";
+import { findProtectedRoute, homeFor, isAuthRoute, isSafeRedirect, loginPathFor } from "@/lib/route-guard";
 import { getSession } from "@/lib/session";
 
 export async function proxy(request: NextRequest) {
@@ -23,7 +22,7 @@ export async function proxy(request: NextRequest) {
   }
 
   if (!user) {
-    const loginUrl = new URL(LOGIN_PATH, request.url);
+    const loginUrl = new URL(loginPathFor(pathname), request.url);
     loginUrl.searchParams.set("callbackUrl", `${pathname}${search}`);
     return NextResponse.redirect(loginUrl);
   }

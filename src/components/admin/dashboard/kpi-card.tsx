@@ -83,15 +83,11 @@ export function KpiCard({ kpi }: { kpi: Kpi }) {
   );
 }
 
-export function KpiGrid({ kpis, min = 220 }: { kpis: Kpi[]; min?: 220 | 240 }) {
+const KPI_GRID_CLASS = "grid grid-cols-4 gap-6 max-[1280px]:grid-cols-2 max-[900px]:gap-4 max-[560px]:grid-cols-1";
+
+export function KpiGrid({ kpis }: { kpis: Kpi[] }) {
   return (
-    <section
-      aria-label="Key figures"
-      className={cn(
-        "grid gap-6 max-[900px]:gap-4",
-        min === 240 ? "grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))]" : "grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))]"
-      )}
-    >
+    <section aria-label="Key figures" className={KPI_GRID_CLASS}>
       {kpis.map((kpi) => (
         <KpiCard key={kpi.label} kpi={kpi} />
       ))}
@@ -101,14 +97,20 @@ export function KpiGrid({ kpis, min = 220 }: { kpis: Kpi[]; min?: 220 | 240 }) {
 
 export function KpiGridSkeleton({ count = 4 }: { count?: number }) {
   return (
-    <section aria-busy="true" className="grid grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] gap-6 max-[900px]:gap-4">
+    <section aria-busy="true" className={KPI_GRID_CLASS}>
       {Array.from({ length: count }, (_, index) => (
-        <div key={index} className="flex flex-col gap-4 rounded-xl bg-card px-6 py-5.5">
+        <div key={index} className="flex flex-col gap-4 rounded-xl bg-card px-6 py-5.5 max-[900px]:p-4.5">
           <div className="flex items-center gap-3">
-            <span className="size-14 rounded-[36%] skel" />
+            <span className="size-14 flex-none rounded-[36%] skel" />
             <span className="h-4 w-28 rounded-[6px] skel" />
           </div>
-          <span className="h-8 w-24 rounded-[6px] skel" />
+          <div className="flex items-end justify-between gap-2">
+            <span className="h-[33px] w-24 rounded-[6px] skel" />
+            <span className="flex flex-col items-end gap-1">
+              <span className="h-5 w-14 rounded-full skel" />
+              <span className="h-3 w-20 rounded-[6px] skel" />
+            </span>
+          </div>
         </div>
       ))}
     </section>

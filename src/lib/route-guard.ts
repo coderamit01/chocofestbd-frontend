@@ -1,4 +1,4 @@
-import { AUTH_ROUTES, PROTECTED_ROUTES, ROLE_HOME } from "@/config/routes";
+import { ADMIN_LOGIN_PATH, AUTH_ROUTES, LOGIN_PATH, PROTECTED_ROUTES, ROLE_HOME, type LoginPortal } from "@/config/routes";
 import type { UserRole } from "@/types/auth";
 
 export const matchesPrefix = (pathname: string, prefix: string) =>
@@ -17,3 +17,12 @@ export const homeFor = (role?: UserRole | null) =>
 
 export const isSafeRedirect = (url: string | null): url is string =>
   !!url && url.startsWith("/") && !url.startsWith("//");
+
+export const isAdminPath = (pathname: string) => matchesPrefix(pathname, "/admin");
+
+export const loginPathFor = (pathname: string) => (isAdminPath(pathname) ? ADMIN_LOGIN_PATH : LOGIN_PATH);
+
+export const portalRedirect = (portal: LoginPortal, callback: string | null, role?: UserRole | null) =>
+  isSafeRedirect(callback) && isAdminPath(callback) === (portal === "staff") && callback !== ADMIN_LOGIN_PATH
+    ? callback
+    : homeFor(role);

@@ -1,4 +1,4 @@
-import { SETTINGS_TAB_VALUES, SETTINGS_TIME_ZONE } from "@/config/settings";
+import { SETTINGS_TAB_VALUES } from "@/config/settings";
 import type { ImageSettingGroup, MobileWallet, SettingGroupView, SettingImages, SettingsTab, SettingValues } from "@/types/setting";
 
 export const parseSettingsTab = (value: string | string[] | undefined): SettingsTab => {
@@ -23,13 +23,6 @@ export const socialHandle = (url: string, prefix: string) =>
   url.replace(/^https?:\/\/(www\.)?/i, "").replace(new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\/]/g, "\$&")}`, "i"), "").replace(/\/$/, "");
 
 export const socialUrl = (handle: string, prefix: string) => (handle.trim() ? `https://${prefix}${handle.trim()}` : "");
-
-const dateCode = new Intl.DateTimeFormat("en-GB", { timeZone: SETTINGS_TIME_ZONE, year: "2-digit", month: "2-digit", day: "2-digit" });
-
-export const orderDateCode = (now: number) => {
-  const parts = Object.fromEntries(dateCode.formatToParts(new Date(now)).map((part) => [part.type, part.value]));
-  return `${parts.year}${parts.month}${parts.day}`;
-};
 
 export const isBdPhone = (value: string) => /^01[3-9]\d{8}$/.test(value);
 

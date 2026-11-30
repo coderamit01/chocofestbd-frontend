@@ -25,7 +25,6 @@ type SettingsManagerProps = {
   images: SettingImages;
   telegramStatus: TelegramStatus | null;
   initialTab: SettingsTab;
-  dateCode: string;
 };
 
 const GROUPS = Object.values(SETTINGS_TAB_GROUPS).flat();
@@ -33,7 +32,7 @@ const GROUPS = Object.values(SETTINGS_TAB_GROUPS).flat();
 const tabHasError = (tab: SettingsTab, fields: string[]) =>
   fields.some((field) => SETTINGS_TAB_GROUPS[tab].some((group) => field === group || field.startsWith(`${group}.`)));
 
-export function SettingsManager({ initialValues, images, telegramStatus, initialTab, dateCode }: SettingsManagerProps) {
+export function SettingsManager({ initialValues, images, telegramStatus, initialTab }: SettingsManagerProps) {
   const router = useRouter();
   const [tab, setTab] = useState<SettingsTab>(initialTab);
   const [baseline, setBaseline] = useState(initialValues);
@@ -150,7 +149,6 @@ export function SettingsManager({ initialValues, images, telegramStatus, initial
               numbering={draft.numbering}
               images={images.general}
               uploadingField={uploadingField}
-              dateCode={dateCode}
               onGeneralChange={update("general")}
               onNumberingChange={update("numbering")}
               onUpload={upload}

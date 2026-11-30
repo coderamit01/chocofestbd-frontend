@@ -1,4 +1,5 @@
 import { apiRequest } from "@/lib/api-client";
+import type { LoginPortal } from "@/config/routes";
 import type { SessionUser } from "@/types/auth";
 
 export type SignUpPayload = {
@@ -12,6 +13,7 @@ export type SignInPayload = {
   email: string;
   password: string;
   rememberMe: boolean;
+  portal: LoginPortal;
 };
 
 export const AuthService = {

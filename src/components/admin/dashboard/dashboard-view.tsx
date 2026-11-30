@@ -167,7 +167,7 @@ export function DashboardView({ data, query }: { data: DashboardData; query: Das
         </div>
       </div>
 
-      <KpiGrid kpis={buildKpis(summary, period.note)} min={240} />
+      <KpiGrid kpis={buildKpis(summary, period.note)} />
 
       <div className="flex flex-wrap items-start gap-6 max-[900px]:gap-4">
         <SalesChart chart={chart} grain={query.grain} onGrainChange={(grain) => navigate({ grain })} />

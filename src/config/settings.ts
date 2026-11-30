@@ -103,7 +103,6 @@ export const STOREFRONT_ICON_OPTIONS: SelectMenuOption<StorefrontTrustItem["icon
 
 export const SEO_TITLE_LIMIT = 60;
 export const SEO_DESCRIPTION_LIMIT = 160;
-export const SETTINGS_TIME_ZONE = "Asia/Dhaka";
 
 export const STORE_HOST = "chocofestbd.com";
 

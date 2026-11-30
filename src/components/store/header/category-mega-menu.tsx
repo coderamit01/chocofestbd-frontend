@@ -33,11 +33,11 @@ export function CategoryMegaMenu({ categories }: CategoryMegaMenuProps) {
         aria-controls="store-mega-menu"
         onClick={() => setOpen((isOpen) => !isOpen)}
         className={cn(
-          "inline-flex h-[42px] items-center gap-2.5 rounded-[12px] px-4 font-sans text-sm leading-none font-medium text-white transition-colors duration-150 hover:bg-brand",
-          open ? "bg-brand" : "bg-choco",
+          "inline-flex h-[42px] items-center gap-2.5 rounded-[12px] bg-transparent px-0 font-sans text-sm leading-none font-medium transition-colors duration-150 hover:text-brand",
+          open ? "text-brand" : "text-ink",
         )}
       >
-        <CategoriesIcon active={open} />
+        <CategoriesIcon />
         Shop by category
         <Icon
           name="chevronDown"

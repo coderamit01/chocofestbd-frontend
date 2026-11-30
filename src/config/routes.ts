@@ -15,9 +15,13 @@ export const PROTECTED_ROUTES: ProtectedRoute[] = [
   { prefix: "/account" },
 ];
 
-export const AUTH_ROUTES = ["/login", "/signup"];
-
 export const LOGIN_PATH = "/login";
+
+export const ADMIN_LOGIN_PATH = "/admin/login";
+
+export const AUTH_ROUTES = [LOGIN_PATH, "/signup", ADMIN_LOGIN_PATH];
+
+export type LoginPortal = "staff" | "customer";
 
 export const ROLE_HOME: Record<UserRole, string> = {
   SUPER_ADMIN: "/admin",

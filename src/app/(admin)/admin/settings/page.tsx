@@ -7,7 +7,7 @@ import { Icon } from "@/components/shared/icon";
 import { SETTINGS_ROLES } from "@/config/topbar";
 import { ApiError } from "@/lib/api-client";
 import { getCurrentUser } from "@/lib/current-user";
-import { orderDateCode, parseSettingsTab, toSettingsState } from "@/lib/settings";
+import { parseSettingsTab, toSettingsState } from "@/lib/settings";
 import { SettingService } from "@/services/setting.service";
 
 export const metadata: Metadata = {
@@ -27,7 +27,6 @@ async function loadSettings() {
     return {
       ...toSettingsState(settings.data ?? []),
       telegramStatus: telegram?.data ?? null,
-      dateCode: orderDateCode(Date.now()),
       error: null,
     };
   } catch (error) {
@@ -64,7 +63,6 @@ async function SettingsSection({ searchParams }: SettingsPageProps) {
       images={result.images}
       telegramStatus={result.telegramStatus}
       initialTab={parseSettingsTab(params.tab)}
-      dateCode={result.dateCode}
     />
   );
 }

@@ -6,7 +6,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ApiError } from "@/lib/api-client";
 import { authStyles } from "@/lib/auth-styles";
-import { homeFor, isSafeRedirect } from "@/lib/route-guard";
+import type { LoginPortal } from "@/config/routes";
+import { portalRedirect } from "@/lib/route-guard";
 import { signInSchema, type SignInInput, type SignInValues } from "@/lib/validations/auth";
 import { AuthService } from "@/services/auth.service";
 import { AuthField } from "./auth-field";
@@ -17,7 +18,7 @@ import { PasswordField } from "./password-field";
 
 const isSignInField = (field: string): field is keyof SignInInput => field in signInSchema.shape;
 
-export function LoginForm() {
+export function LoginForm({ portal = "customer" }: { portal?: LoginPortal }) {
   const router = useRouter();
 
   const {
@@ -32,9 +33,9 @@ export function LoginForm() {
 
   const onSubmit = async (values: SignInValues) => {
     try {
-      const { data: user } = await AuthService.signIn(values);
+      const { data: user } = await AuthService.signIn({ ...values, portal });
       const callbackUrl = new URLSearchParams(window.location.search).get("callbackUrl");
-      router.replace(isSafeRedirect(callbackUrl) ? callbackUrl : homeFor(user?.role));
+      router.replace(portalRedirect(portal, callbackUrl, user?.role));
       router.refresh();
     } catch (error) {
       if (error instanceof ApiError && error.fieldErrors.length > 0) {
@@ -88,11 +89,13 @@ export function LoginForm() {
         </AuthSubmitButton>
       </form>
 
-      <AuthSocialSection
-        label="Or login with"
-        buttonLabel="Login with Google"
-        onError={(message) => setError("root", { message })}
-      />
+      {portal === "customer" && (
+        <AuthSocialSection
+          label="Or login with"
+          buttonLabel="Login with Google"
+          onError={(message) => setError("root", { message })}
+        />
+      )}
     </>
   );
 }

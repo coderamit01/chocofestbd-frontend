@@ -13,7 +13,6 @@ type GeneralSectionProps = {
   numbering: NumberingSettings;
   images: SettingImages["general"];
   uploadingField: string | null;
-  dateCode: string;
   onGeneralChange: (patch: Partial<GeneralSettings>) => void;
   onNumberingChange: (patch: Partial<NumberingSettings>) => void;
   onUpload: ImageUploadHandler;
@@ -37,7 +36,6 @@ export function GeneralSection({
   numbering,
   images,
   uploadingField,
-  dateCode,
   onGeneralChange,
   onNumberingChange,
   onUpload,
@@ -63,7 +61,7 @@ export function GeneralSection({
       label={label}
       htmlFor={id}
       error={errorFor(`numbering.${key}`)}
-      hint={`Next ${noun}: ${numbering[key] || "—"}-${dateCode}-•••••`}
+      hint={`Each ${noun} gets the next number: ${numbering[key] || "—"}-1000, ${numbering[key] || "—"}-1001…`}
     >
       <input
         id={id}
