@@ -21,6 +21,7 @@ type OrdersTableProps = {
   onToggleAll: () => void;
   onSort: (sort: OrderSortKey) => void;
   onChangeStatus: (order: OrderListItem) => void;
+  onDelete?: (order: OrderListItem) => void;
 };
 
 function SortButton({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
@@ -32,7 +33,7 @@ function SortButton({ label, active, onClick }: { label: string; active: boolean
   );
 }
 
-export function OrdersTable({ orders, query, selected, onToggle, onToggleAll, onSort, onChangeStatus }: OrdersTableProps) {
+export function OrdersTable({ orders, query, selected, onToggle, onToggleAll, onSort, onChangeStatus, onDelete }: OrdersTableProps) {
   const allOn = orders.length > 0 && orders.every((order) => selected.has(order.id));
   const head = tableStyles.head;
 
@@ -51,6 +52,7 @@ export function OrdersTable({ orders, query, selected, onToggle, onToggleAll, on
               selected={selected.has(order.id)}
               onToggle={() => onToggle(order.id)}
               onChangeStatus={() => onChangeStatus(order)}
+              onDelete={onDelete && (() => onDelete(order))}
             />
           ))}
         </ul>
@@ -166,6 +168,17 @@ export function OrdersTable({ orders, query, selected, onToggle, onToggleAll, on
                       >
                         <Icon name="print" size={16} strokeWidth={1.8} />
                       </Link>
+                      {onDelete && (
+                        <button
+                          type="button"
+                          aria-label={`Delete ${order.orderNumber}`}
+                          title="Delete"
+                          onClick={() => onDelete(order)}
+                          className={cn(buttonVariants({ variant: "square", size: "icon-md" }), "hover:bg-danger-soft hover:text-danger")}
+                        >
+                          <Icon name="trash" size={16} strokeWidth={1.8} />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

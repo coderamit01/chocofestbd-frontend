@@ -14,11 +14,12 @@ type OrderMobileCardProps = {
   selected: boolean;
   onToggle: () => void;
   onChangeStatus: () => void;
+  onDelete?: () => void;
 };
 
 const ACTION_CLASS = cn(buttonVariants({ variant: "outline", size: "sm" }), "flex-1 gap-1.5 px-2");
 
-export function OrderMobileCard({ order, selected, onToggle, onChangeStatus }: OrderMobileCardProps) {
+export function OrderMobileCard({ order, selected, onToggle, onChangeStatus, onDelete }: OrderMobileCardProps) {
   const units = unitCount(order.items);
 
   return (
@@ -74,6 +75,16 @@ export function OrderMobileCard({ order, selected, onToggle, onChangeStatus }: O
             <Icon name="print" size={15} strokeWidth={1.8} />
             Invoice
           </Link>
+          {onDelete && (
+            <button
+              type="button"
+              aria-label={`Delete ${order.orderNumber}`}
+              onClick={onDelete}
+              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "flex-none px-2.5 text-danger")}
+            >
+              <Icon name="trash" size={15} strokeWidth={1.8} />
+            </button>
+          )}
         </div>
       </div>
     </li>

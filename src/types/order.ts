@@ -216,6 +216,11 @@ export type OrderPreview = {
   coupon: { id: string; code: string; discountType: string } | null;
 };
 
+export type DeleteOrdersResult = {
+  deleted: number;
+  failed: { orderNumber: string; message: string }[];
+};
+
 export type BulkStatusResult = {
   updated: number;
   failed: { orderNumber: string; message: string }[];

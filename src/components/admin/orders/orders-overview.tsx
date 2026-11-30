@@ -1,7 +1,7 @@
 import { KpiGrid, type Kpi } from "@/components/admin/dashboard/kpi-card";
 import { AccessDenied } from "@/components/shared/access-denied";
 import { LoadError } from "@/components/shared/load-error";
-import { ORDER_ROLES } from "@/config/orders";
+import { ORDER_DELETE_ROLES, ORDER_ROLES } from "@/config/orders";
 import { getCurrentUser } from "@/lib/current-user";
 import { loadOrdersPage } from "@/lib/order-page-data";
 import { parseOrdersQuery } from "@/lib/order-query";
@@ -30,7 +30,9 @@ export async function OrdersOverview({ params }: { params: Record<string, string
   return (
     <>
       <KpiGrid kpis={orderKpis(data.summary)} />
-      <OrdersManager orders={data.orders} meta={data.meta} counts={data.counts} filterOptions={data.filters} query={query} />
+      <OrdersManager orders={data.orders} meta={data.meta} counts={data.counts} filterOptions={data.filters} query={query}
+        canDelete={ORDER_DELETE_ROLES.includes(currentUser.role)}
+      />
     </>
   );
 }

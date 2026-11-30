@@ -5,6 +5,8 @@ import type { OrderStatus, PaymentStatus } from "@/types/status";
 
 export const ORDER_ROLES: UserRole[] = ["SUPER_ADMIN", "ADMIN", "MANAGER", "ORDER_HANDLER"];
 
+export const ORDER_DELETE_ROLES: UserRole[] = ["SUPER_ADMIN", "ADMIN"];
+
 export const ORDERS_PATH = "/admin/orders";
 export const PAYMENTS_PATH = "/admin/payments";
 export const orderPath = (orderId: string) => `${ORDERS_PATH}/${orderId}`;

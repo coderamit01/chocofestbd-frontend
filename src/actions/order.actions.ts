@@ -5,7 +5,7 @@ import { DEFAULT_CANCEL_REASON, EXPORT_MAX_PAGES, EXPORT_PAGE_SIZE } from "@/con
 import { ApiError, type ApiResponse } from "@/lib/api-client";
 import { OrderService } from "@/services/order.service";
 import type { ActionResult } from "@/types/api";
-import type { BulkStatusResult, CreateOrderPayload, CustomerMatch, OrderFormOptions, OrderListItem, OrderPreview, OrdersQuery, StatusChangeInput } from "@/types/order";
+import type { BulkStatusResult, CreateOrderPayload, DeleteOrdersResult, CustomerMatch, OrderFormOptions, OrderListItem, OrderPreview, OrdersQuery, StatusChangeInput } from "@/types/order";
 
 type DataResult<T> = ActionResult & { data?: T };
 
@@ -45,6 +45,10 @@ export async function cancelOrderAction(orderId: string, reason: string, details
 
 export async function bulkOrderStatusAction(orderIds: string[], change: StatusChangeInput): Promise<DataResult<BulkStatusResult>> {
   return mutate(() => OrderService.bulkStatus(orderIds, change));
+}
+
+export async function deleteOrdersAction(orderIds: string[]): Promise<DataResult<DeleteOrdersResult>> {
+  return read(() => OrderService.deleteMany(orderIds));
 }
 
 export async function markPaymentPaidAction(orderId: string) {

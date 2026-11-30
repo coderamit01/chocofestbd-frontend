@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { DeleteOrdersDialog } from "@/components/admin/orders/delete-orders-dialog";
 import { Icon } from "@/components/shared/icon";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -16,8 +18,10 @@ import { OrderItemsCard } from "./order-items-card";
 import { OrderNotesCard } from "./order-notes-card";
 import { OrderTimeline } from "./order-timeline";
 
-export function OrderDetailView({ order }: { order: OrderDetail }) {
+export function OrderDetailView({ order, canDelete }: { order: OrderDetail; canDelete: boolean }) {
+  const router = useRouter();
   const [dialog, setDialog] = useState<OrderDialog | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const close = () => setDialog(null);
 
   const display = paymentDisplay(order);
@@ -55,6 +59,12 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
             <Icon name="print" size={18} strokeWidth={1.8} />
             Print invoice
           </Link>
+          {canDelete && (
+            <Button variant="destructive-soft" onClick={() => setDeleting(true)}>
+              <Icon name="trash" size={18} strokeWidth={1.8} />
+              Delete
+            </Button>
+          )}
           {canCancel && (
             <Button variant="destructive-soft" onClick={() => setDialog("cancel")}>
               Cancel order
@@ -96,6 +106,7 @@ export function OrderDetailView({ order }: { order: OrderDetail }) {
       {dialog === "cancel" && <CancelOrderDialog order={order} onClose={close} />}
       {dialog === "verify" && <VerifyPaymentDialog order={order} onClose={close} />}
       {dialog === "refund" && <RefundDialog order={order} onClose={close} />}
+      <DeleteOrdersDialog targets={deleting ? [order] : null} onClose={() => setDeleting(false)} onDeleted={() => router.replace(ORDERS_PATH)} />
     </>
   );
 }
