@@ -30,12 +30,26 @@ export const walletNumberInvalid = (wallet: MobileWallet) => wallet.enabled && !
 
 export const walletNeedsNumber = (wallet: MobileWallet) => wallet.enabled && (!wallet.accountNumber || walletNumberInvalid(wallet));
 
-export const gaIdInvalid = (value: string) => !!value && !/^G-[A-Z0-9]{6,12}$/.test(value);
-
-export const pixelIdInvalid = (value: string) => !!value && !/^\d{15,16}$/.test(value);
-
 export const settingsNeedingAttention = (values: SettingValues): Partial<Record<SettingsTab, boolean>> => ({
   payment: [values.payment.bkash, values.payment.nagad, values.payment.rocket].some(walletNeedsNumber),
-  seo: gaIdInvalid(values.seo.googleAnalyticsId) || pixelIdInvalid(values.seo.facebookPixelId),
+  // Hidden from Google: easy to forget before launch
+  seo: !values.seo.allowIndexing,
   pages: Object.values(values.legal).some((text) => !String(text ?? "").trim()),
 });
+
+const STORE_TIME = { timeZone: "Asia/Dhaka" } as const;
+const dayKey = (date: Date) => date.toLocaleDateString("en-CA", STORE_TIME);
+
+/** "updated today, 6:00 AM" / "updated yesterday, …" / "updated 28 Nov, …" */
+export const sitemapUpdatedLabel = (iso: string, now = new Date()) => {
+  const date = new Date(iso);
+  const time = date.toLocaleTimeString("en-US", { ...STORE_TIME, hour: "numeric", minute: "2-digit" });
+  const yesterday = new Date(now.getTime() - 86_400_000);
+  const day =
+    dayKey(date) === dayKey(now)
+      ? "today"
+      : dayKey(date) === dayKey(yesterday)
+        ? "yesterday"
+        : date.toLocaleDateString("en-GB", { ...STORE_TIME, day: "numeric", month: "short" });
+  return `updated ${day}, ${time}`;
+};

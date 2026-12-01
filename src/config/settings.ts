@@ -20,6 +20,7 @@ export const SETTINGS_TABS: { value: SettingsTab; label: string; icon: IconName 
   { value: "social", label: "Social", icon: "link" },
   { value: "storefront", label: "Storefront", icon: "banners" },
   { value: "pages", label: "Pages & policies", icon: "faqs" },
+  { value: "integrations", label: "Integrations", icon: "sliders" },
 ];
 
 export const SETTINGS_TAB_VALUES = SETTINGS_TABS.map((tab) => tab.value);
@@ -32,6 +33,7 @@ export const SETTINGS_TAB_GROUPS: Record<SettingsTab, EditableSettingGroup[]> = 
   social: ["social"],
   storefront: ["storefront"],
   pages: ["legal"],
+  integrations: [],
 };
 
 export type WalletKey = keyof Pick<PaymentSettings, "bkash" | "nagad" | "rocket">;
@@ -103,6 +105,9 @@ export const STOREFRONT_ICON_OPTIONS: SelectMenuOption<StorefrontTrustItem["icon
 
 export const SEO_TITLE_LIMIT = 60;
 export const SEO_DESCRIPTION_LIMIT = 160;
+
+/** Page name used to preview the title template */
+export const SEO_TEMPLATE_EXAMPLE = "Gift boxes";
 
 export const STORE_HOST = "chocofestbd.com";
 

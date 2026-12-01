@@ -371,6 +371,16 @@
   }
 }
 
+@keyframes analytics-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(31 138 76 / 45%);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgb(31 138 76 / 0%);
+  }
+}
+
 @keyframes choco-drip {
   0%,
   100% {

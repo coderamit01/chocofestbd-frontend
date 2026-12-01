@@ -10,7 +10,7 @@ import { getProductReviews } from "@/services/store-review.service";
 
 export async function generateMetadata({ params }: PageProps<"/product/[slug]">): Promise<Metadata> {
   const product = await getStoreProduct((await params).slug);
-  if (!product) return { title: "Product not found | Chocofest BD" };
+  if (!product) return { title: "Product not found" };
 
   const title = product.metaTitle ?? product.name;
   const description = product.metaDescription ?? product.shortDescription ?? undefined;
@@ -18,7 +18,8 @@ export async function generateMetadata({ params }: PageProps<"/product/[slug]">)
   const image = { url: product.metaImage ?? product.image, alt: product.name };
 
   return {
-    title: `${title} | Chocofest BD`,
+    // A custom meta title is used as written; the product name gets the title template from Settings › SEO
+    title: product.metaTitle ? { absolute: product.metaTitle } : product.name,
     description,
     alternates: { canonical: url },
     openGraph: { type: "website", siteName: "Chocofest BD", url, title, description, images: [image] },

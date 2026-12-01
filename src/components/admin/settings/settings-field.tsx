@@ -5,6 +5,8 @@ import { cn } from "@/lib/utils";
 
 type SettingsFieldProps = {
   label: string;
+  /** Small grey text after the label, like “(optional)” */
+  labelNote?: string;
   htmlFor?: string;
   required?: boolean;
   hint?: ReactNode;
@@ -15,17 +17,20 @@ type SettingsFieldProps = {
   children: ReactNode;
 };
 
-export function SettingsField({ label, htmlFor, required, hint, counter, counterInvalid, error, className, children }: SettingsFieldProps) {
+export function SettingsField({ label, labelNote, htmlFor, required, hint, counter, counterInvalid, error, className, children }: SettingsFieldProps) {
+  const labelContent = (
+    <>
+      {label}
+      {labelNote && <span className="ml-1 text-xs font-normal text-ink-3">{labelNote}</span>}
+      {required && <span className={formStyles.required}>*</span>}
+    </>
+  );
   const labelNode = htmlFor ? (
     <label htmlFor={htmlFor} className={formStyles.label}>
-      {label}
-      {required && <span className={formStyles.required}>*</span>}
+      {labelContent}
     </label>
   ) : (
-    <span className={formStyles.label}>
-      {label}
-      {required && <span className={formStyles.required}>*</span>}
-    </span>
+    <span className={formStyles.label}>{labelContent}</span>
   );
 
   return (

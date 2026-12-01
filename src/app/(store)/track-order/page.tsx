@@ -5,7 +5,7 @@ import { Breadcrumbs } from "@/components/store/ui/breadcrumbs";
 import { PageContainer } from "@/components/store/ui/page-container";
 
 export const metadata: Metadata = {
-  title: "Track order | Chocofest BD",
+  title: "Track order",
 };
 
 const firstParam = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);

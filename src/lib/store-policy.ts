@@ -39,6 +39,6 @@ export const toStorePolicy = (copy: PolicyCopy, legal: PublicLegalPages, hours: 
 });
 
 export const policyMetadata = (copy: PolicyCopy): Metadata => ({
-  title: `${copy.title} | Chocofest BD`,
+  title: copy.title,
   description: copy.description,
 });

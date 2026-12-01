@@ -10,8 +10,10 @@ import { SETTINGS_TABS, SETTINGS_TAB_GROUPS } from "@/config/settings";
 import { settingsNeedingAttention } from "@/lib/settings";
 import { cn } from "@/lib/utils";
 import { SettingClient } from "@/services/setting.client";
-import type { EditableSettingGroup, SettingImages, SettingsTab, SettingValues, TelegramStatus } from "@/types/setting";
+import type { EditableSettingGroup, SettingImages, SettingsTab, SettingValues, SitemapInfo, TelegramStatus } from "@/types/setting";
+import type { IntegrationSettings } from "@/types/integration";
 import { GeneralSection } from "./general-section";
+import { IntegrationsSection } from "./integrations-section";
 import { PagesSection } from "./pages-section";
 import { PaymentSection } from "./payment-section";
 import { SeoSection } from "./seo-section";
@@ -24,6 +26,8 @@ type SettingsManagerProps = {
   initialValues: SettingValues;
   images: SettingImages;
   telegramStatus: TelegramStatus | null;
+  integrations: IntegrationSettings | null;
+  sitemap: SitemapInfo | null;
   initialTab: SettingsTab;
 };
 
@@ -32,7 +36,7 @@ const GROUPS = Object.values(SETTINGS_TAB_GROUPS).flat();
 const tabHasError = (tab: SettingsTab, fields: string[]) =>
   fields.some((field) => SETTINGS_TAB_GROUPS[tab].some((group) => field === group || field.startsWith(`${group}.`)));
 
-export function SettingsManager({ initialValues, images, telegramStatus, initialTab }: SettingsManagerProps) {
+export function SettingsManager({ initialValues, images, telegramStatus, integrations, sitemap, initialTab }: SettingsManagerProps) {
   const router = useRouter();
   const [tab, setTab] = useState<SettingsTab>(initialTab);
   const [baseline, setBaseline] = useState(initialValues);
@@ -170,6 +174,9 @@ export function SettingsManager({ initialValues, images, telegramStatus, initial
               onChange={update("seo")}
               errorFor={errorFor}
               images={images.seo}
+              favicon={images.general.favicon}
+              sitemap={sitemap}
+              onOpenIntegrations={() => selectTab("integrations")}
               storeName={draft.general.storeName}
               tagline={draft.general.tagline}
               uploading={uploadingField === "ogImage"}
@@ -189,6 +196,12 @@ export function SettingsManager({ initialValues, images, telegramStatus, initial
             <StorefrontSection value={draft.storefront} onChange={update("storefront")} errorFor={errorFor} />
           )}
           {tab === "pages" && <PagesSection value={draft.legal} onChange={update("legal")} errorFor={errorFor} />}
+          {tab === "integrations" &&
+            (integrations ? (
+              <IntegrationsSection initial={integrations} />
+            ) : (
+              <p className="text-caption text-ink-3">Couldn’t load integrations. Please refresh the page.</p>
+            ))}
         </section>
       </div>
 

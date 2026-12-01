@@ -1,5 +1,5 @@
 import type { DiscountType } from "@/types/coupon";
-import type { GeneralSettings, LegalSettings, SocialSettings, StorefrontSettings } from "@/types/setting";
+import type { GeneralSettings, LegalSettings, SeoSettings, SocialSettings, StorefrontSettings } from "@/types/setting";
 import type { PublicMenus } from "@/types/menu";
 import type { ShopByCategorySettings } from "@/types/shop-by-category";
 import type { PublicPaymentMethod } from "@/types/store-checkout";
@@ -10,9 +10,15 @@ export type PublicGeneralSettings = GeneralSettings & {
   favicon: string | null;
 };
 
+export type PublicSeoSettings = Pick<SeoSettings, "metaTitle" | "metaDescription" | "titleTemplate" | "allowIndexing" | "robotsTxt"> & { ogImage: string | null };
+
+export type PublicTracking = { gaMeasurementId: string; gtmId: string; metaPixelId: string; searchConsoleCode: string };
+
 export type PublicStoreSettings = {
   general: PublicGeneralSettings;
   social: SocialSettings;
+  seo: PublicSeoSettings;
+  tracking: PublicTracking;
   paymentMethods: PublicPaymentMethod[];
   storefront: StorefrontSettings;
   menus: PublicMenus;

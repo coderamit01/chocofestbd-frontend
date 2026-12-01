@@ -51,7 +51,7 @@ export const ADMIN_NAV: NavSection[] = [
     items: [
       { title: "Products", url: "/admin/products", icon: "products", roles: MANAGERS },
       { title: "Categories", url: "/admin/categories", icon: "categories", roles: MANAGERS },
-      { title: "Shop by category", url: "/admin/shop-by-category", icon: "grid", roles: MANAGERS },
+      { title: "Shop by category", url: "/admin/shop-by-category", icon: "storefront", roles: MANAGERS },
       { title: "Brands", url: "/admin/brands", icon: "brands", roles: MANAGERS },
       { title: "Tags", url: "/admin/tags", icon: "tags", roles: MANAGERS },
       { title: "Collections", url: "/admin/collections", icon: "collections", roles: MANAGERS },
@@ -83,6 +83,7 @@ export const ADMIN_NAV: NavSection[] = [
     label: "System",
     showLabel: true,
     items: [
+      { title: "Analytics", url: "/admin/analytics", icon: "chart", roles: ADMINS },
       { title: "Staff & roles", url: "/admin/staff", icon: "staff", roles: SUPER_ADMIN },
       { title: "Notifications", url: "/admin/notifications", icon: "notifications", roles: ORDER_TEAM, countKey: "notifications" },
       { title: "Settings", url: "/admin/settings", icon: "settings", roles: ADMINS },

@@ -6,7 +6,7 @@ import { ProfileForm } from "@/components/store/account/profile-form";
 import { getAccountProfile } from "@/services/store-account.service";
 
 export const metadata: Metadata = {
-  title: "Profile | Chocofest BD",
+  title: "Profile",
 };
 
 async function AccountProfile() {

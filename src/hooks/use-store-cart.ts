@@ -14,6 +14,7 @@ import {
   maxCartQuantity,
 } from "@/lib/store-cart";
 import { toProductSnapshot } from "@/lib/store-catalog";
+import { tracking } from "@/lib/tracking";
 import { cartApi } from "@/services/store-cart.client";
 import type { CartLine, CartState, PlacedOrder, ServerCart } from "@/types/store-cart";
 import type { DeliveryZone } from "@/types/store-checkout";
@@ -107,6 +108,7 @@ function add(product: ProductSummary, quantity = 1) {
 
   update(({ items }) => ({ items: replaceLine(items, { product: toProductSnapshot(product), quantity: next }) }));
   void mirror(() => cartApi.add(product.id, next - current));
+  tracking.addToCart({ id: product.id, name: product.name, price: product.price, quantity: next - current });
   return true;
 }
 

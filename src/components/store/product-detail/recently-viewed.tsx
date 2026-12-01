@@ -37,7 +37,7 @@ export function RecentlyViewed({ product }: { product: ProductSummary }) {
         </button>
       }
     >
-      <ProductRailRow products={products} />
+      <ProductRailRow products={products} label="recently viewed products" />
     </PageSection>
   );
 }

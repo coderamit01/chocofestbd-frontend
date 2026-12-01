@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import { cn } from "cn";
 import { HeroCarouselArrow } from "@/components/store/home/hero-carousel-arrow";
 import { HeroSlide } from "@/components/store/home/hero-slide";
@@ -10,38 +10,75 @@ import { useSwipeDrag } from "@/hooks/use-swipe-drag";
 
 type HeroCarouselProps = { slides: HeroBannerItem[]; interval: number };
 
+const SLIDE_TRANSITION = "transform 900ms cubic-bezier(.65,0,.35,1)";
+
 export function HeroCarousel({ slides, interval }: HeroCarouselProps) {
-  const [active, setActive] = useState(0);
   const count = slides.length;
-  const step = (delta: number) => setActive((index) => (index + delta + count) % count);
+  const loops = count > 1;
+  // With a copy of the last slide before the first and of the first after the last,
+  // the track always slides one step, then jumps back to the real slide unseen.
+  const track = loops ? [slides[count - 1], ...slides, slides[0]] : slides;
+  const [position, setPosition] = useState(loops ? 1 : 0);
+  const [animate, setAnimate] = useState(true);
+  const active = loops ? (position - 1 + count) % count : 0;
+
+  const goTo = (next: number) => {
+    setAnimate(true);
+    setPosition(Math.max(0, Math.min(count + 1, next)));
+  };
+  const step = (delta: number) => goTo(position + delta);
   const { offset, dragging, handlers } = useSwipeDrag({ onSwipe: step });
 
+  const settle = () => {
+    if (position === 0 || position === count + 1) {
+      setAnimate(false);
+      setPosition(position === 0 ? count : 1);
+    }
+  };
+
   useEffect(() => {
-    if (dragging || count < 2) return;
-    const timer = setTimeout(() => setActive((index) => (index + 1) % count), interval);
+    if (dragging || !loops) return;
+    const timer = setTimeout(() => goTo(position + 1), interval);
     return () => clearTimeout(timer);
-  }, [active, dragging, count, interval]);
+  });
 
   return (
     <div className="group/hero relative h-[440px] overflow-hidden rounded-[12px] bg-[#efe7e1] max-[1180px]:aspect-[16/8.4] max-[1180px]:h-auto max-[900px]:aspect-video max-[900px]:rounded-[10px]">
       <div
-        {...(count > 1 ? handlers : {})}
-        style={{ "--hero-i": active, "--hero-drag": `${offset}px` } as CSSProperties}
+        {...(loops ? handlers : {})}
+        onTransitionEnd={(event) => event.target === event.currentTarget && settle()}
+        style={{
+          transform: `translate3d(calc(${position * -100}% + ${offset}px), 0, 0)`,
+          transition: dragging || !animate ? "none" : SLIDE_TRANSITION,
+        }}
         className={cn(
-          "absolute inset-0 flex translate-x-[calc(var(--hero-i)*-100%_+_var(--hero-drag))] touch-pan-y select-none",
-          count > 1 && "cursor-grab",
-          dragging
-            ? "cursor-grabbing transition-none"
-            : "transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none",
+          "absolute inset-0 flex touch-pan-y select-none will-change-transform",
+          loops && "cursor-grab",
+          dragging && "cursor-grabbing",
         )}
       >
-        {slides.map((slide, index) => (
-          <HeroSlide key={slide.id} slide={slide} active={index === active} preload={index === 0} />
-        ))}
+        {track.map((slide, index) => {
+          const real = loops ? index - 1 : index;
+          const isClone = real < 0 || real >= count;
+          return (
+            <HeroSlide
+              key={isClone ? `clone-${index}` : slide.id}
+              slide={slide}
+              active={!isClone && real === active}
+              shown={index === position}
+              animate={animate}
+              preload={real === 0 && !isClone}
+            />
+          );
+        })}
       </div>
-      <HeroCarouselArrow direction="prev" onClick={() => step(-1)} />
-      <HeroCarouselArrow direction="next" onClick={() => step(1)} />
-      <HeroSlideDots count={count} active={active} onSelect={setActive} />
+      {loops && (
+        <>
+          <HeroCarouselArrow direction="prev" onClick={() => step(-1)} />
+          <HeroCarouselArrow direction="next" onClick={() => step(1)} />
+        </>
+      )}
+      <HeroSlideDots count={count} active={active} onSelect={(index) => goTo(index + 1)} />
     </div>
   );
 }

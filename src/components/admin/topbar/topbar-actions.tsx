@@ -7,6 +7,7 @@ import type { UserRole } from "@/types/auth";
 import { TopbarAccount } from "./topbar-account";
 import { TopbarNotifications } from "./topbar-notifications";
 import { TopbarSearch } from "./topbar-search";
+import { TopbarViewSite } from "./topbar-view-site";
 
 export function TopbarActions() {
   const { data } = authClient.useSession();
@@ -19,6 +20,7 @@ export function TopbarActions() {
 
   return (
     <div className="flex items-center gap-3 max-[900px]:gap-2">
+      <TopbarViewSite />
       <TopbarSearch role={role} open={panel === "search"} onToggle={toggle("search")} onClose={close} />
       <TopbarNotifications
         open={panel === "notifications"}

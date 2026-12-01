@@ -15,7 +15,7 @@ export function CategoryRail({ categories }: { categories: HomeCategory[] }) {
   return (
     <div className="relative">
       <CategoryArrow direction="left" onClick={() => rotate(-1)} />
-      <div className="grid auto-cols-[calc((100%-140px)/6)] grid-flow-col gap-7 overflow-hidden max-[1180px]:auto-cols-[calc((100%-60px)/4)] max-[1180px]:gap-5 max-[900px]:-mx-3.5 max-[900px]:snap-x max-[900px]:snap-mandatory max-[900px]:overflow-x-auto max-[900px]:px-3.5 max-[900px]:pb-1.5">
+      <div className="grid auto-cols-[calc((100%-168px)/8)] grid-flow-col gap-6 overflow-hidden max-[1180px]:auto-cols-[calc((100%-100px)/6)] max-[1180px]:gap-5 max-[900px]:auto-cols-[calc((100%-60px)/4)] max-[900px]:-mx-3.5 max-[900px]:snap-x max-[900px]:snap-mandatory max-[900px]:overflow-x-auto max-[900px]:px-3.5 max-[900px]:scrollbar-none">
         {ordered.map(({ category, shape }) => (
           <CategoryTile key={category.id} category={category} shape={shape} />
         ))}

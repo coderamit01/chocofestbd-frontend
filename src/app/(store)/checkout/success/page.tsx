@@ -6,7 +6,7 @@ import { toStoreContact } from "@/lib/store-settings";
 import { getStoreSettings } from "@/services/store-setting.service";
 
 export const metadata: Metadata = {
-  title: "Order placed | Chocofest BD",
+  title: "Order placed",
   description: "Thank you for your order. Here is what happens next.",
   robots: { index: false },
 };

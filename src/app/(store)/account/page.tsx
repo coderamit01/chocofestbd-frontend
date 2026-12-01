@@ -8,7 +8,7 @@ import { accountStats } from "@/lib/store-account";
 import { getAccountProfile, getMyOrders } from "@/services/store-account.service";
 
 export const metadata: Metadata = {
-  title: "My account | Chocofest BD",
+  title: "My account",
 };
 
 async function AccountOrders() {

@@ -15,6 +15,7 @@ import { PAYMENT_LABELS } from "@/config/store-checkout";
 import { cartActions, useStoreCart } from "@/hooks/use-store-cart";
 import { copyWithToast } from "@/lib/clipboard";
 import { firstName } from "@/lib/store-cart";
+import { tracking } from "@/lib/tracking";
 import { deliveryDays } from "@/lib/store-checkout";
 import { formatPhone, formatTaka } from "@/lib/utils";
 import type { OrderTimelineStep } from "@/types/store-checkout";
@@ -27,7 +28,22 @@ export function OrderSuccessView({ contact }: { contact: StoreContact }) {
   const current = placed && (!orderNumber || placed.order.orderNumber === orderNumber) ? placed : null;
 
   useEffect(() => {
-    if (current) cartActions.settleOrder();
+    if (!current) return;
+    // Settling marks the order as seen, so a reload doesn’t count the purchase again
+    if (!current.settled) {
+      const { order } = current;
+      tracking.purchase(
+        order.orderNumber,
+        order.items.map((item) => ({
+          id: item.productId ?? item.id,
+          name: item.productName,
+          price: Number(item.unitPrice),
+          quantity: item.quantity,
+        })),
+        Number(order.total),
+      );
+    }
+    cartActions.settleOrder();
   }, [current]);
 
   if (!ready) return <div className="min-h-[60vh]" />;

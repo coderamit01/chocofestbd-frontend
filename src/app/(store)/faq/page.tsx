@@ -6,7 +6,7 @@ import { FAQ_CATEGORIES } from "@/config/store-faq";
 import { getStoreFaqs } from "@/services/store-faq.service";
 
 export const metadata: Metadata = {
-  title: "Help & FAQ | Chocofest BD",
+  title: "Help & FAQ",
   description: "Answers about delivery, payment, products, returns and gifting at ChocoFest BD.",
 };
 

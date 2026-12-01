@@ -10,7 +10,7 @@ import { toContactStore, toContactWays, toStoreContact } from "@/lib/store-setti
 import { getStoreSettings } from "@/services/store-setting.service";
 
 export const metadata: Metadata = {
-  title: "Contact us | Chocofest BD",
+  title: "Contact us",
   description: "Call, WhatsApp, Messenger or send us a message — we reply fast.",
 };
 

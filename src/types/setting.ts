@@ -56,6 +56,9 @@ export type NotificationSettings = {
 export type SeoSettings = {
   metaTitle: string;
   metaDescription: string;
+  /** %s is replaced by the page name */
+  titleTemplate: string;
+  allowIndexing: boolean;
   googleAnalyticsId: string;
   gtmId: string;
   facebookPixelId: string;
@@ -154,4 +157,7 @@ export type TelegramStatus = {
   chatTitle: string | null;
 };
 
-export type SettingsTab = "general" | "payment" | "notifications" | "seo" | "social" | "storefront" | "pages";
+export type SettingsTab = "general" | "payment" | "notifications" | "seo" | "social" | "storefront" | "pages" | "integrations";
+
+/** sitemap.xml as shown in Settings › SEO */
+export type SitemapInfo = { count: number; generatedAt: string };

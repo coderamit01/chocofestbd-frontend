@@ -43,7 +43,11 @@ type ListingMetaInput = {
   metaDescription?: string | null;
   metaImage?: string | null;
   description?: string | null;
+  /** Share image used when the listing has none of its own: the site image from Settings › SEO */
+  fallbackImages?: OpenGraphImages;
 };
+
+type OpenGraphImages = NonNullable<NonNullable<Metadata["openGraph"]>["images"]>;
 
 const CLEARED: ListingPatch = { selected: { category: "", brand: "", stock: "" }, min: 0, max: LISTING_PRICE_LIMIT };
 
@@ -209,13 +213,17 @@ export function buildListing(state: ListingState, { products, total }: ListingPr
   };
 }
 
-export const listingTitle = (title: string) => `${title} | ${LISTING_SITE_NAME}`;
+/** The page name only: the store layout adds the title template from Settings › SEO */
+export const listingTitle = (title: string) => title;
 
-export const listingMetadata = ({ title, metaTitle, metaDescription, metaImage, description }: ListingMetaInput): Metadata => {
+export const listingMetadata = ({ title, metaTitle, metaDescription, metaImage, description, fallbackImages }: ListingMetaInput): Metadata => {
   const summary = metaDescription ?? description ?? undefined;
+  const shareTitle = metaTitle ?? title;
+  const images = metaImage ? [metaImage] : fallbackImages;
   return {
-    title: metaTitle ?? listingTitle(title),
+    title: metaTitle ? { absolute: metaTitle } : listingTitle(title),
     description: summary,
-    openGraph: { title: metaTitle ?? title, description: summary, images: metaImage ? [metaImage] : undefined },
+    openGraph: { type: "website", siteName: LISTING_SITE_NAME, title: shareTitle, description: summary, images },
+    twitter: { card: images ? "summary_large_image" : "summary", title: shareTitle, description: summary, images },
   };
 };

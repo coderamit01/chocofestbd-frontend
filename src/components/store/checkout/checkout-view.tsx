@@ -23,6 +23,7 @@ import { cartActions, useStoreCart } from "@/hooks/use-store-cart";
 import { authClient } from "@/lib/auth-client";
 import { cartTotals, firstName, toCheckoutItems } from "@/lib/store-cart";
 import { accountEmail, apiErrorDetail, orderAmounts, resolveZone, toFormErrors } from "@/lib/store-checkout";
+import { tracking } from "@/lib/tracking";
 import { formatTaka } from "@/lib/utils";
 import {
   CHECKOUT_FIELD_LABELS,
@@ -52,6 +53,7 @@ export function CheckoutView({ zones, payments, districts }: CheckoutViewProps) 
   const user = session?.user ?? null;
   const summaryId = useId();
   const prefilledFor = useRef<string | null>(null);
+  const checkoutTracked = useRef(false);
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [known, setKnown] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -67,6 +69,14 @@ export function CheckoutView({ zones, payments, districts }: CheckoutViewProps) 
     reValidateMode: "onSubmit",
   });
   const values = useWatch({ control }) as CheckoutValues;
+
+  useEffect(() => {
+    if (checkoutTracked.current || !cart.ready || !cart.items.length) return;
+    checkoutTracked.current = true;
+    tracking.beginCheckout(
+      cart.items.map(({ product, quantity }) => ({ id: product.id, name: product.name, price: product.price, quantity })),
+    );
+  }, [cart.ready, cart.items]);
 
   const zone = resolveZone(zones, cart.zone);
   const phone = isValidPhone(values.phone) ? values.phone : undefined;

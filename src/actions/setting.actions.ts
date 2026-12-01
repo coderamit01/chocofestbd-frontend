@@ -1,11 +1,12 @@
 "use server";
 
-import { refresh, revalidateTag } from "next/cache";
-import { STORE_SETTINGS_TAG } from "@/config/store-settings";
+import { refresh, revalidateTag, updateTag } from "next/cache";
+import { SITEMAP_TAG, STORE_SETTINGS_TAG } from "@/config/store-settings";
 import { ApiError, type ApiFieldError } from "@/lib/api-client";
+import { getSitemap } from "@/lib/sitemap";
 import { SettingService } from "@/services/setting.service";
 import type { ActionResult } from "@/types/api";
-import type { EditableSettingGroup, SettingValues } from "@/types/setting";
+import type { EditableSettingGroup, SettingValues, SitemapInfo } from "@/types/setting";
 
 export type SaveSettingsResult = ActionResult & {
   savedGroups: EditableSettingGroup[];
@@ -68,4 +69,15 @@ export async function sendTelegramTestAction(credentials: { botToken: string; ch
 
 export async function refreshSettingsAction() {
   refresh();
+}
+
+/** Rebuilds sitemap.xml now instead of waiting for the hourly refresh. */
+export async function regenerateSitemapAction(): Promise<SitemapInfo | null> {
+  updateTag(SITEMAP_TAG);
+  try {
+    const { urls, generatedAt } = await getSitemap();
+    return { count: urls.length, generatedAt };
+  } catch {
+    return null;
+  }
 }

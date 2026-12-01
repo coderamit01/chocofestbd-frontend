@@ -6,6 +6,8 @@ import type { PublicLegalPages, PublicStoreSettings } from "@/types/store-settin
 const withDefaults = (data: Partial<PublicStoreSettings> | undefined): PublicStoreSettings => ({
   general: { ...EMPTY_STORE_SETTINGS.general, ...data?.general },
   social: { ...EMPTY_STORE_SETTINGS.social, ...data?.social },
+  seo: { ...EMPTY_STORE_SETTINGS.seo, ...data?.seo },
+  tracking: { ...EMPTY_STORE_SETTINGS.tracking, ...data?.tracking },
   paymentMethods: data?.paymentMethods ?? EMPTY_STORE_SETTINGS.paymentMethods,
   storefront: { ...EMPTY_STORE_SETTINGS.storefront, ...data?.storefront },
   menus: { ...EMPTY_STORE_SETTINGS.menus, ...data?.menus },

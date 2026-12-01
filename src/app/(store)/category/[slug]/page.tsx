@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, ResolvingMetadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BrandListing } from "@/components/store/listing/brand-listing";
@@ -22,11 +22,11 @@ async function resolveListing(slug: string) {
   return { category: null, brand: await getStoreBrand(slug) };
 }
 
-export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: CategoryPageProps, parent: ResolvingMetadata): Promise<Metadata> {
   const { category, brand } = await resolveListing((await params).slug);
   const subject = category ?? brand;
   if (!subject) return { title: listingTitle(LISTING_NOT_FOUND_TITLE) };
-  return listingMetadata({ title: subject.name, ...subject });
+  return listingMetadata({ title: subject.name, ...subject, fallbackImages: (await parent).openGraph?.images });
 }
 
 async function CategoryContent({ params, searchParams }: CategoryPageProps) {

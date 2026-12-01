@@ -7,7 +7,7 @@ import { getDeliveryZones, getPaymentOptions } from "@/services/store-checkout.s
 import { getStoreProducts } from "@/services/store-product.service";
 
 export const metadata: Metadata = {
-  title: "Your cart | Chocofest BD",
+  title: "Your cart",
   description: "Review your chocolates, apply a coupon and check your delivery charge before checkout.",
 };
 

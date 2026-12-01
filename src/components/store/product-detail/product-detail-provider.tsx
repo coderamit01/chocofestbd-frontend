@@ -1,12 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { createContext, use, useState, type ReactNode } from "react";
+import { createContext, use, useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { STORE_ROUTES } from "@/config/store-header";
 import { cartActions, useCartQuantity } from "@/hooks/use-store-cart";
 import { useIsWishlisted, wishlistActions } from "@/hooks/use-store-wishlist";
 import { maxCartQuantity } from "@/lib/store-cart";
+import { tracking } from "@/lib/tracking";
 import { formatTaka } from "@/lib/utils";
 import type { ProductSummary } from "@/types/store-product";
 
@@ -54,6 +55,10 @@ export function ProductDetailProvider({ product, children }: ProductDetailProvid
   const [selected, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
   const quantity = Math.min(selected, Math.max(1, maxQuantity));
+
+  useEffect(() => {
+    tracking.viewItem({ id: product.id, name: product.name, price: product.price, quantity: 1 });
+  }, [product.id, product.name, product.price]);
 
   const addToCart = () => {
     if (!cartActions.add(product, quantity)) return;

@@ -8,7 +8,7 @@ import { toStoreCoupon } from "@/lib/store-offers";
 import { getOfferCoupons } from "@/services/store-coupon.service";
 
 export const metadata: Metadata = {
-  title: "Today’s offers & coupons | Chocofest BD",
+  title: "Today’s offers & coupons",
   description: "Every active deal in one place. Coupons apply at checkout — tap to copy.",
 };
 

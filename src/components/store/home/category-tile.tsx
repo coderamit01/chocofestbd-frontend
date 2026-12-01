@@ -31,12 +31,12 @@ export function CategoryTile({ category, shape }: CategoryTileProps) {
             alt=""
             width={640}
             height={640}
-            sizes="(max-width: 900px) 60px, (max-width: 1180px) 20vw, 140px"
+            sizes="(max-width: 900px) 60px, (max-width: 1180px) 14vw, 110px"
             className={cn("block h-full w-full object-contain", !category.image && "opacity-35")}
           />
         </span>
       </span>
-      <b className="mt-0 font-sans text-base leading-[1.3] font-medium text-ink group-hover:text-brand-text max-[900px]:text-[13.5px]">
+      <b className="mt-0 font-sans text-[15px] leading-[1.3] font-medium text-ink group-hover:text-brand-text max-[900px]:text-[13.5px]">
         {category.name}
       </b>
     </Link>

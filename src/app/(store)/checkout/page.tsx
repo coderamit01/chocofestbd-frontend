@@ -5,7 +5,7 @@ import { PageContainer } from "@/components/store/ui/page-container";
 import { getDeliveryZones, getDistricts, getPaymentOptions } from "@/services/store-checkout.service";
 
 export const metadata: Metadata = {
-  title: "Checkout | Chocofest BD",
+  title: "Checkout",
   description: "Add your delivery address, pick a delivery option and pay with cash on delivery, bKash or Nagad.",
 };
 

@@ -5,7 +5,7 @@ import { AddressBook } from "@/components/store/account/address-book";
 import { getAddressDistricts, getAddressZones, getMyAddresses } from "@/services/store-address.service";
 
 export const metadata: Metadata = {
-  title: "Saved addresses | Chocofest BD",
+  title: "Saved addresses",
 };
 
 async function AccountAddresses() {

@@ -13,7 +13,7 @@ export function RelatedProducts({ products, moreHref }: RelatedProductsProps) {
 
   return (
     <PageSection title="You may also like" action={<SectionMoreLink href={moreHref} label="See all" />}>
-      <ProductRailRow products={products} />
+      <ProductRailRow products={products} label="products you may like" />
     </PageSection>
   );
 }

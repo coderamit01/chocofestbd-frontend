@@ -3,7 +3,7 @@ import { AccountShell } from "@/components/store/account/account-shell";
 import { WishlistView } from "@/components/store/account/wishlist-view";
 
 export const metadata: Metadata = {
-  title: "Wishlist | Chocofest BD",
+  title: "Wishlist",
 };
 
 export default function WishlistPage() {
