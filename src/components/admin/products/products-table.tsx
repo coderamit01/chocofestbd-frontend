@@ -7,6 +7,7 @@ import { tableStyles } from "@/lib/table-styles";
 import { cn } from "@/lib/utils";
 import type { AdminProduct } from "@/types/product";
 import { CopySkuButton } from "./copy-sku-button";
+import { ViewOnStoreButton } from "./view-on-store-button";
 import { ProductRowMenu, type ProductMenuAction } from "./product-row-menu";
 import { ProductThumb } from "./product-thumb";
 
@@ -117,7 +118,8 @@ export function ProductsTable({ products, selected, canTrash, canDelete, isPendi
                   />
                 </td>
                 <td className={cn(tableStyles.bareCell, on && "bg-brand-50")}>
-                  <div className="flex justify-end">
+                  <div className="flex justify-end gap-2">
+                    <ViewOnStoreButton name={product.name} slug={product.slug} status={product.status} trashed={!!product.deletedAt} />
                     <ProductRowMenu product={product} canTrash={canTrash} canDelete={canDelete} disabled={isPending} onAction={onAction} />
                   </div>
                 </td>

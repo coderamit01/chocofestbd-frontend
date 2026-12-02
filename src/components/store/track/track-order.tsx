@@ -35,7 +35,7 @@ export function TrackOrder({ initialOrder = "", initialPhone = "" }: TrackOrderP
       try {
         const { data } = await accountApi.track({ orderNumber: number.trim(), phone: mobile });
         if (!data) throw new ApiError(TRACK_NOT_FOUND, 404);
-        const tracked = toTrackedOrder(data);
+        const tracked = toTrackedOrder(data, mobile);
         setOrder(tracked);
         toast.success("Order found", {
           description: `${tracked.number} · ${orderStatusMeta(tracked.status).label}`,

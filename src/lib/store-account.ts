@@ -1,3 +1,4 @@
+import { toCustomerParcel } from "@/config/couriers";
 import {
   ACTIVE_ORDER_STATUSES,
   ADDRESS_ICONS,
@@ -30,6 +31,7 @@ export const toOrderItem = ({ productName, productImage, quantity }: ServerOrder
 });
 
 export const toCustomerOrder = (order: ServerCustomerOrder): CustomerOrder => ({
+  parcel: toCustomerParcel(order, order.recipientPhone),
   id: order.id,
   number: order.orderNumber,
   date: formatDate(order.createdAt),

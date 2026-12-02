@@ -11,7 +11,9 @@ import { settingsNeedingAttention } from "@/lib/settings";
 import { cn } from "@/lib/utils";
 import { SettingClient } from "@/services/setting.client";
 import type { EditableSettingGroup, SettingImages, SettingsTab, SettingValues, SitemapInfo, TelegramStatus } from "@/types/setting";
+import type { CourierSettings } from "@/types/courier";
 import type { IntegrationSettings } from "@/types/integration";
+import { CouriersSection } from "./couriers-section";
 import { GeneralSection } from "./general-section";
 import { IntegrationsSection } from "./integrations-section";
 import { PagesSection } from "./pages-section";
@@ -27,6 +29,7 @@ type SettingsManagerProps = {
   images: SettingImages;
   telegramStatus: TelegramStatus | null;
   integrations: IntegrationSettings | null;
+  couriers: CourierSettings | null;
   sitemap: SitemapInfo | null;
   initialTab: SettingsTab;
 };
@@ -36,7 +39,7 @@ const GROUPS = Object.values(SETTINGS_TAB_GROUPS).flat();
 const tabHasError = (tab: SettingsTab, fields: string[]) =>
   fields.some((field) => SETTINGS_TAB_GROUPS[tab].some((group) => field === group || field.startsWith(`${group}.`)));
 
-export function SettingsManager({ initialValues, images, telegramStatus, integrations, sitemap, initialTab }: SettingsManagerProps) {
+export function SettingsManager({ initialValues, images, telegramStatus, integrations, couriers, sitemap, initialTab }: SettingsManagerProps) {
   const router = useRouter();
   const [tab, setTab] = useState<SettingsTab>(initialTab);
   const [baseline, setBaseline] = useState(initialValues);
@@ -196,6 +199,12 @@ export function SettingsManager({ initialValues, images, telegramStatus, integra
             <StorefrontSection value={draft.storefront} onChange={update("storefront")} errorFor={errorFor} />
           )}
           {tab === "pages" && <PagesSection value={draft.legal} onChange={update("legal")} errorFor={errorFor} />}
+          {tab === "couriers" &&
+            (couriers ? (
+              <CouriersSection initial={couriers} />
+            ) : (
+              <p className="text-caption text-ink-3">Couldn’t load courier settings. Please refresh the page.</p>
+            ))}
           {tab === "integrations" &&
             (integrations ? (
               <IntegrationsSection initial={integrations} />

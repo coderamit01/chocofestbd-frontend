@@ -34,3 +34,6 @@ export const PRODUCT_ROLES: UserRole[] = ["SUPER_ADMIN", "ADMIN", "MANAGER"];
 
 export const PRODUCT_FORM_PATH = "/admin/products/new";
 export const productEditPath = (id: string) => `/admin/products/${id}`;
+
+/** The product’s public page on the store. Only published (ACTIVE) products have one. */
+export const storeProductPath = (slug: string) => `/product/${slug}`;

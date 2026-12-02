@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { refreshStoreProductsAction, syncProductCollectionsAction } from "@/actions/product.actions";
+import { ViewOnStoreButton } from "@/components/admin/products/view-on-store-button";
 import { Icon } from "@/components/shared/icon";
 import { UnsavedChangesBar } from "@/components/shared/unsaved-changes-bar";
 import { Badge } from "@/components/ui/badge";
@@ -203,7 +204,8 @@ export function ProductEditor({ product, categories, brands, tags: initialTags, 
           </div>
           <p className="text-[12.5px] text-ink-3">{savedLabel ?? "Not saved yet"}</p>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          {product && <ViewOnStoreButton variant="label" name={product.name} slug={product.slug} status={product.status} />}
           <Button variant="outline" onClick={() => save(values.status)} disabled={isSaving}>
             Save draft
           </Button>

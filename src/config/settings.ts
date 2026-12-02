@@ -20,6 +20,7 @@ export const SETTINGS_TABS: { value: SettingsTab; label: string; icon: IconName 
   { value: "social", label: "Social", icon: "link" },
   { value: "storefront", label: "Storefront", icon: "banners" },
   { value: "pages", label: "Pages & policies", icon: "faqs" },
+  { value: "couriers", label: "Couriers", icon: "truck" },
   { value: "integrations", label: "Integrations", icon: "sliders" },
 ];
 
@@ -33,6 +34,7 @@ export const SETTINGS_TAB_GROUPS: Record<SettingsTab, EditableSettingGroup[]> = 
   social: ["social"],
   storefront: ["storefront"],
   pages: ["legal"],
+  couriers: [],
   integrations: [],
 };
 

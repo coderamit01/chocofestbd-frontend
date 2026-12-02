@@ -1,3 +1,4 @@
+import type { AdminOrderCourierInfo } from "@/types/courier";
 import type { UserRole } from "@/types/auth";
 import type { OrderStatus, PaymentStatus, PaymentVerificationStatus } from "@/types/status";
 
@@ -92,7 +93,7 @@ export type OrderHistoryEntry = {
   changedBy: { id: string; name: string; role: UserRole } | null;
 };
 
-export type OrderDetail = {
+export type OrderDetail = AdminOrderCourierInfo & {
   id: string;
   orderNumber: string;
   invoiceNumber: string;

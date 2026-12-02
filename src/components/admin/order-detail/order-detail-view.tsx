@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { OrderCourierCard } from "@/components/admin/couriers/order-courier-card";
 import { DeleteOrdersDialog } from "@/components/admin/orders/delete-orders-dialog";
 import { Icon } from "@/components/shared/icon";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -94,6 +95,8 @@ export function OrderDetailView({ order, canDelete }: { order: OrderDetail; canD
       )}
 
       <OrderInfoCards order={order} canVerify={canVerify} canRefund={canRefund} onVerify={() => setDialog("verify")} onRefund={() => setDialog("refund")} />
+
+      <OrderCourierCard order={order} />
 
       <div className="flex flex-wrap items-start gap-6 max-[900px]:gap-4">
         <OrderItemsCard order={order} />

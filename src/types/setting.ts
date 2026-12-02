@@ -157,7 +157,7 @@ export type TelegramStatus = {
   chatTitle: string | null;
 };
 
-export type SettingsTab = "general" | "payment" | "notifications" | "seo" | "social" | "storefront" | "pages" | "integrations";
+export type SettingsTab = "general" | "payment" | "notifications" | "seo" | "social" | "storefront" | "pages" | "couriers" | "integrations";
 
 /** sitemap.xml as shown in Settings › SEO */
 export type SitemapInfo = { count: number; generatedAt: string };

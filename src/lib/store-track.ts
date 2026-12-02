@@ -1,3 +1,4 @@
+import { toCustomerParcel } from "@/config/couriers";
 import { BD_PHONE_PATTERN } from "@/config/store-account";
 import { TRACK_HEADLINES, TRACK_STAGES, TRACK_UPDATE_TITLES } from "@/config/store-track";
 import { methodLabel } from "@/lib/order-display";
@@ -51,7 +52,9 @@ const trackUpdates = (order: ServerTrackedOrder): TrackUpdate[] =>
     };
   });
 
-export const toTrackedOrder = (order: ServerTrackedOrder): TrackedOrder => ({
+/** phone: the number the customer looked the order up with (Pathao tracking needs it) */
+export const toTrackedOrder = (order: ServerTrackedOrder, phone: string): TrackedOrder => ({
+  parcel: toCustomerParcel(order, phone),
   number: order.orderNumber,
   placed: `placed ${formatDateTime(order.createdAt)}`,
   headline: TRACK_HEADLINES[order.status],

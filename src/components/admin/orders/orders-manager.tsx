@@ -31,6 +31,7 @@ import { cn } from "@/lib/utils";
 import type { PaginationMeta } from "@/types/api";
 import type { OrderCounts, OrderFilterOptions, OrderListItem, OrderSortKey, OrdersQuery, PaymentMethod } from "@/types/order";
 import type { PaymentStatus } from "@/types/status";
+import { BulkCourierDialog } from "@/components/admin/couriers/bulk-courier-dialog";
 import { CreateOrderDrawer } from "./create-order-drawer";
 import { DeleteOrdersDialog } from "./delete-orders-dialog";
 import { OrderStatusDialog } from "./order-status-dialog";
@@ -60,6 +61,7 @@ export function OrdersManager({ orders, meta, counts, filterOptions, query, canD
   const [statusTargets, setStatusTargets] = useState<OrderListItem[] | null>(null);
   const [creating, setCreating] = useState(false);
   const [deleteTargets, setDeleteTargets] = useState<OrderListItem[] | null>(null);
+  const [courierTargets, setCourierTargets] = useState<OrderListItem[] | null>(null);
 
   const hrefFor = (next: Partial<OrdersQuery>) => {
     const params = new URLSearchParams(ordersQueryParams({ ...query, page: 1, ...next }));
@@ -305,6 +307,10 @@ export function OrdersManager({ orders, meta, counts, filterOptions, query, canD
               <Icon name="refresh" size={15} strokeWidth={1.8} />
               Change status
             </button>
+            <button type="button" className={bulkButton} onClick={() => setCourierTargets(selectedOrders)}>
+              <Icon name="truck" size={15} strokeWidth={1.8} />
+              Send to courier
+            </button>
             <Link href={bulkInvoicePath([...selected])} className={bulkButton}>
               <Icon name="print" size={15} strokeWidth={1.8} />
               Print invoices
@@ -373,6 +379,17 @@ export function OrdersManager({ orders, meta, counts, filterOptions, query, canD
           onDone={() => {
             setStatusTargets(null);
             setSelected(new Set());
+          }}
+        />
+      )}
+
+      {courierTargets && (
+        <BulkCourierDialog
+          targets={courierTargets}
+          onClose={() => setCourierTargets(null)}
+          onSent={() => {
+            setSelected(new Set());
+            startNavigating(() => router.refresh());
           }}
         />
       )}

@@ -9,6 +9,7 @@ import { ApiError } from "@/lib/api-client";
 import { getCurrentUser } from "@/lib/current-user";
 import { parseSettingsTab, toSettingsState } from "@/lib/settings";
 import { getSitemap } from "@/lib/sitemap";
+import { CourierService } from "@/services/courier.service";
 import { IntegrationService } from "@/services/integration.service";
 import { SettingService } from "@/services/setting.service";
 
@@ -22,10 +23,11 @@ type SettingsPageProps = {
 
 async function loadSettings() {
   try {
-    const [settings, telegram, integrations, sitemap] = await Promise.all([
+    const [settings, telegram, integrations, couriers, sitemap] = await Promise.all([
       SettingService.getAll(),
       SettingService.getTelegramStatus().catch(() => null),
       IntegrationService.get().catch(() => null),
+      CourierService.getSettings().catch(() => null),
       getSitemap()
         .then(({ urls, generatedAt }) => ({ count: urls.length, generatedAt }))
         .catch(() => null),
@@ -34,6 +36,7 @@ async function loadSettings() {
       ...toSettingsState(settings.data ?? []),
       telegramStatus: telegram?.data ?? null,
       integrations: integrations?.data ?? null,
+      couriers: couriers?.data ?? null,
       sitemap,
       error: null,
     };
@@ -71,6 +74,7 @@ async function SettingsSection({ searchParams }: SettingsPageProps) {
       images={result.images}
       telegramStatus={result.telegramStatus}
       integrations={result.integrations}
+      couriers={result.couriers}
       sitemap={result.sitemap}
       initialTab={parseSettingsTab(params.tab)}
     />

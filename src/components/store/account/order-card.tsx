@@ -1,3 +1,4 @@
+import { ParcelTracking } from "@/components/store/shared/parcel-tracking";
 import { StoreCard } from "@/components/store/ui/store-card";
 import { ProductThumb } from "@/components/store/ui/product-thumb";
 import { ORDER_PILL_TONES } from "@/config/store-account";
@@ -30,6 +31,7 @@ export function OrderCard({ order }: { order: CustomerOrder }) {
         <b className="mr-auto font-heading text-lg leading-none font-bold">{formatTaka(order.total)}</b>
         <OrderActions order={order} />
       </div>
+      {order.parcel && <ParcelTracking parcel={order.parcel} className="mt-3.5" />}
     </StoreCard>
   );
 }

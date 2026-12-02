@@ -1,4 +1,5 @@
 import { StatusPill } from "@/components/store/account/status-pill";
+import { ParcelTracking } from "@/components/store/shared/parcel-tracking";
 import { StoreCard } from "@/components/store/ui/store-card";
 import { ORDER_PILL_TONES } from "@/config/store-account";
 import { orderStatusMeta } from "@/lib/store-account";
@@ -25,6 +26,7 @@ export function TrackResult({ order }: { order: TrackedOrder }) {
           <StatusPill tone={ORDER_PILL_TONES[status.tone]}>{status.label}</StatusPill>
         </div>
         <TrackProgress stages={order.stages} />
+        {order.parcel && <ParcelTracking parcel={order.parcel} className="mt-4" />}
       </StoreCard>
       <div className="grid grid-cols-2 gap-4 max-[900px]:grid-cols-1">
         <TrackUpdates updates={order.updates} />

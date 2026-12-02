@@ -1,4 +1,5 @@
 import type { IconName } from "@/components/shared/icon";
+import type { OrderCourierInfo } from "@/types/courier";
 import type { PaymentMethod } from "@/types/order";
 import type { OrderStatus, PaymentStatus } from "@/types/status";
 
@@ -20,7 +21,8 @@ export type ServerOrderItem = {
   quantity: number;
 };
 
-export type ServerCustomerOrder = {
+export type ServerCustomerOrder = OrderCourierInfo & {
+  recipientPhone: string;
   id: string;
   orderNumber: string;
   status: OrderStatus;
@@ -43,7 +45,16 @@ export type CustomerOrderItem = {
   quantity: number;
 };
 
+/** The courier parcel a customer can follow */
+export type CustomerParcel = {
+  courierName: string;
+  status: string | null;
+  consignmentId: string | null;
+  trackingUrl: string | null;
+};
+
 export type CustomerOrder = {
+  parcel: CustomerParcel | null;
   id: string;
   number: string;
   date: string;
@@ -80,7 +91,7 @@ export type TrackQuery = {
   phone: string;
 };
 
-export type ServerTrackedOrder = {
+export type ServerTrackedOrder = OrderCourierInfo & {
   orderNumber: string;
   status: OrderStatus;
   paymentMethod: PaymentMethod;
@@ -93,6 +104,7 @@ export type ServerTrackedOrder = {
 };
 
 export type TrackedOrder = {
+  parcel: CustomerParcel | null;
   number: string;
   placed: string;
   headline: string;
