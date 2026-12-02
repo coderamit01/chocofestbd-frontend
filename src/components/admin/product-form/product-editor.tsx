@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { syncProductCollectionsAction } from "@/actions/product.actions";
+import { refreshStoreProductsAction, syncProductCollectionsAction } from "@/actions/product.actions";
 import { Icon } from "@/components/shared/icon";
 import { UnsavedChangesBar } from "@/components/shared/unsaved-changes-bar";
 import { Badge } from "@/components/ui/badge";
@@ -149,6 +149,7 @@ export function ProductEditor({ product, categories, brands, tags: initialTags, 
           const result = await syncProductCollectionsAction(productId, added, removed);
           if (!result.success) toast.error("Product saved, but collections didn’t update", { description: result.message });
         }
+        await refreshStoreProductsAction();
 
         toast.success(status === "ACTIVE" ? (product?.status === "ACTIVE" ? "Updated" : "Published") : "Saved", { description: next.name.trim() });
 

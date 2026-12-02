@@ -27,7 +27,7 @@ export function markdownToHtml(markdown: string) {
     .join("\n");
 }
 
-const HTML_TAG = /<(p|h[1-6]|ul|ol|li|br|strong|em|a|table|div|span|b|i|u|s|blockquote)[^>]*>/i;
+const HTML_TAG = /<(p|h[1-6]|ul|ol|li|br|strong|em|a|table|div|span|b|i|u|s|blockquote)\b[^>]*>/i;
 
 /** True when the text was written in the rich text editor (HTML) rather than the old Markdown-style box. */
 export const isHtml = (value: string) => HTML_TAG.test(value);

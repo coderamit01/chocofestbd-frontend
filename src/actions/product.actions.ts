@@ -1,6 +1,6 @@
 "use server";
 
-import { refresh, revalidateTag } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 import { STORE_PRODUCTS_TAG } from "@/config/store-catalog";
 import { ApiError, type ApiResponse } from "@/lib/api-client";
 import { CollectionService } from "@/services/collection.service";
@@ -13,7 +13,7 @@ type DataResult<T> = ActionResult & { data?: T };
 async function runProductAction<T>(request: () => Promise<ApiResponse<T>>): Promise<DataResult<T>> {
   try {
     const { message, data } = await request();
-    revalidateTag(STORE_PRODUCTS_TAG, "max");
+    updateTag(STORE_PRODUCTS_TAG);
     refresh();
     return { success: true, message, data };
   } catch (error) {
@@ -22,6 +22,14 @@ async function runProductAction<T>(request: () => Promise<ApiResponse<T>>): Prom
       message: error instanceof ApiError ? error.message : "Something went wrong. Please try again.",
     };
   }
+}
+
+/**
+ * Clears the store’s cached products right away, so the next visit shows the saved version
+ * (not one more visit with the old copy while a new one builds in the background).
+ */
+export async function refreshStoreProductsAction() {
+  updateTag(STORE_PRODUCTS_TAG);
 }
 
 export async function updateProductsAction(productIds: string[], change: BulkProductChange) {
@@ -68,7 +76,7 @@ export async function deleteProductsPermanentlyAction(productIds: string[]): Pro
   const deleted = results.length - failures.length;
 
   if (deleted) {
-    revalidateTag(STORE_PRODUCTS_TAG, "max");
+    updateTag(STORE_PRODUCTS_TAG);
     refresh();
   }
 

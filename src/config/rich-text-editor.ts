@@ -1,4 +1,5 @@
 import type { RawEditorOptions } from "tinymce";
+import { isHtml } from "@/lib/markdown";
 
 /** Shared TinyMCE setup for product descriptions and policy pages. Keeps the output to what the storefront styles. */
 export const RICH_TEXT_EDITOR = {
@@ -25,6 +26,13 @@ export const RICH_TEXT_EDITOR = {
   // Pasting from Word or websites keeps structure but drops their fonts and colours
   paste_as_text: false,
   paste_block_drop: true,
+  // HTML code pasted as text (e.g. copied from the Source code view) becomes real formatting, not visible tags.
+  // TinyMCE still cleans it against its allowed elements afterwards.
+  paste_preprocess: (_editor, args) => {
+    if (args.internal) return;
+    const text = new DOMParser().parseFromString(args.content, "text/html").body.textContent ?? "";
+    if (isHtml(text)) args.content = text;
+  },
   invalid_styles: { "*": "font-family font-size color background-color line-height" },
   content_style:
     "body{font-family:Poppins,system-ui,sans-serif;font-size:14px;line-height:1.7;color:#221510;margin:16px}a{color:#c2410c}",
