@@ -61,6 +61,8 @@ function CreateOrderForm({ onCreated }: { onCreated: () => void }) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [productId, setProductId] = useState("");
+  const [productQuery, setProductQuery] = useState("");
+  const [showProducts, setShowProducts] = useState(false);
   const [lines, setLines] = useState<Line[]>([]);
   const [address, setAddress] = useState("");
   const [district, setDistrict] = useState("");
@@ -103,6 +105,8 @@ function CreateOrderForm({ onCreated }: { onCreated: () => void }) {
   }, [customerQuery]);
 
   const products = options?.products ?? [];
+  const productTerm = productQuery.trim().toLowerCase();
+  const filteredProducts = productTerm ? products.filter((product) => product.name.toLowerCase().includes(productTerm)) : products;
   const zones = options?.zones ?? [];
   const zone = zones.find((item) => item.id === zoneId);
   const areas = options?.districts.find((item) => item.name === district)?.areas ?? [];
@@ -155,6 +159,8 @@ function CreateOrderForm({ onCreated }: { onCreated: () => void }) {
         ? lines.map((line) => (line.productId === productId ? { ...line, quantity: line.quantity + 1 } : line))
         : [...lines, { productId, quantity: 1 }]
     );
+    setProductId("");
+    setProductQuery("");
     clearError("lines");
   };
 
@@ -316,17 +322,62 @@ function CreateOrderForm({ onCreated }: { onCreated: () => void }) {
       <div className="flex flex-col gap-3.5">
         <span className="eyebrow">Products</span>
         <div className="flex flex-wrap items-center gap-2">
-          <SelectMenu
-            ariaLabel="Product"
-            value={productId}
-            onChange={setProductId}
-            disabled={!options}
-            className="min-w-0 flex-[1_1_220px]"
-            options={[
-              { value: "", label: options ? "Choose a product…" : "Loading products…" },
-              ...products.map((product) => ({ value: product.id, label: `${product.name} — ${formatTaka(product.price)}` })),
-            ]}
-          />
+          <div className="relative min-w-0 flex-[1_1_220px]">
+            <div className="relative flex items-center">
+              <Icon name="search" size={18} strokeWidth={1.8} className="pointer-events-none absolute left-3.5 text-ink-3" />
+              <input
+                aria-label="Product"
+                role="combobox"
+                aria-expanded={showProducts}
+                aria-autocomplete="list"
+                value={productQuery}
+                autoComplete="off"
+                disabled={!options}
+                placeholder={options ? "Search a product…" : "Loading products…"}
+                onFocus={() => setShowProducts(true)}
+                onChange={(event) => {
+                  setProductQuery(event.target.value);
+                  setProductId("");
+                  setShowProducts(true);
+                }}
+                onBlur={() => setTimeout(() => setShowProducts(false), 150)}
+                className={cn(formStyles.input, "pl-10.5")}
+              />
+            </div>
+            {showProducts && options && (
+              <div
+                role="listbox"
+                aria-label="Products"
+                className="absolute top-[calc(100%+6px)] right-0 left-0 z-46 max-h-75 animate-pop overflow-auto rounded-[14px] bg-surface p-1.5 shadow-pop"
+              >
+                {filteredProducts.length ? (
+                  filteredProducts.map((product) => (
+                    <button
+                      key={product.id}
+                      type="button"
+                      role="option"
+                      aria-selected={product.id === productId}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => {
+                        setProductId(product.id);
+                        setProductQuery(product.name);
+                        setShowProducts(false);
+                      }}
+                      className={cn(
+                        "flex w-full items-center gap-2.5 rounded-[9px] px-3 py-2.5 text-left text-sm leading-[1.2] hover:bg-surface-2",
+                        product.id === productId ? "bg-brand-50 font-medium text-brand-text hover:bg-brand-50" : "text-ink"
+                      )}
+                    >
+                      <span className={cn("min-w-0 flex-1", isBangla(product.name) && "font-bengali")}>{product.name}</span>
+                      <span className="text-ink-3 tabular-nums">{formatTaka(product.price)}</span>
+                    </button>
+                  ))
+                ) : (
+                  <p className="px-3 py-2.5 text-sm text-ink-3">No products found</p>
+                )}
+              </div>
+            )}
+          </div>
           <Button type="button" variant="dark" onClick={addLine}>
             <Icon name="plus" size={18} strokeWidth={1.8} />
             Add
@@ -359,6 +410,16 @@ function CreateOrderForm({ onCreated }: { onCreated: () => void }) {
                 </Button>
               </div>
               <span className="w-18 text-right font-semibold tabular-nums">{formatTaka(price * line.quantity)}</span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label={`Remove ${product?.name ?? "product"}`}
+                onClick={() => setQuantity(index, 0)}
+                className="text-danger hover:text-danger"
+              >
+                <Icon name="trash" size={16} strokeWidth={1.8} />
+              </Button>
             </div>
           );
         })}

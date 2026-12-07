@@ -17,10 +17,11 @@ function StatCard({ label, children }: { label: string; children: React.ReactNod
 export function ProductPricingSection({ values, set, errors, canSetCost }: SectionProps & { canSetCost: boolean }) {
   const price = Number(values.price) || 0;
   const sale = Number(values.discountPrice) || 0;
+  const hasCost = values.costPrice.trim() !== "";
   const cost = Number(values.costPrice) || 0;
   const sell = sale && sale < price ? sale : price;
-  const profit = sell - cost;
-  const margin = sell ? (profit / sell) * 100 : 0;
+  const profit = hasCost ? sell - cost : 0;
+  const margin = hasCost && sell ? (profit / sell) * 100 : 0;
   const off = sale && sale < price ? Math.round((1 - sale / price) * 100) : 0;
   const marginColor = margin < 10 ? "bg-[#e5533f]" : margin < 20 ? "bg-[#f0a500]" : "bg-[#22a55a]";
   const bigNumber = cn("font-heading text-[22px] leading-none font-semibold tabular-nums", profit < 0 ? "text-danger" : "text-ink");

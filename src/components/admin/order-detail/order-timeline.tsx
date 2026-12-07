@@ -31,21 +31,23 @@ const DOT: Record<Step["state"], string> = {
 export function OrderTimeline({ order }: { order: OrderDetail }) {
   const halted = order.status === "CANCELLED" || order.status === "RETURNED";
   const firstEntry = (status: OrderDetail["status"]) => order.statusHistory.find((entry) => entry.status === status);
+  const currentIndex = ORDER_TIMELINE_STEPS.findIndex((step) => step.status === order.status);
 
   const steps: Step[] = ORDER_TIMELINE_STEPS.map((step, index) => {
     const entry = firstEntry(step.status);
     const current = step.status === order.status && !halted;
+    const reached = Boolean(entry) || index < currentIndex;
     const last = index === ORDER_TIMELINE_STEPS.length - 1;
     return {
       key: step.status,
       label: STATUS_BADGES.order[step.status].label,
       note: entry?.note || step.description,
-      by: entry ? byLine(entry) : "Not reached yet",
+      by: entry ? byLine(entry) : reached ? "" : "Not reached yet",
       date: entry ? dhakaDayMonth(entry.createdAt) : "—",
       time: entry ? dhakaClock(entry.createdAt) : "",
       icon: step.icon,
-      state: current ? "current" : entry ? "done" : "todo",
-      line: last ? (halted ? "plain" : "none") : entry && !current ? "brand" : "plain",
+      state: current ? "current" : reached ? "done" : "todo",
+      line: last ? (halted ? "plain" : "none") : reached && !current ? "brand" : "plain",
     };
   });
 

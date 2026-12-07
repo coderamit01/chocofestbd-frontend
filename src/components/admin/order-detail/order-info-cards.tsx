@@ -35,7 +35,23 @@ function CustomerCard({ order }: { order: OrderDetail }) {
         rows={[
           { label: "Name", value: order.recipientName, className: cn("font-medium", bnClass(order.recipientName)) },
           { label: "Email", value: email ?? "—", className: "break-all" },
-          { label: "Phone", value: formatPhone(phone), className: "tabular-nums" },
+          {
+            label: "Phone",
+            value: (
+              <span className="flex items-center gap-1.5">
+                <span className="tabular-nums">{formatPhone(phone)}</span>
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  className="rounded-md"
+                  aria-label="Copy phone number"
+                  onClick={() => copyWithToast(phone, "Copied", `Phone ${formatPhone(phone)}`)}
+                >
+                  <Icon name="copy" size={14} strokeWidth={1.8} />
+                </Button>
+              </span>
+            ),
+          },
           { label: "Orders", value: previous ? `${previous} previous order${previous === 1 ? "" : "s"}` : "First order" },
         ]}
       />
@@ -44,7 +60,9 @@ function CustomerCard({ order }: { order: OrderDetail }) {
           <Icon name="phone" size={16} strokeWidth={1.8} className="size-4" />
           Call
         </a>
-        <a href={`https://wa.me/88${phone}`} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "soft" })}>
+        <a href={`https://wa.me/88${phone}`} target="_blank" rel="noreferrer"
+          className={cn(buttonVariants({ variant: "soft" }), "bg-[#25D366] text-white hover:bg-[#1EBE5D] hover:text-white")}
+        >
           <Icon name="chat" size={16} strokeWidth={1.8} className="size-4" />
           WhatsApp
         </a>

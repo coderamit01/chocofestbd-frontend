@@ -25,7 +25,7 @@ const count = (value: number) => Math.round(value).toLocaleString("en-IN");
 
 const buildKpis = (summary: DashboardSummary, note: string): Kpi[] => [
   { label: "Revenue", value: formatTaka(summary.revenue.value), icon: "trend", tone: "brand", change: summary.revenue.change, note },
-  { label: "Delivered revenue", value: formatTaka(summary.deliveredRevenue.value), icon: "zones", tone: "mint", change: summary.deliveredRevenue.change, note },
+  { label: "Net profit", value: formatTaka(summary.netProfit.value), icon: "trendUp", tone: "mint", change: summary.netProfit.change, note },
   { label: "Total orders", value: count(summary.orders.value), icon: "orders", tone: "sky", change: summary.orders.change, note },
   { label: "Avg. order value", value: formatTaka(summary.averageOrderValue.value), icon: "cash", tone: "lav", change: summary.averageOrderValue.change, note },
   { label: "New customers", value: count(summary.newCustomers.value), icon: "userAdd", tone: "brand", change: summary.newCustomers.change, note },
@@ -90,7 +90,7 @@ export function DashboardView({ data, query }: { data: DashboardData; query: Das
       ["Period", `${period.from} to ${period.to}`],
       [],
       ["Metric", "Value", "Previous", "Change %"],
-      ...(["revenue", "deliveredRevenue", "orders", "averageOrderValue", "newCustomers", "discountGiven", "cancelRate"] as const).map((key) => [
+      ...(["revenue", "netProfit", "orders", "averageOrderValue", "newCustomers", "discountGiven", "cancelRate"] as const).map((key) => [
         key,
         summary[key].value,
         summary[key].previous,

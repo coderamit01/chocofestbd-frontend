@@ -30,7 +30,7 @@ export type DashboardSummary = {
   range: DateWindow;
   previousRange: DateWindow;
   revenue: SummaryMetric;
-  deliveredRevenue: SummaryMetric;
+  netProfit: SummaryMetric;
   orders: SummaryMetric;
   averageOrderValue: SummaryMetric;
   newCustomers: SummaryMetric;

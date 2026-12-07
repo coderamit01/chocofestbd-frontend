@@ -76,25 +76,19 @@ export function ChangeStatusDialog({ order, onClose }: DialogProps) {
       }
     >
       <div className={formStyles.field}>
-        <span className={formStyles.label}>
+        <label className={formStyles.label} htmlFor="ns">
           Move to<span className={formStyles.required}>*</span>
-        </span>
-        <div className="flex flex-wrap items-center gap-2">
-          {options.map((status) => (
-            <Button
-              key={status}
-              size="sm"
-              variant={next === status ? "dark" : "soft"}
-              aria-pressed={next === status}
-              onClick={() => {
-                setNext(status);
-                setError(false);
-              }}
-            >
-              {statusLabel(status)}
-            </Button>
-          ))}
-        </div>
+        </label>
+        <SelectMenu<OrderStatus | "">
+          id="ns"
+          value={next ?? ""}
+          invalid={error}
+          onChange={(value) => {
+            setNext(value || null);
+            setError(false);
+          }}
+          options={options.length ? options.map((status) => ({ value: status, label: statusLabel(status) })) : [{ value: "", label: "No next status" }]}
+        />
         {error && <span className={formStyles.error}>Choose the next status.</span>}
       </div>
       <div className={formStyles.field}>
