@@ -74,13 +74,6 @@ export type SocialSettings = {
   messenger: string;
 };
 
-export type LegalSettings = {
-  terms: string;
-  privacyPolicy: string;
-  returnPolicy: string;
-  deliveryPolicy: string;
-};
-
 export type StorefrontLink = { label: string; href: string; tag: string };
 
 export type StorefrontIcon = Extract<
@@ -133,7 +126,6 @@ export type SettingValues = {
   seo: SeoSettings;
   social: SocialSettings;
   storefront: StorefrontSettings;
-  legal: LegalSettings;
 };
 
 export type EditableSettingGroup = keyof SettingValues;
@@ -157,7 +149,7 @@ export type TelegramStatus = {
   chatTitle: string | null;
 };
 
-export type SettingsTab = "general" | "payment" | "notifications" | "seo" | "social" | "storefront" | "pages" | "couriers" | "integrations";
+export type SettingsTab = "general" | "payment" | "notifications" | "seo" | "social" | "storefront" | "couriers" | "integrations";
 
 /** sitemap.xml as shown in Settings › SEO */
 export type SitemapInfo = { count: number; generatedAt: string };

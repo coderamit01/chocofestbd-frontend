@@ -5,25 +5,26 @@ import { Icon } from "@/components/shared/icon";
 import { Button } from "@/components/ui/button";
 import { MENU_LABEL_MAX, MENU_SOURCES } from "@/config/menus";
 import { formStyles } from "@/lib/form-styles";
-import { isMenuUrl, newMenuItemId, PAGE_OPTIONS, toMenuItem } from "@/lib/menus";
+import { isMenuUrl, newMenuItemId, toMenuItem } from "@/lib/menus";
 import { cn } from "@/lib/utils";
 import type { MenuItem, MenuPickOption, MenuSource } from "@/types/menu";
 
 type MenuAddPanelProps = {
   categoryOptions: MenuPickOption[];
+  pageOptions: MenuPickOption[];
   full: boolean;
   onAdd: (items: MenuItem[], summary: string) => void;
 };
 
 const EMPTY_CUSTOM = { label: "", url: "", newTab: false };
 
-export function MenuAddPanel({ categoryOptions, full, onAdd }: MenuAddPanelProps) {
+export function MenuAddPanel({ categoryOptions, pageOptions, full, onAdd }: MenuAddPanelProps) {
   const [source, setSource] = useState<MenuSource>("category");
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [custom, setCustom] = useState(EMPTY_CUSTOM);
   const [errors, setErrors] = useState({ label: false, url: false });
 
-  const options = source === "page" ? PAGE_OPTIONS : categoryOptions;
+  const options = source === "page" ? pageOptions : categoryOptions;
   const pickedOptions = options.filter((option) => picked.has(option.key));
 
   const changeSource = (next: MenuSource) => {

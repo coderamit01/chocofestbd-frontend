@@ -1,5 +1,7 @@
 import { MENU_STORE_PAGES } from "@/config/menus";
+import { storePagePath } from "@/config/pages";
 import type { Category } from "@/types/category";
+import type { PublishedPageLink } from "@/types/page";
 import type { FooterLocation, MenuItem, MenuLocation, MenuPickOption, Menus, MenuSource } from "@/types/menu";
 
 export const isHeaderLocation = (location: MenuLocation): location is "header" => location === "header";
@@ -39,12 +41,16 @@ export const toCategoryOptions = (categories: Category[]): MenuPickOption[] => {
   return ordered;
 };
 
-export const PAGE_OPTIONS: MenuPickOption[] = MENU_STORE_PAGES.map((page) => ({
-  key: `page:${page.url}`,
-  label: page.label,
-  url: page.url,
-  categoryId: null,
-}));
+export const toPageOptions = (customPages: PublishedPageLink[]): MenuPickOption[] =>
+  [
+    ...MENU_STORE_PAGES,
+    ...customPages.map((page) => ({ label: page.title, url: storePagePath(page) })),
+  ].map((page) => ({
+    key: `page:${page.url}`,
+    label: page.label,
+    url: page.url,
+    categoryId: null,
+  }));
 
 export const toMenuItem = (option: MenuPickOption, source: Exclude<MenuSource, "custom">): MenuItem => ({
   id: newMenuItemId(),

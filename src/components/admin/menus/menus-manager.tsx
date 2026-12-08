@@ -30,11 +30,12 @@ import { MenuSettingsSource } from "./menu-settings-source";
 type MenusManagerProps = {
   menus: Menus;
   categoryOptions: MenuPickOption[];
+  pageOptions: MenuPickOption[];
   store: MenuStoreDetails;
   canEditSettings: boolean;
 };
 
-export function MenusManager({ menus: initial, categoryOptions, store, canEditSettings }: MenusManagerProps) {
+export function MenusManager({ menus: initial, categoryOptions, pageOptions, store, canEditSettings }: MenusManagerProps) {
   const [saved, setSaved] = useState(initial);
   const [menus, setMenus] = useState(initial);
   const [location, setLocation] = useState<MenuLocation>("header");
@@ -165,7 +166,7 @@ export function MenusManager({ menus: initial, categoryOptions, store, canEditSe
         )}
 
         <div className="grid grid-cols-[300px_minmax(0,1fr)] max-[1180px]:grid-cols-1">
-          <MenuAddPanel key={location} categoryOptions={categoryOptions} full={items.length >= limit} onAdd={add} />
+          <MenuAddPanel key={location} categoryOptions={categoryOptions} pageOptions={pageOptions} full={items.length >= limit} onAdd={add} />
 
           <div className="flex min-w-0 flex-col gap-3.5 px-6 py-5.5">
             <div className="flex items-center justify-between gap-2">

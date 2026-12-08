@@ -4,7 +4,6 @@ import { toStoreContact } from "@/lib/store-settings";
 import { getStoreCategoryTree } from "@/services/store-category.service";
 import { getStoreSettings } from "@/services/store-setting.service";
 import { ActiveBottomNav } from "./active-bottom-nav";
-import { AnnouncementBar } from "./announcement-bar";
 import { BottomNav } from "./bottom-nav";
 import { CartDrawer } from "./cart-drawer";
 import { HeaderProvider } from "./header-provider";
@@ -22,7 +21,6 @@ export async function StoreHeader() {
   return (
     <HeaderProvider>
       <header className="relative z-40 font-sans text-ink">
-        <AnnouncementBar contact={contact} messages={storefront.announcements} trust={storefront.announcementTrust} />
         <MainBar scopes={toSearchScopes(tree)} popularSearches={storefront.popularSearches} />
         <MainNav categories={categories} links={toHeaderNavLinks(menus.header)} />
         <StickyHeader />

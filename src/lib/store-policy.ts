@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import type { PolicyCopy, PolicySection, StorePolicy } from "@/types/store-policy";
-import type { PublicLegalPages } from "@/types/store-settings";
+import type { PublicPage } from "@/types/page";
+import type { PolicySection, StorePolicy } from "@/types/store-policy";
 
 const HEADING = /<h[23][^>]*>([\s\S]*?)<\/h[23]>/gi;
 
@@ -31,14 +31,14 @@ export const splitPolicyHtml = (html: string): { intro: string; sections: Policy
   return { intro: html.slice(0, matches[0].index).trim(), sections };
 };
 
-export const toStorePolicy = (copy: PolicyCopy, legal: PublicLegalPages, hours: string): StorePolicy => ({
-  ...copy,
-  ...splitPolicyHtml(legal[copy.legalKey] ?? ""),
-  updated: legal.updatedAt ? `Last updated ${updatedFormat.format(new Date(legal.updatedAt))}` : "",
-  helpText: hours ? `We’re here ${hours}.` : "We’re happy to help.",
+export const toStorePolicy = (page: PublicPage): StorePolicy => ({
+  title: page.title,
+  ...splitPolicyHtml(page.content),
+  updated: `Last updated ${updatedFormat.format(new Date(page.updatedAt))}`,
 });
 
-export const policyMetadata = (copy: PolicyCopy): Metadata => ({
-  title: copy.title,
-  description: copy.description,
+export const pageMetadata = (page: PublicPage): Metadata => ({
+  title: page.title,
+  description: page.metaDescription || undefined,
+  ...(page.thumbnail && { openGraph: { title: page.title, description: page.metaDescription || undefined, images: [page.thumbnail] } }),
 });

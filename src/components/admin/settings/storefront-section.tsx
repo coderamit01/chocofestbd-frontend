@@ -84,7 +84,7 @@ export function StorefrontSection({ value, onChange, errorFor }: SectionProps<"s
     <div className="flex flex-col gap-6">
       <SettingsSectionHeader
         title="Storefront"
-        description="Announcements, the mobile menu, badges and home page sections on chocofestbd.com."
+        description="The mobile menu, badges and home page sections on chocofestbd.com."
         action={
           <Link href={MENUS_PATH} className={buttonVariants({ variant: "soft", size: "sm" })}>
             <Icon name="menus" size={15} strokeWidth={1.8} />
@@ -92,38 +92,6 @@ export function StorefrontSection({ value, onChange, errorFor }: SectionProps<"s
           </Link>
         }
       />
-
-      <SettingsPanel>
-        <SettingsList
-          label="Announcement bar"
-          hint="Rotating messages in the dark bar above the header."
-          items={value.announcements}
-          max={STOREFRONT_LIMITS.announcements}
-          addLabel="Add message"
-          error={err("announcements")}
-          createItem={() => ""}
-          onChange={(announcements) => onChange({ announcements })}
-        >
-          {(message, _update, index) => (
-            <TextInput
-              id={`announcement-${index}`}
-              label={`Message ${index + 1}`}
-              value={message}
-              error={err(`announcements.${index}`)}
-              onChange={(text) => onChange({ announcements: value.announcements.map((item, position) => (position === index ? text : item)) })}
-            />
-          )}
-        </SettingsList>
-        <TextInput
-          id="announcement-trust"
-          label="Trust text"
-          placeholder="100% authentic · Cash on delivery"
-          value={value.announcementTrust}
-          error={err("announcementTrust")}
-          className="max-w-110"
-          onChange={(announcementTrust) => onChange({ announcementTrust })}
-        />
-      </SettingsPanel>
 
       <SettingsPanel>
         <SettingsList

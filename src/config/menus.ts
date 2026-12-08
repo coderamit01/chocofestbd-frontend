@@ -40,14 +40,10 @@ export const MENU_STORE_PAGES: { label: string; url: string }[] = [
   { label: "Shop all", url: "/shop" },
   { label: "Offers", url: "/offers" },
   { label: "Track order", url: "/track-order" },
-  { label: "Delivery info", url: "/delivery" },
-  { label: "Returns & refunds", url: "/returns" },
   { label: "FAQ", url: "/faq" },
   { label: "Contact", url: "/contact" },
   { label: "Wishlist", url: "/wishlist" },
   { label: "My account", url: "/account" },
-  { label: "Privacy policy", url: "/privacy" },
-  { label: "Terms", url: "/terms" },
 ];
 
 export const MENU_BADGE_MAX = 8;

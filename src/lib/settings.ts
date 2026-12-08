@@ -9,7 +9,7 @@ export const parseSettingsTab = (value: string | string[] | undefined): Settings
 export function toSettingsState(groups: SettingGroupView[]) {
   const byGroup = Object.fromEntries(groups.map((group) => [group.group, group]));
   const values = Object.fromEntries(
-    (["general", "numbering", "payment", "notifications", "seo", "social", "storefront", "legal"] as const).map((key) => [key, byGroup[key]?.value])
+    (["general", "numbering", "payment", "notifications", "seo", "social", "storefront"] as const).map((key) => [key, byGroup[key]?.value])
   ) as SettingValues;
 
   const images = Object.fromEntries(
@@ -34,7 +34,6 @@ export const settingsNeedingAttention = (values: SettingValues): Partial<Record<
   payment: [values.payment.bkash, values.payment.nagad, values.payment.rocket].some(walletNeedsNumber),
   // Hidden from Google: easy to forget before launch
   seo: !values.seo.allowIndexing,
-  pages: Object.values(values.legal).some((text) => !String(text ?? "").trim()),
 });
 
 const STORE_TIME = { timeZone: "Asia/Dhaka" } as const;

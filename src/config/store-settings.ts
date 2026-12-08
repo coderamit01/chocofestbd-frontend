@@ -1,4 +1,4 @@
-import type { PublicLegalPages, PublicStoreSettings } from "@/types/store-settings";
+import type { PublicStoreSettings } from "@/types/store-settings";
 
 export const STORE_SETTINGS_TAG = "store-settings";
 export const SITEMAP_TAG = "sitemap";
@@ -38,12 +38,4 @@ export const EMPTY_STORE_SETTINGS: PublicStoreSettings = {
   },
   menus: { header: [], footer: [] },
   shopByCategory: { categoryIds: [] },
-};
-
-export const EMPTY_LEGAL_PAGES: PublicLegalPages = {
-  terms: "",
-  privacyPolicy: "",
-  returnPolicy: "",
-  deliveryPolicy: "",
-  updatedAt: null,
 };

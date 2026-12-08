@@ -1,5 +1,5 @@
 import type { DiscountType } from "@/types/coupon";
-import type { GeneralSettings, LegalSettings, SeoSettings, SocialSettings, StorefrontSettings } from "@/types/setting";
+import type { GeneralSettings, SeoSettings, SocialSettings, StorefrontSettings } from "@/types/setting";
 import type { PublicMenus } from "@/types/menu";
 import type { ShopByCategorySettings } from "@/types/shop-by-category";
 import type { PublicPaymentMethod } from "@/types/store-checkout";
@@ -24,8 +24,6 @@ export type PublicStoreSettings = {
   menus: PublicMenus;
   shopByCategory: ShopByCategorySettings;
 };
-
-export type PublicLegalPages = LegalSettings & { updatedAt: string | null };
 
 export type PublicCoupon = {
   id: string;

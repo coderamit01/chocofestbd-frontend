@@ -7,10 +7,11 @@ import { LoadError } from "@/components/shared/load-error";
 import { MENU_ROLES } from "@/config/menus";
 import { ApiError } from "@/lib/api-client";
 import { getCurrentUser } from "@/lib/current-user";
-import { toCategoryOptions } from "@/lib/menus";
+import { toCategoryOptions, toPageOptions } from "@/lib/menus";
 import { displayPhone } from "@/lib/store-settings";
 import { CategoryService } from "@/services/category.service";
 import { MenuService } from "@/services/menu.service";
+import { getPublishedPages } from "@/services/store-page.service";
 import { getStoreSettings } from "@/services/store-setting.service";
 import type { UserRole } from "@/types/auth";
 import type { MenuStoreDetails } from "@/types/menu";
@@ -23,10 +24,11 @@ const SETTINGS_ROLES: UserRole[] = ["SUPER_ADMIN", "ADMIN"];
 
 async function loadMenus() {
   try {
-    const [menus, categories, { general }] = await Promise.all([
+    const [menus, categories, { general }, customPages] = await Promise.all([
       MenuService.getMenus(),
       CategoryService.getAllCategories(),
       getStoreSettings(),
+      getPublishedPages(),
     ]);
 
     const store: MenuStoreDetails = {
@@ -39,7 +41,7 @@ async function loadMenus() {
       hours: general.businessHours,
     };
 
-    return { data: { menus, categoryOptions: toCategoryOptions(categories), store }, error: null };
+    return { data: { menus, categoryOptions: toCategoryOptions(categories), pageOptions: toPageOptions(customPages), store }, error: null };
   } catch (error) {
     return {
       data: null,

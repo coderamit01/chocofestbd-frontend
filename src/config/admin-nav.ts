@@ -70,6 +70,7 @@ export const ADMIN_NAV: NavSection[] = [
     showLabel: true,
     items: [
       { title: "Reviews", url: "/admin/reviews", icon: "reviews", roles: MANAGERS, countKey: "reviews" },
+      { title: "Pages", url: "/admin/pages", icon: "list", roles: MANAGERS },
       { title: "FAQs", url: "/admin/faqs", icon: "faqs", roles: MANAGERS },
       { title: "Menus", url: "/admin/menus", icon: "menus", roles: MANAGERS },
     ],

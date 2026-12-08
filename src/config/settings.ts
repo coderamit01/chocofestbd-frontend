@@ -4,7 +4,6 @@ import type { NotificationSeverity } from "@/types/status";
 import type { SelectMenuOption } from "@/components/shared/select-menu";
 import type {
   EditableSettingGroup,
-  LegalSettings,
   PaymentSettings,
   SettingsTab,
   SocialSettings,
@@ -19,7 +18,6 @@ export const SETTINGS_TABS: { value: SettingsTab; label: string; icon: IconName 
   { value: "seo", label: "SEO", icon: "globe" },
   { value: "social", label: "Social", icon: "link" },
   { value: "storefront", label: "Storefront", icon: "banners" },
-  { value: "pages", label: "Pages & policies", icon: "faqs" },
   { value: "couriers", label: "Couriers", icon: "truck" },
   { value: "integrations", label: "Integrations", icon: "sliders" },
 ];
@@ -33,7 +31,6 @@ export const SETTINGS_TAB_GROUPS: Record<SettingsTab, EditableSettingGroup[]> = 
   seo: ["seo"],
   social: ["social"],
   storefront: ["storefront"],
-  pages: ["legal"],
   couriers: [],
   integrations: [],
 };
@@ -62,13 +59,6 @@ export const SOCIAL_LINKS: { key: SocialKey; label: string; prefix: string; mono
   { key: "instagram", label: "Instagram", prefix: "instagram.com/", mono: "IG", color: "#d62976" },
   { key: "youtube", label: "YouTube", prefix: "youtube.com/@", mono: "YT", color: "#e62117" },
   { key: "tiktok", label: "TikTok", prefix: "tiktok.com/@", mono: "TT", color: "#221510" },
-];
-
-export const LEGAL_PAGES: { key: keyof LegalSettings; label: string }[] = [
-  { key: "terms", label: "Terms" },
-  { key: "privacyPolicy", label: "Privacy" },
-  { key: "returnPolicy", label: "Return policy" },
-  { key: "deliveryPolicy", label: "Delivery policy" },
 ];
 
 export const STOREFRONT_LIMITS: Record<Exclude<keyof StorefrontSettings, "announcementTrust">, number> = {

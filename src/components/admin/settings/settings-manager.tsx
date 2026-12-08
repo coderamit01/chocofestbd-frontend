@@ -16,7 +16,6 @@ import type { IntegrationSettings } from "@/types/integration";
 import { CouriersSection } from "./couriers-section";
 import { GeneralSection } from "./general-section";
 import { IntegrationsSection } from "./integrations-section";
-import { PagesSection } from "./pages-section";
 import { PaymentSection } from "./payment-section";
 import { SeoSection } from "./seo-section";
 import { SocialSection } from "./social-section";
@@ -198,7 +197,6 @@ export function SettingsManager({ initialValues, images, telegramStatus, integra
           {tab === "storefront" && (
             <StorefrontSection value={draft.storefront} onChange={update("storefront")} errorFor={errorFor} />
           )}
-          {tab === "pages" && <PagesSection value={draft.legal} onChange={update("legal")} errorFor={errorFor} />}
           {tab === "couriers" &&
             (couriers ? (
               <CouriersSection initial={couriers} />
