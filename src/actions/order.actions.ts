@@ -5,7 +5,7 @@ import { DEFAULT_CANCEL_REASON, EXPORT_MAX_PAGES, EXPORT_PAGE_SIZE } from "@/con
 import { ApiError, type ApiResponse } from "@/lib/api-client";
 import { OrderService } from "@/services/order.service";
 import type { ActionResult } from "@/types/api";
-import type { BulkStatusResult, CreateOrderPayload, CustomerMatch, OrderFormOptions, OrderListItem, OrderPreview, OrdersQuery, StatusChangeInput } from "@/types/order";
+import type { BulkStatusResult, CreateOrderPayload, CustomerMatch, OrderListItem, OrderPreview, OrdersQuery, StatusChangeInput } from "@/types/order";
 
 type DataResult<T> = ActionResult & { data?: T };
 
@@ -69,10 +69,6 @@ export async function createOrderAction(payload: CreateOrderPayload) {
 
 export async function previewOrderAction(payload: Parameters<typeof OrderService.preview>[0]): Promise<DataResult<OrderPreview>> {
   return read(() => OrderService.preview(payload));
-}
-
-export async function loadOrderFormOptionsAction(): Promise<DataResult<OrderFormOptions>> {
-  return read(() => OrderService.getFormOptions());
 }
 
 export async function searchCustomersAction(searchTerm: string): Promise<DataResult<CustomerMatch[]>> {

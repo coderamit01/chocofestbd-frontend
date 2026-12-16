@@ -2,9 +2,9 @@ import type { BadgeVariant } from "@/components/ui/badge";
 import type { Courier, OrderCourierInfo } from "@/types/courier";
 import type { OrderStatus } from "@/types/status";
 
-export const COURIERS: { value: Courier; name: string; short: string; color: string; tagline: string }[] = [
-  { value: "STEADFAST", name: "Steadfast", short: "SF", color: "#00a651", tagline: "API · no weight needed" },
-  { value: "PATHAO", name: "Pathao", short: "PT", color: "#e41f25", tagline: "Price by zone & weight" },
+export const COURIERS: { value: Courier; name: string; short: string; color: string }[] = [
+  { value: "STEADFAST", name: "Steadfast", short: "SF", color: "#00a651" },
+  { value: "PATHAO", name: "Pathao", short: "PT", color: "#e41f25" },
 ];
 
 export const COURIER_NAMES: Record<Courier, string> = { PATHAO: "Pathao", STEADFAST: "Steadfast" };

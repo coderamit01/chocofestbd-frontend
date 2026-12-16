@@ -194,7 +194,7 @@ export function VerifyPaymentDialog({ order, onClose }: DialogProps) {
   const markPaid = () =>
     run(
       () => markPaymentPaidAction(order.id),
-      () => toast.success("Payment verified", { description: `${formatTaka(order.total)} ${method} marked as paid` }),
+      () => toast.success("Payment verified", { description: `${formatTaka(order.advanceAmount ?? order.total)} ${method} marked as paid` }),
       "Couldn’t verify payment"
     );
 
@@ -228,7 +228,7 @@ export function VerifyPaymentDialog({ order, onClose }: DialogProps) {
       <div className="grid grid-cols-3 gap-2.5 max-[480px]:grid-cols-1">
         <InfoTile label="Sender" value={order.paymentSender ? formatPhone(order.paymentSender) : "—"} valueClassName="text-[13.5px] font-semibold tabular-nums" />
         <InfoTile label="TrxID" value={order.paymentTransactionId ?? "—"} valueClassName="font-mono text-[13.5px] leading-[1.3] font-semibold" />
-        <InfoTile label="Amount" value={formatTaka(order.total)} highlight valueClassName="font-heading text-lg leading-[1.2] font-semibold tabular-nums" />
+        <InfoTile label="Amount" value={formatTaka(order.advanceAmount ?? order.total)} highlight valueClassName="font-heading text-lg leading-[1.2] font-semibold tabular-nums" />
       </div>
       {!rejected && (
         <div className={formStyles.field}>
@@ -243,7 +243,7 @@ export function VerifyPaymentDialog({ order, onClose }: DialogProps) {
 }
 
 export function RefundDialog({ order, onClose }: DialogProps) {
-  const max = Math.max(0, money(order.total) - money(order.refundedAmount));
+  const max = Math.max(0, money(order.paidAmount) - money(order.refundedAmount));
   const [full, setFull] = useState(true);
   const [amount, setAmount] = useState(String(Math.round(max * 100) / 100));
   const [reference, setReference] = useState("");
@@ -272,8 +272,8 @@ export function RefundDialog({ order, onClose }: DialogProps) {
       title="Issue refund"
       description={
         cod
-          ? `Paid ${formatTaka(order.total)} in cash. Send the refund to the customer, then record it here.`
-          : `Paid ${formatTaka(order.total)} via ${method}. Send it from the ${method} app, then record it here.`
+          ? `Paid ${formatTaka(order.paidAmount)} in cash. Send the refund to the customer, then record it here.`
+          : `Paid ${formatTaka(order.paidAmount)} via ${method}. Send it from the ${method} app, then record it here.`
       }
       className="sm:max-w-120"
       footer={

@@ -32,7 +32,7 @@ export function CourierPicker({ value, enabled, onChange }: CourierPickerProps) 
             <CourierLogo courier={courier.value} />
             <span className="flex min-w-0 flex-col gap-px">
               <b className="font-semibold">{courier.name}</b>
-              <small className="text-[11.5px] text-[#8a7f79]">{available ? courier.tagline : "Off in settings"}</small>
+              {!available && <small className="text-[11.5px] text-[#8a7f79]">Off in settings</small>}
             </span>
           </button>
         );

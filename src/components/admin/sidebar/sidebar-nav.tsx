@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSidebar } from "@/components/ui/sidebar";
 import type { NavCounts, NavSection } from "@/config/admin-nav";
-import { isActivePath } from "@/lib/nav";
+import { findActiveUrl } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 import { Icon } from "@/components/shared/icon";
 
@@ -17,6 +17,10 @@ type SidebarNavProps = {
 export function SidebarNav({ sections, counts, expanded }: SidebarNavProps) {
   const pathname = usePathname();
   const { isMobile, setOpenMobile } = useSidebar();
+  const activeUrl = findActiveUrl(
+    pathname,
+    sections.flatMap((section) => section.items.map((item) => item.url))
+  );
 
   return (
     <nav aria-label="Main" className="scrollbar-brand -mx-2.5 flex min-h-0 flex-[1_1_auto] flex-col gap-[18px] overflow-x-hidden overflow-y-auto px-2.5 pt-0.5 pb-2">
@@ -28,7 +32,7 @@ export function SidebarNav({ sections, counts, expanded }: SidebarNavProps) {
             </span>
           )}
           {section.items.map(({ title, url, icon, countKey }) => {
-            const isActive = isActivePath(pathname, url);
+            const isActive = url === activeUrl;
             const count = countKey ? counts?.[countKey] : undefined;
 
             return (

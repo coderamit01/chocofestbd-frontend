@@ -53,7 +53,7 @@ export function OrderDetailView({ order, now }: { order: OrderDetail; now: numbe
             <StatusBadge kind="order" status={order.status} />
           </div>
           <p className="text-[12.5px] text-ink-3">
-            {dhakaDateTime(order.createdAt)} · Invoice {order.invoiceNumber} · {ORDER_SOURCE_LABELS[order.source]}
+            {dhakaDateTime(order.createdAt)} · Invoice {order.invoiceNumber} · {order.sourceName ? `via ${order.sourceName}` : ORDER_SOURCE_LABELS[order.source]}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">

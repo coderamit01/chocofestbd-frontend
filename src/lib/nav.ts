@@ -10,5 +10,8 @@ export function filterNavByRole(sections: NavSection[], role: UserRole): NavSect
 export const isActivePath = (pathname: string, url: string) =>
   url === "/admin" ? pathname === url : pathname === url || pathname.startsWith(`${url}/`);
 
+export const findActiveUrl = (pathname: string, urls: string[]) =>
+  urls.filter((url) => isActivePath(pathname, url)).sort((a, b) => b.length - a.length)[0];
+
 export const canAccessPath = (role: UserRole, url: string) =>
   ADMIN_NAV.some((section) => section.items.some((item) => item.url === url && item.roles.includes(role)));

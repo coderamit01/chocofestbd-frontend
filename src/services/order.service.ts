@@ -43,7 +43,7 @@ export const OrderService = {
 
   create: (payload: CreateOrderPayload) => serverApiRequest<{ id: string; orderNumber: string; total: string }>("/orders/admin", json("POST", payload)),
 
-  preview: (payload: { items: CreateOrderPayload["items"]; deliveryZoneId: string; couponCode?: string; phone?: string }) =>
+  preview: (payload: { items: CreateOrderPayload["items"]; deliveryZoneId?: string; couponCode?: string; phone?: string }) =>
     serverApiRequest<OrderPreview>("/orders/preview", json("POST", payload)),
 
   updateStatus: (orderId: string, change: StatusChangeInput & { cancelReason?: string }) =>

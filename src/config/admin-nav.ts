@@ -41,6 +41,7 @@ export const ADMIN_NAV: NavSection[] = [
     showLabel: true,
     items: [
       { title: "Orders", url: "/admin/orders", icon: "orders", roles: ORDER_TEAM, countKey: "orders" },
+      { title: "Add order", url: "/admin/orders/new", icon: "cart", roles: ORDER_TEAM },
       { title: "Payments", url: "/admin/payments", icon: "payments", roles: ORDER_TEAM, countKey: "payments" },
       { title: "Customers", url: "/admin/customers", icon: "customers", roles: ORDER_TEAM },
     ],

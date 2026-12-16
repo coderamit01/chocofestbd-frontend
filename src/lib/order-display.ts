@@ -9,6 +9,8 @@ export const isBangla = (text: string | null | undefined) => !!text && BANGLA.te
 
 export const toBanglaDigits = (text: string) => text.replace(/\d/g, (digit) => BANGLA_DIGITS[Number(digit)]);
 
+export const toEnglishDigits = (text: string) => text.replace(/[০-৯]/g, (digit) => String(BANGLA_DIGITS.indexOf(digit)));
+
 export const methodLabel = (method: PaymentMethod) => PAYMENT_METHODS[method].label;
 
 export const methodShort = (method: PaymentMethod) => PAYMENT_METHODS[method].short;
@@ -24,7 +26,8 @@ export const fullAddress = (order: Pick<OrderDetail, "address" | "area" | "distr
 
 type PaymentDisplay = { label: string; short: string; variant: BadgeVariant };
 
-export function paymentDisplay(order: Pick<OrderDetail, "paymentMethod" | "paymentStatus" | "paymentVerification">): PaymentDisplay {
+export function paymentDisplay(order: Pick<OrderDetail, "paymentMethod" | "paymentStatus" | "paymentVerification" | "advanceAmount" | "status">): PaymentDisplay {
+  if (order.paymentStatus === "PAID" && order.advanceAmount && order.status !== "DELIVERED") return { label: "Part paid", short: "Part paid", variant: "brand" };
   if (order.paymentStatus === "PAID") return { label: "Paid", short: "Paid", variant: "success" };
   if (order.paymentStatus === "PARTIALLY_REFUNDED") return { label: "Partially refunded", short: "Part refunded", variant: "brand" };
   if (order.paymentStatus === "REFUNDED") return { label: "Refunded", short: "Refunded", variant: "neutral" };

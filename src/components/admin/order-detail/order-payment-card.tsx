@@ -2,7 +2,7 @@ import { PaymentMethodChip } from "@/components/admin/orders/payment-method-chip
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { dhakaDayMonth, dhakaDayTime } from "@/lib/dhaka-time";
-import { methodLabel, paymentDisplay } from "@/lib/order-display";
+import { methodLabel, money, paymentDisplay } from "@/lib/order-display";
 import { formatPhone, formatTaka } from "@/lib/utils";
 import type { OrderDetail } from "@/types/order";
 import { CopyButton } from "./copy-button";
@@ -29,7 +29,16 @@ const collectedText = (order: OrderDetail) => {
 
 const cashRows = (order: OrderDetail) => [{ label: "Collected", value: collectedText(order) }];
 
+const advanceRows = (order: OrderDetail) =>
+  order.advanceAmount
+    ? [
+        { label: "Paid", value: formatTaka(order.advanceAmount), className: "font-semibold tabular-nums" },
+        { label: "On delivery", value: formatTaka(money(order.total) - money(order.advanceAmount)), className: "font-semibold tabular-nums" },
+      ]
+    : [];
+
 const transferRows = (order: OrderDetail) => [
+  ...advanceRows(order),
   { label: "Sender", value: order.paymentSender ? formatPhone(order.paymentSender) : "—", className: "tabular-nums" },
   {
     label: "TrxID",

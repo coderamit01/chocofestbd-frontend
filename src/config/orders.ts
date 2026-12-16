@@ -7,6 +7,7 @@ export const ORDER_ROLES: UserRole[] = ["SUPER_ADMIN", "ADMIN", "MANAGER", "ORDE
 
 export const ORDERS_PATH = "/admin/orders";
 export const PAYMENTS_PATH = "/admin/payments";
+export const NEW_ORDER_PATH = `${ORDERS_PATH}/new`;
 export const orderPath = (orderId: string) => `${ORDERS_PATH}/${orderId}`;
 export const invoicePath = (orderId: string) => `${ORDERS_PATH}/${orderId}/invoice`;
 export const parcelLabelPath = (orderId: string) => `${ORDERS_PATH}/${orderId}/label`;

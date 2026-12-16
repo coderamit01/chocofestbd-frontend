@@ -12,11 +12,11 @@ import { SelectMenu } from "@/components/shared/select-menu";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   bulkInvoicePath,
+  NEW_ORDER_PATH,
   ORDER_COUPON_FILTERS,
   ORDER_DATE_FILTERS,
   ORDER_PAGE_SIZES,
   ORDER_TABS,
-  ORDERS_PATH,
   PAYMENT_METHOD_FILTERS,
   PAYMENT_METHODS,
   PAYMENT_STATUS_FILTERS,
@@ -32,7 +32,6 @@ import type { PaginationMeta } from "@/types/api";
 import type { OrderCounts, OrderFilterOptions, OrderListItem, OrderSortKey, OrdersQuery, PaymentMethod } from "@/types/order";
 import type { PaymentStatus } from "@/types/status";
 import { BulkCourierDialog } from "@/components/admin/couriers/bulk-courier-dialog";
-import { CreateOrderDrawer } from "./create-order-drawer";
 import { OrderStatusDialog } from "./order-status-dialog";
 import { OrdersTable } from "./orders-table";
 
@@ -57,7 +56,6 @@ export function OrdersManager({ orders, meta, counts, filterOptions, query }: Or
   const [filtersOpen, setFiltersOpen] = useState(!!(query.date || query.zone || query.district || query.coupon));
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [statusTargets, setStatusTargets] = useState<OrderListItem[] | null>(null);
-  const [creating, setCreating] = useState(false);
   const [courierTargets, setCourierTargets] = useState<OrderListItem[] | null>(null);
 
   const hrefFor = (next: Partial<OrdersQuery>) => {
@@ -201,10 +199,10 @@ export function OrdersManager({ orders, meta, counts, filterOptions, query }: Or
           <Icon name="download" size={18} strokeWidth={1.8} />
           {isExporting ? "Exporting…" : "Export"}
         </Button>
-        <Button onClick={() => setCreating(true)}>
+        <Link href={NEW_ORDER_PATH} className={buttonVariants()}>
           <Icon name="plus" size={18} strokeWidth={1.8} />
           Create order
-        </Button>
+        </Link>
       </div>
 
       {filtersOpen && (
@@ -383,15 +381,6 @@ export function OrdersManager({ orders, meta, counts, filterOptions, query }: Or
           }}
         />
       )}
-
-      <CreateOrderDrawer
-        open={creating}
-        onOpenChange={setCreating}
-        onCreated={() => {
-          setCreating(false);
-          startNavigating(() => router.push(ORDERS_PATH, { scroll: false }));
-        }}
-      />
     </section>
   );
 }

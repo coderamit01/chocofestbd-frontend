@@ -157,6 +157,9 @@ export type OrderDetail = AdminOrderCourierInfo & {
   customerOrderCount: number;
   customerHistory: CustomerHistory;
   source: "website" | "staff";
+  sourceName: string | null;
+  advanceAmount: string | null;
+  paidAmount: string;
   deliveryZone: { name: string; estimatedDays: string | null };
   nextStatuses: OrderStatus[];
   refundedAmount: string;
@@ -211,14 +214,27 @@ export type OrderInvoice = {
   customerNote: string | null;
 };
 
-export type OrderZoneOption = { id: string; name: string; charge: string; estimatedDays: string | null };
+export type OrderZoneOption = { id: string; name: string; charge: string; estimatedDays: string | null; isActive: boolean };
 
-export type OrderProductOption = { id: string; name: string; sku: string; price: string; stock: number | null };
+export type OrderProductOption = {
+  id: string;
+  name: string;
+  sku: string;
+  image: string | null;
+  price: string;
+  stock: number | null;
+  available: boolean;
+};
+
+export type OrderPaymentOption = { method: CheckoutPaymentMethod; enabled: boolean; accountNumber: string };
+
+export type OrderDistrictOption = { name: string; bnName: string; areas: { name: string; bnName: string }[] };
 
 export type OrderFormOptions = {
   zones: OrderZoneOption[];
   products: OrderProductOption[];
-  districts: { name: string; areas: string[] }[];
+  paymentMethods: OrderPaymentOption[];
+  districts: OrderDistrictOption[];
 };
 
 export type CustomerMatch = {
@@ -227,6 +243,7 @@ export type CustomerMatch = {
   phone: string | null;
   email: string | null;
   orderCount: number;
+  totalSpent: string;
   address: { address: string; district: string; area: string; deliveryZoneId: string } | null;
 };
 
@@ -241,6 +258,12 @@ export type CreateOrderPayload = {
   paymentMethod: CheckoutPaymentMethod;
   couponCode?: string;
   customerNote?: string;
+  staffNote?: string;
+  source: string;
+  extraDiscount?: number;
+  paymentSender?: string;
+  paymentTransactionId?: string;
+  paidAmount?: number;
 };
 
 export type OrderPreview = {

@@ -38,6 +38,16 @@ export async function loadOrderDetail(orderId: string) {
   }
 }
 
+export async function loadOrderFormOptions() {
+  try {
+    const { data } = await OrderService.getFormOptions();
+    if (!data) throw new Error("Missing form options");
+    return { data, error: null };
+  } catch (error) {
+    return { data: null, error: errorMessage(error, "Something went wrong while loading the order form. Please refresh the page.") };
+  }
+}
+
 export async function loadInvoices(orderIds: string[]) {
   try {
     const now = Date.now();

@@ -60,6 +60,7 @@ export type QuickAction = {
 };
 
 export const QUICK_ACTIONS: QuickAction[] = [
+  { label: "Add order", href: "/admin/orders/new", access: "/admin/orders/new", icon: "cart", tone: "brand" },
   { label: "Add product", href: "/admin/products/new", access: "/admin/products", icon: "products", tone: "lav" },
   { label: "Add category", href: "/admin/categories", access: "/admin/categories", icon: "categories", tone: "sky" },
   { label: "New coupon", href: "/admin/coupons", access: "/admin/coupons", icon: "coupons", tone: "mint" },
