@@ -38,7 +38,7 @@ export function CategoryMegaMenu({ categories }: CategoryMegaMenuProps) {
         )}
       >
         <CategoriesIcon />
-        Shop by category
+        All Categories
         <Icon
           name="chevronDown"
           size={16}

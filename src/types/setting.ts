@@ -31,6 +31,7 @@ export type NumberingSettings = {
 };
 
 export type PaymentSettings = {
+  note: string;
   cod: { enabled: boolean; instructions: string };
   bkash: MobileWallet;
   nagad: MobileWallet;

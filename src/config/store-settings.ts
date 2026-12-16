@@ -27,6 +27,7 @@ export const EMPTY_STORE_SETTINGS: PublicStoreSettings = {
   seo: { metaTitle: "", metaDescription: "", titleTemplate: "%s | ChocoFest BD", allowIndexing: true, robotsTxt: "", ogImage: null },
   tracking: { gaMeasurementId: "", gtmId: "", metaPixelId: "", searchConsoleCode: "" },
   paymentMethods: [],
+  paymentNote: "",
   storefront: {
     announcements: [],
     announcementTrust: "",

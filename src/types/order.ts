@@ -263,7 +263,6 @@ export type CreateOrderPayload = {
   extraDiscount?: number;
   paymentSender?: string;
   paymentTransactionId?: string;
-  paidAmount?: number;
 };
 
 export type OrderPreview = {

@@ -20,6 +20,7 @@ export type PublicStoreSettings = {
   seo: PublicSeoSettings;
   tracking: PublicTracking;
   paymentMethods: PublicPaymentMethod[];
+  paymentNote: string;
   storefront: StorefrontSettings;
   menus: PublicMenus;
   shopByCategory: ShopByCategorySettings;

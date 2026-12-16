@@ -1,8 +1,6 @@
 import type { OrderSourceKey } from "@/config/new-order";
 import type { CheckoutPaymentMethod, OrderProductOption } from "@/types/order";
 
-export type PaymentWay = "request" | "paid";
-
 export type NewOrderForm = {
   source: OrderSourceKey | "";
   sourceOther: string;
@@ -16,15 +14,13 @@ export type NewOrderForm = {
   customerNote: string;
   staffNote: string;
   method: CheckoutPaymentMethod;
-  way: PaymentWay;
   sender: string;
   transactionId: string;
-  paid: string;
   coupon: string;
   discount: string;
 };
 
-export type NewOrderField = "source" | "name" | "phone" | "address" | "location" | "zone" | "items" | "sender" | "transactionId" | "paid" | "coupon";
+export type NewOrderField = "source" | "name" | "phone" | "address" | "location" | "zone" | "items" | "sender" | "transactionId" | "coupon";
 
 export type NewOrderErrors = Partial<Record<NewOrderField, boolean>>;
 

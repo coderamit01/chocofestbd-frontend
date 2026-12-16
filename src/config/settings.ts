@@ -109,10 +109,7 @@ export const STORE_FACTS = [
   { label: "Phone format", value: "01XXXXXXXXX" },
 ];
 
-export const CHECKOUT_METHOD_STYLES = {
-  cod: { name: "Cash on delivery", short: "৳", color: "#12733f" },
-  bankTransfer: { name: "Bank transfer", short: "B", color: "#3d1104" },
-};
+export const CHECKOUT_METHOD_NAMES = { cod: "Cash on delivery", bankTransfer: "Bank transfer" };
 
 export const WALLET_TYPE_HINTS = {
   MERCHANT: "Customers use “Payment” in the app.",

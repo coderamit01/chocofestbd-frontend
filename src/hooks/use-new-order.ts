@@ -11,7 +11,7 @@ import { clearNewOrderDraft, readNewOrderDraft, saveNewOrderDraft } from "@/lib/
 import { plural } from "@/lib/order-display";
 import { formatTaka } from "@/lib/utils";
 import type { CreatedOrder, NewOrderErrors, NewOrderField, NewOrderForm } from "@/types/new-order";
-import type { CustomerMatch, OrderFormOptions } from "@/types/order";
+import type { CheckoutPaymentMethod, CustomerMatch, OrderFormOptions } from "@/types/order";
 
 const ERROR_FIELDS: Partial<Record<keyof NewOrderForm, NewOrderField[]>> = {
   source: ["source"],
@@ -23,19 +23,23 @@ const ERROR_FIELDS: Partial<Record<keyof NewOrderForm, NewOrderField[]>> = {
   area: ["location"],
   zoneId: ["zone"],
   lines: ["items"],
-  method: ["sender", "transactionId", "paid"],
-  way: ["sender", "transactionId", "paid"],
+  method: ["sender", "transactionId"],
   sender: ["sender"],
   transactionId: ["transactionId"],
-  paid: ["paid"],
 };
 
 const savedAddress = ({ address }: CustomerMatch): Partial<NewOrderForm> =>
   address ? { address: address.address, district: address.district, area: address.area, zoneId: address.deliveryZoneId } : {};
 
+const withEnabledMethod = (form: NewOrderForm, { paymentMethods }: OrderFormOptions): NewOrderForm => {
+  const enabled = paymentMethods.filter((option) => option.enabled);
+  const isEnabled = enabled.some((option) => option.method === form.method);
+  return isEnabled || !enabled.length ? form : { ...form, method: enabled[0].method };
+};
+
 export function useNewOrder(options: OrderFormOptions) {
   const [draft, setDraft] = useState(readNewOrderDraft);
-  const [form, setForm] = useState(draft?.form ?? EMPTY_NEW_ORDER);
+  const [form, setForm] = useState(() => withEnabledMethod(draft?.form ?? EMPTY_NEW_ORDER, options));
   const [couponCode, setCouponCode] = useState(draft?.form.coupon.trim().toUpperCase() ?? "");
   const [errors, setErrors] = useState<NewOrderErrors>({});
   const [created, setCreated] = useState<CreatedOrder | null>(null);
@@ -94,6 +98,11 @@ export function useNewOrder(options: OrderFormOptions) {
   );
   const totals = orderTotals(form, lines, zone, coupon);
 
+  const chooseMethod = (method: CheckoutPaymentMethod) => {
+    if (method === form.method) return;
+    update({ method, sender: method === "COD" || method === "BANK_TRANSFER" ? "" : form.phone, transactionId: "" });
+  };
+
   const applyCoupon = () => {
     setCouponCode(form.coupon.trim().toUpperCase());
     setErrors((current) => ({ ...current, coupon: false }));
@@ -126,7 +135,7 @@ export function useNewOrder(options: OrderFormOptions) {
   const reset = () => {
     clearNewOrderDraft();
     setDraft(null);
-    setForm(EMPTY_NEW_ORDER);
+    setForm(withEnabledMethod(EMPTY_NEW_ORDER, options));
     setCouponCode("");
     setErrors({});
   };
@@ -134,7 +143,7 @@ export function useNewOrder(options: OrderFormOptions) {
   const create = () => {
     if (isCreating || coupon.isChecking) return;
     const couponFailed = !!form.coupon.trim() && lines.length > 0 && !coupon.ok;
-    const nextErrors = validateNewOrder(form, { lines, totals, zone, district, area, couponFailed });
+    const nextErrors = validateNewOrder(form, { lines, zone, district, area, couponFailed });
     setErrors(nextErrors);
 
     if (Object.values(nextErrors).some(Boolean)) {
@@ -143,7 +152,7 @@ export function useNewOrder(options: OrderFormOptions) {
     }
 
     startCreating(async () => {
-      const result = await createOrderAction(newOrderPayload(form, { lines, totals, district, area, couponCode }));
+      const result = await createOrderAction(newOrderPayload(form, { lines, district, area, couponCode }));
       if (!result.success || !result.data) {
         toast.error("Couldn’t create order", { description: result.message });
         return;
@@ -153,7 +162,7 @@ export function useNewOrder(options: OrderFormOptions) {
         orderNumber: result.data.orderNumber,
         summary: `${form.name.trim()} · from ${form.source === "phone" ? "phone call" : sourceName(form)}`,
         amount: `${formatTaka(result.data.total)} · ${plural(totals.units, "item")}`,
-        payment: paymentOutcome(form, totals),
+        payment: paymentOutcome(totals),
       });
       reset();
     });
@@ -173,6 +182,7 @@ export function useNewOrder(options: OrderFormOptions) {
     zone,
     lines,
     setQuantity,
+    chooseMethod,
     coupon: { ...coupon, code: couponCode },
     updateCoupon,
     applyCoupon,

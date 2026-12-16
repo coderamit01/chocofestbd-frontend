@@ -2,15 +2,18 @@ import Link from "next/link";
 import { Icon } from "@/components/shared/icon";
 import { StoreButton } from "@/components/store/ui/store-button";
 import { CHECKOUT_FORM_ID } from "@/config/store-checkout";
+import { CheckoutMessage } from "./checkout-message";
 
 type PlaceOrderPanelProps = {
   label: string;
   busy: boolean;
+  message: string;
 };
 
-export function PlaceOrderPanel({ label, busy }: PlaceOrderPanelProps) {
+export function PlaceOrderPanel({ label, busy, message }: PlaceOrderPanelProps) {
   return (
     <div className="flex flex-col items-center gap-2.5 pt-1">
+      <CheckoutMessage message={message} className="w-full" />
       <StoreButton
         type="submit"
         form={CHECKOUT_FORM_ID}

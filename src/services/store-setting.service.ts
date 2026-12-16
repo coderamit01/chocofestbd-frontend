@@ -9,6 +9,7 @@ const withDefaults = (data: Partial<PublicStoreSettings> | undefined): PublicSto
   seo: { ...EMPTY_STORE_SETTINGS.seo, ...data?.seo },
   tracking: { ...EMPTY_STORE_SETTINGS.tracking, ...data?.tracking },
   paymentMethods: data?.paymentMethods ?? EMPTY_STORE_SETTINGS.paymentMethods,
+  paymentNote: data?.paymentNote ?? EMPTY_STORE_SETTINGS.paymentNote,
   storefront: { ...EMPTY_STORE_SETTINGS.storefront, ...data?.storefront },
   menus: { ...EMPTY_STORE_SETTINGS.menus, ...data?.menus },
   shopByCategory: { ...EMPTY_STORE_SETTINGS.shopByCategory, ...data?.shopByCategory },

@@ -32,11 +32,16 @@ export const toCheckoutPreview = (preview: PublicCheckoutPreview): CheckoutPrevi
 const isPaymentMethodId = (method: string): method is PaymentMethodId =>
   (CHECKOUT_PAYMENT_METHODS as readonly string[]).includes(method);
 
+const paymentAction = ({ method, accountType }: PublicPaymentMethod) => {
+  if (method === "BANK_TRANSFER") return "Transfer";
+  return accountType === "MERCHANT" ? "Use “Payment” to pay" : "Use “Send Money” to send";
+};
+
 export const toPaymentOptions = (methods: PublicPaymentMethod[]): PaymentOption[] =>
   methods.flatMap((method) => {
     if (!isPaymentMethodId(method.method)) return [];
     const details = (Object.keys(PAYMENT_DETAIL_LABELS) as (keyof typeof PAYMENT_DETAIL_LABELS)[]).flatMap((key) =>
-      method[key] ? [{ label: PAYMENT_DETAIL_LABELS[key], value: String(method[key]) }] : [],
+      method[key] ? [{ label: PAYMENT_DETAIL_LABELS[key], value: String(method[key]), copyable: key === "accountNumber" }] : [],
     );
     return [
       {
@@ -46,6 +51,7 @@ export const toPaymentOptions = (methods: PublicPaymentMethod[]): PaymentOption[
         instructions: method.instructions ?? "",
         details,
         advance: method.method !== "COD",
+        action: paymentAction(method),
       },
     ];
   });

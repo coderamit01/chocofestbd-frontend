@@ -2,7 +2,6 @@ import { Fragment } from "react";
 import { Button } from "@/components/ui/button";
 import type { NewOrder } from "@/hooks/use-new-order";
 import { formStyles } from "@/lib/form-styles";
-import { isPaymentRequest } from "@/lib/new-order";
 import { methodLabel, plural } from "@/lib/order-display";
 import { cn, formatTaka } from "@/lib/utils";
 import { AmountInput } from "./amount-input";
@@ -19,10 +18,7 @@ const couponNote = ({ form, errors, coupon, lines }: NewOrder) => {
   return { hint: "Checking code…" };
 };
 
-const summaryRows = ({ form, totals, zone }: NewOrder): SummaryRow[] => {
-  const requested = isPaymentRequest(form);
-
-  return [
+const summaryRows = ({ form, totals, zone }: NewOrder): SummaryRow[] => [
     { label: `Subtotal · ${plural(totals.units, "item")}`, value: formatTaka(totals.subtotal) },
     ...(totals.discount > 0 ? [{ label: "Discount", value: `−${formatTaka(totals.discount)}`, valueClassName: "text-success" }] : []),
     { label: `Delivery · ${zone?.name ?? "choose zone"}`, value: formatTaka(totals.delivery) },
@@ -35,13 +31,12 @@ const summaryRows = ({ form, totals, zone }: NewOrder): SummaryRow[] => {
     },
     ...(totals.paid > 0 ? [{ label: `Paid by ${methodLabel(form.method)}`, value: `−${formatTaka(totals.paid)}` }] : []),
     {
-      label: requested ? "Paid online before delivery" : "Collect on delivery",
-      value: formatTaka(requested ? totals.total : totals.due),
+      label: "Collect on delivery",
+      value: formatTaka(totals.due),
       labelClassName: "font-semibold text-ink",
       valueClassName: "font-semibold text-brand-text",
     },
   ];
-};
 
 export function OrderSummarySection({ order }: { order: NewOrder }) {
   const { form, totals, coupon, update, updateCoupon, applyCoupon, create, isCreating } = order;

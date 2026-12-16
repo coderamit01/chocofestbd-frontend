@@ -1,5 +1,5 @@
 import { MAX_LINE_QUANTITY, ORDER_SOURCES } from "@/config/new-order";
-import { methodLabel, money, toEnglishDigits } from "@/lib/order-display";
+import { money, toEnglishDigits } from "@/lib/order-display";
 import { formatTaka } from "@/lib/utils";
 import type { NewOrderErrors, NewOrderField, NewOrderForm, NewOrderLine, NewOrderTotals } from "@/types/new-order";
 import type { CreateOrderPayload, OrderProductOption, OrderZoneOption } from "@/types/order";
@@ -17,10 +17,8 @@ export const EMPTY_NEW_ORDER: NewOrderForm = {
   customerNote: "",
   staffNote: "",
   method: "COD",
-  way: "request",
   sender: "",
   transactionId: "",
-  paid: "",
   coupon: "",
   discount: "",
 };
@@ -45,9 +43,8 @@ const FIELD_NAMES: Record<NewOrderField, string> = {
   address: "delivery address",
   location: "district and area",
   zone: "delivery zone",
-  sender: "a correct sender number",
+  sender: "payment number",
   transactionId: "transaction ID",
-  paid: "amount paid",
   coupon: "coupon",
 };
 
@@ -60,9 +57,7 @@ export const errorSummary = (errors: NewOrderErrors) =>
 export const sourceName = (form: NewOrderForm) =>
   form.source === "other" ? form.sourceOther.trim() : (ORDER_SOURCES.find((item) => item.value === form.source)?.label ?? "");
 
-export const isPaidNow = (form: NewOrderForm) => form.method !== "COD" && form.way === "paid";
-
-export const isPaymentRequest = (form: NewOrderForm) => form.method !== "COD" && form.way === "request";
+export const isOnlinePayment = (form: NewOrderForm) => form.method !== "COD";
 
 export const maxQuantity = (product: OrderProductOption) => Math.min(product.stock ?? MAX_LINE_QUANTITY, MAX_LINE_QUANTITY);
 
@@ -87,7 +82,7 @@ export function orderTotals(
   const delivery = zone ? (coupon.delivery ?? money(zone.charge)) : 0;
   const discount = Math.min(subtotal, coupon.discount + money(form.discount));
   const total = subtotal - discount + delivery;
-  const paid = isPaidNow(form) ? Math.min(form.paid ? money(form.paid) : delivery, total) : 0;
+  const paid = isOnlinePayment(form) ? total : 0;
 
   return {
     units: lines.reduce((sum, line) => sum + line.quantity, 0),
@@ -96,16 +91,16 @@ export function orderTotals(
     delivery,
     total,
     paid,
-    due: isPaymentRequest(form) ? 0 : total - paid,
+    due: total - paid,
   };
 }
 
 export function validateNewOrder(
   form: NewOrderForm,
-  context: { lines: NewOrderLine[]; totals: NewOrderTotals; zone: OrderZoneOption | undefined; district: string; area: string; couponFailed: boolean }
+  context: { lines: NewOrderLine[]; zone: OrderZoneOption | undefined; district: string; area: string; couponFailed: boolean }
 ): NewOrderErrors {
   const address = form.address.trim();
-  const paidNow = isPaidNow(form);
+  const online = isOnlinePayment(form);
 
   return {
     source: !sourceName(form),
@@ -115,18 +110,16 @@ export function validateNewOrder(
     location: address.length >= 5 && !(context.district && context.area),
     zone: !context.zone,
     items: !context.lines.length,
-    sender: paidNow && form.method !== "BANK_TRANSFER" && !!form.sender && !isPhone(form.sender),
-    transactionId: paidNow && !isTransactionId(form.transactionId),
-    paid: paidNow && !!context.zone && context.totals.paid <= 0,
+    sender: online && (form.method === "BANK_TRANSFER" ? !form.sender.trim() : !isPhone(form.sender)),
+    transactionId: online && !isTransactionId(form.transactionId),
     coupon: context.couponFailed,
   };
 }
 
 export function newOrderPayload(
   form: NewOrderForm,
-  { lines, totals, district, area, couponCode }: { lines: NewOrderLine[]; totals: NewOrderTotals; district: string; area: string; couponCode: string }
+  { lines, district, area, couponCode }: { lines: NewOrderLine[]; district: string; area: string; couponCode: string }
 ): CreateOrderPayload {
-  const sender = form.sender.trim();
   const customerNote = form.customerNote.trim();
   const staffNote = form.staffNote.trim();
   const discount = money(form.discount);
@@ -145,15 +138,11 @@ export function newOrderPayload(
     ...(customerNote && { customerNote }),
     ...(staffNote && { staffNote }),
     ...(discount > 0 && { extraDiscount: discount }),
-    ...(isPaidNow(form) && {
+    ...(isOnlinePayment(form) && {
+      paymentSender: form.sender.trim(),
       paymentTransactionId: form.transactionId.trim().toUpperCase(),
-      paidAmount: totals.paid,
-      ...(sender && { paymentSender: sender }),
     }),
   };
 }
 
-export function paymentOutcome(form: NewOrderForm, totals: NewOrderTotals) {
-  if (isPaymentRequest(form)) return `Waiting for ${formatTaka(totals.total)} by ${methodLabel(form.method)}`;
-  return totals.due > 0 ? `Collect ${formatTaka(totals.due)} on delivery` : "Fully paid";
-}
+export const paymentOutcome = (totals: NewOrderTotals) => (totals.due > 0 ? `Collect ${formatTaka(totals.due)} on delivery` : "Fully paid");

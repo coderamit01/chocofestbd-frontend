@@ -1,5 +1,3 @@
-import type { CheckoutPaymentMethod } from "@/types/order";
-
 export type OrderSourceKey = "facebook" | "whatsapp" | "instagram" | "phone" | "other";
 
 export type OrderSource = { value: OrderSourceKey; label: string; color: string; path: string; strokeWidth?: number };
@@ -32,8 +30,6 @@ export const ORDER_SOURCES: OrderSource[] = [
   },
   { value: "other", label: "Others", color: "#5f5450", path: "M5 12h.01M12 12h.01M19 12h.01", strokeWidth: 3 },
 ];
-
-export const MAIN_PAYMENT_METHODS: CheckoutPaymentMethod[] = ["COD", "BKASH", "NAGAD"];
 
 export const MAX_LINE_QUANTITY = 50;
 export const PRODUCT_RESULT_LIMIT = 6;

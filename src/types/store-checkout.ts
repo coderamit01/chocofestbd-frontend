@@ -26,7 +26,10 @@ export type PublicPaymentMethod = {
 export type PaymentDetail = {
   label: string;
   value: string;
+  copyable: boolean;
 };
+
+export type PaymentFields = { paymentSender: string; paymentTransactionId: string };
 
 export type PaymentOption = {
   id: PaymentMethodId;
@@ -35,11 +38,10 @@ export type PaymentOption = {
   instructions: string;
   details: PaymentDetail[];
   advance: boolean;
+  action: string;
 };
 
 export type PaymentStyle = {
-  mark: string;
-  logo: string;
   accepted: string;
   description: string;
 };

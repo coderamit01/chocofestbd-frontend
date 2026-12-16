@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { useCouponForm } from "@/components/store/cart/use-coupon-form";
 import { CheckoutAuthBanner } from "@/components/store/checkout/checkout-auth-banner";
 import { CheckoutErrorBanner } from "@/components/store/checkout/checkout-error-banner";
+import { CheckoutMessage } from "@/components/store/checkout/checkout-message";
 import { CheckoutSection } from "@/components/store/checkout/checkout-section";
 import { CheckoutStickyBar } from "@/components/store/checkout/checkout-sticky-bar";
 import { CheckoutSummary, type CheckoutSummaryProps } from "@/components/store/checkout/checkout-summary";
@@ -43,10 +44,11 @@ const attentionText = (count: number) => `${count} field${count > 1 ? "s need" :
 type CheckoutViewProps = {
   zones: DeliveryZone[];
   payments: PaymentOption[];
+  message: string;
   districts: string[];
 };
 
-export function CheckoutView({ zones, payments, districts }: CheckoutViewProps) {
+export function CheckoutView({ zones, payments, message, districts }: CheckoutViewProps) {
   const router = useRouter();
   const cart = useStoreCart();
   const { data: session } = authClient.useSession();
@@ -202,6 +204,7 @@ export function CheckoutView({ zones, payments, districts }: CheckoutViewProps) 
   const paymentSection = (
     <PaymentMethods
       options={payments}
+      total={total}
       value={values.paymentMethod}
       fields={{ paymentSender: values.paymentSender, paymentTransactionId: values.paymentTransactionId }}
       errors={{
@@ -251,17 +254,18 @@ export function CheckoutView({ zones, payments, districts }: CheckoutViewProps) 
             <DeliveryOptions zones={zones} value={zone?.id} onChange={cartActions.setZone} />
           </CheckoutSection>
           <div className="hidden max-[900px]:block">
-            <CheckoutSection step={3} title="Payment" description="All transactions are secure and encrypted.">
+            <CheckoutSection step={3} title="Payment">
               {paymentSection}
             </CheckoutSection>
+            <CheckoutMessage message={message} className="mt-4" />
           </div>
         </div>
         <aside className="sticky top-[calc(var(--store-header-h)+16px)] flex flex-col gap-4 max-[1180px]:static max-[900px]:hidden">
           <CheckoutSummary {...summaryProps} />
-          <CheckoutSection step={3} title="Payment" description="All transactions are secure and encrypted." compact>
+          <CheckoutSection step={3} title="Payment" compact>
             {paymentSection}
           </CheckoutSection>
-          <PlaceOrderPanel label={placeLabel} busy={busy} />
+          <PlaceOrderPanel label={placeLabel} busy={busy} message={message} />
         </aside>
       </div>
       <CheckoutStickyBar paymentName={method?.title ?? ""} total={total} label={placeShort} busy={busy} />

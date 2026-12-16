@@ -3,36 +3,11 @@ import type { PaymentMethodId, PaymentStyle } from "@/types/store-checkout";
 export const CHECKOUT_PAYMENT_METHODS = ["COD", "BKASH", "NAGAD", "ROCKET", "BANK_TRANSFER"] as const;
 
 export const PAYMENT_STYLES: Record<PaymentMethodId, PaymentStyle> = {
-  COD: {
-    mark: "COD",
-    logo: "bg-[#1f8a4c] text-[11px]",
-    accepted: "text-[#1f8a4c]",
-    description: "Pay the rider when your parcel arrives",
-  },
-  BKASH: {
-    mark: "b",
-    logo: "bg-[#e2136e] text-xl",
-    accepted: "text-[#e2136e]",
-    description: "Send money from your bKash account",
-  },
-  NAGAD: {
-    mark: "N",
-    logo: "bg-[#f6921e] text-xl",
-    accepted: "text-[#f6921e]",
-    description: "Send money from your Nagad account",
-  },
-  ROCKET: {
-    mark: "R",
-    logo: "bg-[#8c3494] text-xl",
-    accepted: "text-[#8c3494]",
-    description: "Send money from your Rocket account",
-  },
-  BANK_TRANSFER: {
-    mark: "BANK",
-    logo: "bg-[#1a1f71] text-[10px]",
-    accepted: "text-[#1a1f71]",
-    description: "Transfer to our bank account",
-  },
+  COD: { accepted: "text-[#1f8a4c]", description: "Pay when it arrives" },
+  BKASH: { accepted: "text-[#e2136e]", description: "Pay now" },
+  NAGAD: { accepted: "text-[#f6921e]", description: "Pay now" },
+  ROCKET: { accepted: "text-[#8c3494]", description: "Pay now" },
+  BANK_TRANSFER: { accepted: "text-[#1a1f71]", description: "Pay now" },
 };
 
 export const ACCEPTED_PAYMENT_LABELS: Record<PaymentMethodId, string> = {
@@ -45,7 +20,6 @@ export const ACCEPTED_PAYMENT_LABELS: Record<PaymentMethodId, string> = {
 
 export const PAYMENT_DETAIL_LABELS = {
   accountNumber: "Account number",
-  accountType: "Account type",
   bankName: "Bank",
   accountName: "Account name",
   branch: "Branch",

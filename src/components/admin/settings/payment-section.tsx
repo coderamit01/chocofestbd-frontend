@@ -4,7 +4,7 @@ import { useState } from "react";
 import { SegmentedControl } from "@/components/shared/segmented-control";
 import { ToggleSwitch } from "@/components/shared/toggle-switch";
 import { Badge, type BadgeVariant } from "@/components/ui/badge";
-import { CHECKOUT_METHOD_STYLES, WALLETS, WALLET_TYPE_HINTS, type WalletKey } from "@/config/settings";
+import { CHECKOUT_METHOD_NAMES, WALLETS, WALLET_TYPE_HINTS, type WalletKey } from "@/config/settings";
 import { hasBengali } from "@/lib/bengali";
 import { formStyles } from "@/lib/form-styles";
 import { walletNeedsNumber, walletNumberInvalid } from "@/lib/settings";
@@ -38,20 +38,18 @@ const walletStatus = (wallet: MobileWallet): { label: string; variant: BadgeVari
   return { label: "Live", variant: "success" };
 };
 
-type CheckoutMethod = { key: string; name: string; short: string; color: string; note: string; instructions: string };
+type CheckoutMethod = { key: string; name: string; note: string; instructions: string };
 
 const checkoutMethods = (value: PaymentSettings): CheckoutMethod[] => [
-  ...(value.cod.enabled ? [{ key: "cod", ...CHECKOUT_METHOD_STYLES.cod, note: "Pay when it arrives", instructions: value.cod.instructions }] : []),
-  ...WALLETS.filter(({ key }) => value[key].enabled).map(({ key, name, short, color }) => ({
+  ...(value.cod.enabled ? [{ key: "cod", name: CHECKOUT_METHOD_NAMES.cod, note: "Pay when it arrives", instructions: value.cod.instructions }] : []),
+  ...WALLETS.filter(({ key }) => value[key].enabled).map(({ key, name }) => ({
     key,
     name,
-    short,
-    color,
     note: `${typeLabel(value[key].accountType)} · ${value[key].accountNumber ? formatPhone(value[key].accountNumber) : "number missing"}`,
     instructions: value[key].instructions,
   })),
   ...(value.bankTransfer.enabled
-    ? [{ key: "bankTransfer", ...CHECKOUT_METHOD_STYLES.bankTransfer, note: value.bankTransfer.bankName, instructions: value.bankTransfer.instructions }]
+    ? [{ key: "bankTransfer", name: CHECKOUT_METHOD_NAMES.bankTransfer, note: value.bankTransfer.bankName, instructions: value.bankTransfer.instructions }]
     : []),
 ];
 
@@ -90,6 +88,19 @@ export function PaymentSection({ value, onChange, errorFor }: SectionProps<"paym
           </Badge>
         ))}
       </div>
+
+      <SettingsPanel>
+        <SettingsField label="Checkout message" htmlFor="payment-note" hint="Shown to customers just above the Place order button. Leave empty to hide it." error={errorFor("payment.note")}>
+          <textarea
+            id="payment-note"
+            maxLength={500}
+            placeholder="e.g. Orders placed after 8 PM are delivered the next day. Eid orders may take 1–2 extra days."
+            value={value.note ?? ""}
+            onChange={(event) => onChange({ note: event.target.value })}
+            className={cn(whiteTextarea, "min-h-19", hasBengali(value.note) && "font-bengali")}
+          />
+        </SettingsField>
+      </SettingsPanel>
 
       <SettingsEyebrow>Mobile wallets</SettingsEyebrow>
       {WALLETS.map(({ key, name, short, color }) => {
@@ -185,11 +196,22 @@ export function PaymentSection({ value, onChange, errorFor }: SectionProps<"paym
             onChange={(enabled) => onChange({ cod: { ...value.cod, enabled } })}
           />
         </SettingsMethodHeader>
+        {value.cod.enabled && (
+          <SettingsField label="Instructions shown at checkout" htmlFor="codi" error={errorFor("payment.cod.instructions")}>
+            <textarea
+              id="codi"
+              value={value.cod.instructions}
+              onChange={(event) => onChange({ cod: { ...value.cod, instructions: event.target.value } })}
+              className={cn(whiteTextarea, "min-h-18", hasBengali(value.cod.instructions) && "font-bengali")}
+            />
+          </SettingsField>
+        )}
       </SettingsPanel>
 
       <div className="flex flex-col gap-3 rounded-xl border-[1.5px] border-dashed border-line-2 p-[22px]">
         <SettingsEyebrow>Checkout preview</SettingsEyebrow>
-        <div className="flex flex-col gap-2">
+        {value.note && <p className={cn("text-[13px] leading-[1.6] whitespace-pre-line text-ink-2", hasBengali(value.note) && "font-bengali")}>{value.note}</p>}
+        <div className="divide-y divide-[#e7e0da] overflow-hidden rounded-[10px] border border-[#ddd4cd]">
           {methods.map((method) => {
             const isOn = selected?.key === method.key;
 
@@ -199,27 +221,24 @@ export function PaymentSection({ value, onChange, errorFor }: SectionProps<"paym
                 type="button"
                 onClick={() => setPreviewKey(method.key)}
                 className={cn(
-                  "flex w-full cursor-pointer items-center gap-3 rounded-[12px] px-3.5 py-3 text-left",
-                  isOn ? "bg-brand-50 shadow-[inset_0_0_0_1.5px_var(--brand)]" : "bg-surface-2"
+                  "flex min-h-13 w-full cursor-pointer items-center gap-3 px-4 py-3 text-left",
+                  isOn ? "bg-[#faf8f6]" : "bg-surface"
                 )}
               >
                 <span
                   className={cn(
-                    "size-4.5 flex-none rounded-full border-2 shadow-[inset_0_0_0_3px_var(--surface)]",
-                    isOn ? "border-brand bg-brand" : "border-[#d8cec6] bg-surface"
+                    "size-4.5 flex-none rounded-full bg-surface",
+                    isOn ? "border-[5px] border-brand" : "border-[1.5px] border-[#b9aea7]"
                   )}
                 />
-                <SettingsMonogram label={method.short} color={method.color} size="sm" />
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="font-medium text-ink">{method.name}</span>
-                  <span className="text-xs text-ink-3">{method.note}</span>
-                </span>
+                <span className={cn("flex-1 text-ink", isOn ? "font-semibold" : "font-medium")}>{method.name}</span>
+                <span className="text-right text-[12.5px] text-ink-3">{method.note}</span>
               </button>
             );
           })}
         </div>
         {selected?.instructions && (
-          <p className={cn("rounded-[12px] bg-brand-50 p-3.5 text-sm leading-[1.6] text-ink", hasBengali(selected.instructions) && "font-bengali")}>
+          <p className={cn("text-[13px] leading-[1.6] whitespace-pre-line text-ink-2", hasBengali(selected.instructions) && "font-bengali")}>
             {selected.instructions}
           </p>
         )}
