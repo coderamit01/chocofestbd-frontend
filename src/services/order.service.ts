@@ -3,7 +3,6 @@ import { serverApiRequest } from "@/lib/server-api";
 import type {
   BulkStatusResult,
   CreateOrderPayload,
-  DeleteOrdersResult,
   CustomerMatch,
   OrderCounts,
   OrderDetail,
@@ -52,8 +51,6 @@ export const OrderService = {
 
   bulkStatus: (orderIds: string[], change: StatusChangeInput) =>
     serverApiRequest<BulkStatusResult>("/orders/admin/status", json("PATCH", { orderIds, ...change })),
-
-  deleteMany: (orderIds: string[]) => serverApiRequest<DeleteOrdersResult>("/orders/admin", json("DELETE", { orderIds })),
 
   markPaid: (orderId: string) => serverApiRequest(`/orders/admin/${orderId}/payment`, json("PATCH", { paymentStatus: "PAID" })),
 

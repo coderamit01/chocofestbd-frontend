@@ -93,6 +93,39 @@ export type OrderHistoryEntry = {
   changedBy: { id: string; name: string; role: UserRole } | null;
 };
 
+export type CustomerHistoryOrder = {
+  id: string;
+  orderNumber: string;
+  status: OrderStatus;
+  total: string;
+  createdAt: string;
+  itemCount: number;
+};
+
+export type CustomerTopProduct = {
+  id: string;
+  name: string;
+  image: string | null;
+  quantity: number;
+  spent: string;
+  lastBoughtAt: string;
+};
+
+export type CustomerHistory = {
+  totalOrders: number;
+  delivered: number;
+  cancelled: number;
+  returned: number;
+  cancelledAmount: string;
+  totalSpent: string;
+  averageOrder: string;
+  productsBought: number;
+  customerSince: string;
+  lastOrderAt: string | null;
+  topProducts: CustomerTopProduct[];
+  orders: CustomerHistoryOrder[];
+};
+
 export type OrderDetail = AdminOrderCourierInfo & {
   id: string;
   orderNumber: string;
@@ -122,6 +155,7 @@ export type OrderDetail = AdminOrderCourierInfo & {
   statusHistory: OrderHistoryEntry[];
   user: { id: string; name: string; email: string | null; phone: string | null } | null;
   customerOrderCount: number;
+  customerHistory: CustomerHistory;
   source: "website" | "staff";
   deliveryZone: { name: string; estimatedDays: string | null };
   nextStatuses: OrderStatus[];
@@ -215,11 +249,6 @@ export type OrderPreview = {
   deliveryCharge: string | null;
   total: string;
   coupon: { id: string; code: string; discountType: string } | null;
-};
-
-export type DeleteOrdersResult = {
-  deleted: number;
-  failed: { orderNumber: string; message: string }[];
 };
 
 export type BulkStatusResult = {

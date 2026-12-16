@@ -2,9 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { OrderCourierCard } from "@/components/admin/couriers/order-courier-card";
-import { DeleteOrdersDialog } from "@/components/admin/orders/delete-orders-dialog";
 import { Icon } from "@/components/shared/icon";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -14,15 +12,18 @@ import { dhakaDateTime } from "@/lib/dhaka-time";
 import { paymentDisplay } from "@/lib/order-display";
 import type { OrderDetail } from "@/types/order";
 import { CancelOrderDialog, ChangeStatusDialog, RefundDialog, VerifyPaymentDialog, type OrderDialog } from "./order-dialogs";
-import { OrderInfoCards } from "./order-info-cards";
+import { OrderActivityCard } from "./order-activity-card";
+import { OrderCustomerCard } from "./order-customer-card";
+import { OrderCustomerHistory } from "./order-customer-history";
+import { OrderDeliveryCard } from "./order-delivery-card";
 import { OrderItemsCard } from "./order-items-card";
-import { OrderNotesCard } from "./order-notes-card";
-import { OrderTimeline } from "./order-timeline";
+import { OrderPaymentCard } from "./order-payment-card";
+import { OrderProgressCard } from "./order-progress-card";
 
-export function OrderDetailView({ order, canDelete }: { order: OrderDetail; canDelete: boolean }) {
-  const router = useRouter();
+const COLUMN = "flex min-w-0 flex-col gap-6 max-[900px]:gap-4";
+
+export function OrderDetailView({ order, now }: { order: OrderDetail; now: number }) {
   const [dialog, setDialog] = useState<OrderDialog | null>(null);
-  const [deleting, setDeleting] = useState(false);
   const close = () => setDialog(null);
 
   const display = paymentDisplay(order);
@@ -60,12 +61,6 @@ export function OrderDetailView({ order, canDelete }: { order: OrderDetail; canD
             <Icon name="print" size={18} strokeWidth={1.8} />
             Print invoice
           </Link>
-          {canDelete && (
-            <Button variant="destructive-soft" onClick={() => setDeleting(true)}>
-              <Icon name="trash" size={18} strokeWidth={1.8} />
-              Delete
-            </Button>
-          )}
           {canCancel && (
             <Button variant="destructive-soft" onClick={() => setDialog("cancel")}>
               Cancel order
@@ -94,22 +89,31 @@ export function OrderDetailView({ order, canDelete }: { order: OrderDetail; canD
         </div>
       )}
 
-      <OrderInfoCards order={order} canVerify={canVerify} canRefund={canRefund} onVerify={() => setDialog("verify")} onRefund={() => setDialog("refund")} />
-
-      <OrderCourierCard order={order} />
-
-      <div className="flex flex-wrap items-start gap-6 max-[900px]:gap-4">
-        <OrderItemsCard order={order} />
-        <OrderTimeline order={order} />
+      <div className="grid grid-cols-[minmax(0,1fr)_360px] items-start gap-6 max-[1180px]:grid-cols-1 max-[900px]:gap-4">
+        <div className={COLUMN}>
+          <OrderItemsCard order={order} />
+          <OrderProgressCard order={order} />
+          <OrderActivityCard order={order} />
+          <OrderCustomerHistory order={order} />
+        </div>
+        <aside className={COLUMN}>
+          <OrderCustomerCard order={order} />
+          <OrderDeliveryCard order={order} />
+          <OrderCourierCard order={order} now={now} />
+          <OrderPaymentCard
+            order={order}
+            canVerify={canVerify}
+            canRefund={canRefund}
+            onVerify={() => setDialog("verify")}
+            onRefund={() => setDialog("refund")}
+          />
+        </aside>
       </div>
-
-      <OrderNotesCard order={order} />
 
       {dialog === "change" && <ChangeStatusDialog order={order} onClose={close} />}
       {dialog === "cancel" && <CancelOrderDialog order={order} onClose={close} />}
       {dialog === "verify" && <VerifyPaymentDialog order={order} onClose={close} />}
       {dialog === "refund" && <RefundDialog order={order} onClose={close} />}
-      <DeleteOrdersDialog targets={deleting ? [order] : null} onClose={() => setDeleting(false)} onDeleted={() => router.replace(ORDERS_PATH)} />
     </>
   );
 }

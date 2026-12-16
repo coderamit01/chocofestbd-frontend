@@ -4,6 +4,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const dayKeyFormat = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" });
 const dateFormat = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, day: "numeric", month: "short", year: "numeric" });
 const dayMonthFormat = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, day: "numeric", month: "short" });
+const monthYearFormat = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, month: "short", year: "numeric" });
 const clockFormat = new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, hour: "numeric", minute: "2-digit" });
 const longDateFormat = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
@@ -19,6 +20,10 @@ export const dhakaDate = (value: string | number | Date) => dateFormat.format(ne
 export const dhakaDayMonth = (value: string | number | Date) => dayMonthFormat.format(new Date(value));
 
 export const dhakaClock = (value: string | number | Date) => clockFormat.format(new Date(value));
+
+export const dhakaMonthYear = (value: string | number | Date) => monthYearFormat.format(new Date(value));
+
+export const dhakaDayTime = (value: string | number | Date) => `${dhakaDayMonth(value)}, ${dhakaClock(value)}`;
 
 export const dhakaDateTime = (value: string | number | Date) => `${dhakaDate(value)}, ${dhakaClock(value)}`;
 

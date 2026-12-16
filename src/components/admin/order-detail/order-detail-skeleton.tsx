@@ -1,11 +1,11 @@
-const block = "skel";
+const COLUMN = "flex min-w-0 flex-col gap-6 max-[900px]:gap-4";
 
-function CardSkeleton({ rows = 4, className = "" }: { rows?: number; className?: string }) {
+function CardSkeleton({ rows }: { rows: number }) {
   return (
-    <div className={`flex flex-col gap-4 rounded-xl bg-card px-6 py-5.5 ${className}`}>
-      <span className={`${block} rounded-[6px] h-5 w-36`} />
+    <div className="flex flex-col gap-4 rounded-xl bg-card px-6 py-5.5 max-[900px]:p-4.5">
+      <span className="skel h-5 w-36 rounded-[6px]" />
       {Array.from({ length: rows }, (_, index) => (
-        <span key={index} className={`${block} rounded-[6px] h-4 w-full`} />
+        <span key={index} className="skel h-4 w-full rounded-[6px]" />
       ))}
     </div>
   );
@@ -13,23 +13,28 @@ function CardSkeleton({ rows = 4, className = "" }: { rows?: number; className?:
 
 export function OrderDetailSkeleton() {
   return (
-    <div aria-busy="true" className="flex flex-col gap-6">
+    <div aria-busy="true" className={COLUMN}>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-2">
-          <span className={`${block} rounded-[6px] h-4 w-28`} />
-          <span className={`${block} rounded-[6px] h-8 w-80`} />
-          <span className={`${block} rounded-[6px] h-4 w-64`} />
+          <span className="skel h-4 w-28 rounded-[6px]" />
+          <span className="skel h-8 w-80 max-w-full rounded-[6px]" />
+          <span className="skel h-4 w-64 rounded-[6px]" />
         </div>
-        <span className={`${block} h-10 w-72 rounded-[10px]`} />
+        <span className="skel h-10 w-72 rounded-[10px]" />
       </div>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] gap-6">
-        <CardSkeleton />
-        <CardSkeleton />
-        <CardSkeleton />
-      </div>
-      <div className="flex flex-wrap items-start gap-6">
-        <CardSkeleton rows={8} className="flex-[2_1_600px]" />
-        <CardSkeleton rows={8} className="flex-[1_1_320px]" />
+      <div className="grid grid-cols-[minmax(0,1fr)_360px] items-start gap-6 max-[1180px]:grid-cols-1 max-[900px]:gap-4">
+        <div className={COLUMN}>
+          <CardSkeleton rows={10} />
+          <CardSkeleton rows={3} />
+          <CardSkeleton rows={6} />
+          <CardSkeleton rows={6} />
+        </div>
+        <div className={COLUMN}>
+          <CardSkeleton rows={4} />
+          <CardSkeleton rows={3} />
+          <CardSkeleton rows={10} />
+          <CardSkeleton rows={5} />
+        </div>
       </div>
     </div>
   );

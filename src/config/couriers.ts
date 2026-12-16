@@ -2,9 +2,9 @@ import type { BadgeVariant } from "@/components/ui/badge";
 import type { Courier, OrderCourierInfo } from "@/types/courier";
 import type { OrderStatus } from "@/types/status";
 
-export const COURIERS: { value: Courier; name: string; short: string; color: string }[] = [
-  { value: "PATHAO", name: "Pathao", short: "P", color: "#e8173b" },
-  { value: "STEADFAST", name: "Steadfast", short: "SF", color: "#00a651" },
+export const COURIERS: { value: Courier; name: string; short: string; color: string; tagline: string }[] = [
+  { value: "STEADFAST", name: "Steadfast", short: "SF", color: "#00a651", tagline: "API · no weight needed" },
+  { value: "PATHAO", name: "Pathao", short: "PT", color: "#e41f25", tagline: "Price by zone & weight" },
 ];
 
 export const COURIER_NAMES: Record<Courier, string> = { PATHAO: "Pathao", STEADFAST: "Steadfast" };
@@ -13,6 +13,52 @@ export const COURIER_NAMES: Record<Courier, string> = { PATHAO: "Pathao", STEADF
 export const COURIER_SENDABLE_STATUSES: OrderStatus[] = ["CONFIRMED", "PROCESSING", "PACKED"];
 
 export const PATHAO_WEIGHT = { min: 0.5, max: 10, step: 0.5 };
+
+export const COURIER_NOTE_MAX: Record<Courier, number> = { STEADFAST: 480, PATHAO: 300 };
+
+export const COURIER_SETTINGS_PATH = "/admin/settings?tab=couriers";
+
+export const PATHAO_DELIVERY_TYPES: { value: string; label: string }[] = [
+  { value: "48", label: "Normal · 48 h" },
+  { value: "12", label: "On demand · 12 h" },
+];
+
+export const PATHAO_ITEM_TYPES: { value: string; label: string }[] = [
+  { value: "2", label: "Parcel" },
+  { value: "1", label: "Document" },
+];
+
+export type CourierStep = { label: string; note: string; variant: BadgeVariant; statuses: string[] };
+
+export const COURIER_STEPS: Record<Courier, CourierStep[]> = {
+  STEADFAST: [
+    { label: "In review", note: "Booked. Steadfast is checking the parcel.", variant: "warning", statuses: ["in review"] },
+    { label: "Pending", note: "Approved. Waiting for the rider.", variant: "shipped", statuses: ["pending", "hold"] },
+    {
+      label: "Rider says delivered",
+      note: "The rider marked it delivered. Steadfast hasn’t confirmed it yet — don’t settle COD on this.",
+      variant: "processing",
+      statuses: ["delivered approval pending", "partial delivered approval pending"],
+    },
+    { label: "Delivered", note: "Delivered and confirmed. COD is now owed to you.", variant: "success", statuses: ["delivered", "partial delivered"] },
+  ],
+  PATHAO: [
+    {
+      label: "Pending",
+      note: "Order created. Pathao will pick it up from your store.",
+      variant: "warning",
+      statuses: ["pending", "created", "updated", "pickup requested", "assigned for pickup"],
+    },
+    { label: "Picked up", note: "With Pathao.", variant: "shipped", statuses: ["picked", "pickup", "picked up"] },
+    {
+      label: "In transit",
+      note: "On the way to the customer.",
+      variant: "processing",
+      statuses: ["in transit", "at the sorting hub", "received at last mile hub", "assigned for delivery", "on hold"],
+    },
+    { label: "Delivered", note: "Delivered to the customer.", variant: "success", statuses: ["delivered", "partial delivery"] },
+  ],
+};
 
 /**
  * Public tracking pages. Pathao needs the recipient's phone; Steadfast uses the tracking code.

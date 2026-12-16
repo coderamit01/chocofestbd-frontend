@@ -20,9 +20,14 @@ export function DetailCard({ title, action, className, children }: DetailCardPro
   );
 }
 
-export function KeyValues({ rows }: { rows: { label: string; value: ReactNode; className?: string }[] }) {
+type KeyValuesProps = {
+  rows: { label: string; value: ReactNode; className?: string }[];
+  className?: string;
+};
+
+export function KeyValues({ rows, className }: KeyValuesProps) {
   return (
-    <dl className="grid grid-cols-[120px_1fr] gap-x-4 gap-y-3 text-sm max-[900px]:grid-cols-[100px_1fr]">
+    <dl className={cn("m-0 grid grid-cols-[96px_1fr] gap-x-4 gap-y-3 text-sm", className)}>
       {rows.map((row) => (
         <div key={row.label} className="contents">
           <dt className="text-ink-3">{row.label}</dt>

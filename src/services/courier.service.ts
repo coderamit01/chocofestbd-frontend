@@ -24,5 +24,7 @@ export const CourierService = {
   sendBulk: (courier: Courier, orderIds: string[]) =>
     serverApiRequest<BulkCourierResult>("/couriers/orders/bulk", { method: "POST", body: JSON.stringify({ courier, orderIds }) }),
 
+  requestReturn: (orderId: string) => serverApiRequest<AdminOrderCourierInfo>(`/couriers/orders/${orderId}/return`, { method: "POST" }),
+
   refresh: (orderId: string) => serverApiRequest<AdminOrderCourierInfo>(`/couriers/orders/${orderId}/refresh`, { method: "POST" }),
 };

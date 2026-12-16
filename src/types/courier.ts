@@ -45,6 +45,8 @@ export type CourierSendOptions = {
   defaultCourier: Courier | null;
   enabled: Record<Courier, boolean>;
   codAmount: number;
+  quantity: number;
+  description: string;
   pathao: {
     storeId: number | null;
     city: PathaoCity | null;
@@ -56,11 +58,34 @@ export type CourierSendOptions = {
   } | null;
 };
 
+export type PathaoDeliveryType = 48 | 12;
+export type PathaoItemType = 2 | 1;
+
+export type PathaoQuoteRequest = {
+  storeId: number;
+  cityId: number;
+  zoneId: number;
+  weight: number;
+  deliveryType: PathaoDeliveryType;
+  itemType: PathaoItemType;
+};
+
+export type PathaoQuote = { price: number | null; discount: number; codPercentage: number | null };
+
+export type PathaoParcel = PathaoQuoteRequest & { areaId: number | null; quantity: number; description: string };
+
 export type SendToCourierPayload = {
   courier: Courier;
   codAmount: number;
   note: string;
-  pathao?: { storeId: number; cityId: number; zoneId: number; areaId: number | null; weight: number };
+  pathao?: PathaoParcel;
+};
+
+export type CourierFraudCheck = {
+  successRate: number | null;
+  delivered: number | null;
+  returned: number | null;
+  reports: number | null;
 };
 
 export type CourierEvent = { id: string; courier: Courier; status: string; message: string | null; createdAt: string };

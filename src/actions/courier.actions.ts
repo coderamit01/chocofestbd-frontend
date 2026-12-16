@@ -52,6 +52,16 @@ export async function sendOrdersToCourierAction(courier: Courier, orderIds: stri
   }
 }
 
+export async function requestCourierReturnAction(orderId: string): Promise<ActionResult> {
+  try {
+    const { message } = await CourierService.requestReturn(orderId);
+    refresh();
+    return { success: true, message };
+  } catch (error) {
+    return failure(error);
+  }
+}
+
 export async function refreshCourierStatusAction(orderId: string): Promise<ActionResult> {
   try {
     const { message } = await CourierService.refresh(orderId);

@@ -19,6 +19,9 @@ export const plural = (count: number, word: string) => `${count} ${word}${count 
 
 export const money = (value: string | number) => Number(value) || 0;
 
+export const fullAddress = (order: Pick<OrderDetail, "address" | "area" | "district">) =>
+  [order.address, order.area, order.district].filter(Boolean).join(", ");
+
 type PaymentDisplay = { label: string; short: string; variant: BadgeVariant };
 
 export function paymentDisplay(order: Pick<OrderDetail, "paymentMethod" | "paymentStatus" | "paymentVerification">): PaymentDisplay {

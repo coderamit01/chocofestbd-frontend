@@ -33,7 +33,6 @@ import type { OrderCounts, OrderFilterOptions, OrderListItem, OrderSortKey, Orde
 import type { PaymentStatus } from "@/types/status";
 import { BulkCourierDialog } from "@/components/admin/couriers/bulk-courier-dialog";
 import { CreateOrderDrawer } from "./create-order-drawer";
-import { DeleteOrdersDialog } from "./delete-orders-dialog";
 import { OrderStatusDialog } from "./order-status-dialog";
 import { OrdersTable } from "./orders-table";
 
@@ -45,12 +44,11 @@ type OrdersManagerProps = {
   counts: OrderCounts;
   filterOptions: OrderFilterOptions;
   query: OrdersQuery;
-  canDelete: boolean;
 };
 
 type Chip = { key: keyof OrdersQuery; label: string; value: string };
 
-export function OrdersManager({ orders, meta, counts, filterOptions, query, canDelete }: OrdersManagerProps) {
+export function OrdersManager({ orders, meta, counts, filterOptions, query }: OrdersManagerProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [isNavigating, startNavigating] = useTransition();
@@ -60,7 +58,6 @@ export function OrdersManager({ orders, meta, counts, filterOptions, query, canD
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [statusTargets, setStatusTargets] = useState<OrderListItem[] | null>(null);
   const [creating, setCreating] = useState(false);
-  const [deleteTargets, setDeleteTargets] = useState<OrderListItem[] | null>(null);
   const [courierTargets, setCourierTargets] = useState<OrderListItem[] | null>(null);
 
   const hrefFor = (next: Partial<OrdersQuery>) => {
@@ -319,12 +316,6 @@ export function OrdersManager({ orders, meta, counts, filterOptions, query, canD
               <Icon name="download" size={15} strokeWidth={1.8} />
               Export
             </button>
-            {canDelete && (
-              <button type="button" className={cn(bulkButton, "text-danger")} onClick={() => setDeleteTargets(selectedOrders)}>
-                <Icon name="trash" size={15} strokeWidth={1.8} />
-                Delete
-              </button>
-            )}
           </div>
         </div>
       )}
@@ -349,7 +340,6 @@ export function OrdersManager({ orders, meta, counts, filterOptions, query, canD
             onToggleAll={toggleAll}
             onSort={sortBy}
             onChangeStatus={(order) => setStatusTargets([order])}
-            onDelete={canDelete ? (order) => setDeleteTargets([order]) : undefined}
           />
         )}
       </div>
@@ -393,16 +383,6 @@ export function OrdersManager({ orders, meta, counts, filterOptions, query, canD
           }}
         />
       )}
-
-      <DeleteOrdersDialog
-        targets={deleteTargets}
-        onClose={() => setDeleteTargets(null)}
-        onDeleted={() => {
-          setDeleteTargets(null);
-          setSelected(new Set());
-          startNavigating(() => router.refresh());
-        }}
-      />
 
       <CreateOrderDrawer
         open={creating}

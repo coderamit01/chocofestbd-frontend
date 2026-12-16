@@ -31,10 +31,10 @@ export async function loadOrderDetail(orderId: string) {
   try {
     const { data } = await OrderService.getOrder(orderId);
     if (!data) throw new Error("Missing order");
-    return { data, notFound: false, error: null };
+    return { data, now: Date.now(), notFound: false, error: null };
   } catch (error) {
-    if (error instanceof ApiError && error.status === 404) return { data: null, notFound: true, error: null };
-    return { data: null, notFound: false, error: errorMessage(error, "Something went wrong while loading this order. Please refresh the page.") };
+    if (error instanceof ApiError && error.status === 404) return { data: null, now: 0, notFound: true, error: null };
+    return { data: null, now: 0, notFound: false, error: errorMessage(error, "Something went wrong while loading this order. Please refresh the page.") };
   }
 }
 
