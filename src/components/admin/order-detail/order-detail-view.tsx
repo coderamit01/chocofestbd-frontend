@@ -29,7 +29,6 @@ export function OrderDetailView({ order, now }: { order: OrderDetail; now: numbe
   const display = paymentDisplay(order);
   const cancelled = order.status === "CANCELLED";
   const closed = cancelled || order.status === "RETURNED";
-  const canAdvance = order.nextStatuses.some((status) => status !== "CANCELLED");
   const canCancel = CANCELLABLE_STATUSES.includes(order.status);
   const verification = order.paymentVerification.status;
   const canVerify = !closed && (verification === "PENDING" || verification === "REJECTED");
@@ -66,7 +65,7 @@ export function OrderDetailView({ order, now }: { order: OrderDetail; now: numbe
               Cancel order
             </Button>
           )}
-          {canAdvance && (
+          {!closed && (
             <Button onClick={() => setDialog("change")}>
               <Icon name="refresh" size={18} strokeWidth={1.8} />
               Change status

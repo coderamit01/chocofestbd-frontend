@@ -8,20 +8,19 @@ import { Icon } from "@/components/shared/icon";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ORDER_FLOW, ORDER_STATUSES } from "@/config/orders";
+import { CLOSED_STATUSES } from "@/config/orders";
 import { STATUS_BADGES } from "@/config/status-badges";
 import { formStyles } from "@/lib/form-styles";
-import { cn, formatTaka } from "@/lib/utils";
+import { formatTaka } from "@/lib/utils";
 import type { OrderListItem } from "@/types/order";
 import type { OrderStatus } from "@/types/status";
+import { OrderStatusField } from "./order-status-field";
 
 type OrderStatusDialogProps = {
   targets: OrderListItem[];
   onClose: () => void;
   onDone: () => void;
 };
-
-const selectClass = cn(formStyles.input, "select-chevron cursor-pointer pr-[38px]");
 
 export function OrderStatusDialog({ targets, onClose, onDone }: OrderStatusDialogProps) {
   const [next, setNext] = useState<OrderStatus | "">("");
@@ -30,7 +29,7 @@ export function OrderStatusDialog({ targets, onClose, onDone }: OrderStatusDialo
   const [isSaving, startSaving] = useTransition();
 
   const single = targets.length === 1 ? targets[0] : null;
-  const options = single ? ORDER_FLOW[single.status] : ORDER_STATUSES;
+  const closed = single !== null && CLOSED_STATUSES.includes(single.status);
   const label = (status: OrderStatus) => STATUS_BADGES.order[status].label;
 
   const save = () => {
@@ -84,7 +83,7 @@ export function OrderStatusDialog({ targets, onClose, onDone }: OrderStatusDialo
           <Button variant="soft" onClick={onClose} disabled={isSaving}>
             Cancel
           </Button>
-          <Button onClick={save} aria-busy={isSaving || undefined}>
+          <Button onClick={save} disabled={closed} aria-busy={isSaving || undefined}>
             {isSaving ? "Updating…" : "Update status"}
           </Button>
         </>
@@ -96,36 +95,15 @@ export function OrderStatusDialog({ targets, onClose, onDone }: OrderStatusDialo
         <Icon name="arrowRight" size={16} strokeWidth={1.8} />
         {next && <StatusBadge kind="order" status={next} />}
       </div>
-      <div className={formStyles.field}>
-        <label className={formStyles.label} htmlFor="ns">
-          New status<span className={formStyles.required}>*</span>
-        </label>
-        <select
-          id="ns"
-          value={next}
-          aria-invalid={error || undefined}
-          onChange={(event) => {
-            setNext(event.target.value as OrderStatus | "");
-            setError(false);
-          }}
-          className={selectClass}
-        >
-          <option value="">Select status</option>
-          {options.length ? (
-            options.map((status) => (
-              <option key={status} value={status}>
-                {label(status)}
-              </option>
-            ))
-          ) : (
-            <option value="" disabled>
-              No further steps
-            </option>
-          )}
-        </select>
-        {error && <span className={formStyles.error}>Choose the status this order moves to.</span>}
-        <span className={formStyles.hint}>Only valid next steps are listed.</span>
-      </div>
+      <OrderStatusField
+        value={next}
+        current={single?.status}
+        invalid={error}
+        onChange={(status) => {
+          setNext(status);
+          setError(false);
+        }}
+      />
       <div className={formStyles.field}>
         <label className={formStyles.label} htmlFor="nn">
           Note

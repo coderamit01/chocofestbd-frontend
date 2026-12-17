@@ -8,6 +8,7 @@ import { isBangla, methodShort, unitCount } from "@/lib/order-display";
 import { cn, formatPhone, formatTaka } from "@/lib/utils";
 import type { OrderListItem } from "@/types/order";
 import { CopyOrderNumber } from "./copy-order-number";
+import { OrderSourceLabel } from "./order-source-label";
 
 type OrderMobileCardProps = {
   order: OrderListItem;
@@ -57,9 +58,12 @@ export function OrderMobileCard({ order, selected, onToggle, onChangeStatus }: O
           </span>
         </div>
 
-        <p className="m-0 truncate text-xs text-ink-3">
-          {dhakaDate(order.createdAt)}, {dhakaClock(order.createdAt)} · {order.deliveryZoneName}
-        </p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="m-0 truncate text-xs text-ink-3">
+            {dhakaDate(order.createdAt)}, {dhakaClock(order.createdAt)} · {order.deliveryZoneName}
+          </p>
+          <OrderSourceLabel order={order} />
+        </div>
 
         <div className="mt-1 flex gap-2 border-t border-dashed border-line-dash pt-2.5">
           <Link href={orderPath(order.id)} className={ACTION_CLASS}>

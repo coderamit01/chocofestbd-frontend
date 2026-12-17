@@ -51,6 +51,8 @@ export type OrderListItem = {
   district: string;
   area: string;
   deliveryZoneName: string;
+  source: "website" | "staff";
+  sourceName: string | null;
   couponCode: string | null;
   items: { productName: string; productImage: string | null; quantity: number }[];
   user: { id: string; name: string } | null;
@@ -161,7 +163,6 @@ export type OrderDetail = AdminOrderCourierInfo & {
   advanceAmount: string | null;
   paidAmount: string;
   deliveryZone: { name: string; estimatedDays: string | null };
-  nextStatuses: OrderStatus[];
   refundedAmount: string;
   paymentVerification: {
     status: PaymentVerificationStatus | null;

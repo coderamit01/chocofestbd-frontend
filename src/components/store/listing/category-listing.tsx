@@ -1,6 +1,6 @@
 import type { BreadcrumbItem } from "@/components/store/ui/breadcrumbs";
 import { categoryHref } from "@/config/store-categories";
-import { listingFacets, listingParam } from "@/lib/store-listing";
+import { listingFacets, listingParamList } from "@/lib/store-listing";
 import { getStoreBrands } from "@/services/store-brand.service";
 import type { PublicCategoryDetail } from "@/types/category";
 import type { ListingSearchParams } from "@/types/store-listing";
@@ -19,7 +19,8 @@ export async function CategoryListing({ category, params }: CategoryListingProps
     categories: category.children,
     brands: brands.filter((brand) => brand.productCount > 0),
   });
-  const sub = category.children.find((child) => child.slug === listingParam(params.filter));
+  const selected = listingParamList(params.filter);
+  const sub = selected.length === 1 ? category.children.find((child) => child.slug === selected[0]) : undefined;
   const breadcrumbs: BreadcrumbItem[] = [
     { label: "Home", href: "/" },
     ...(category.parent ? [{ label: category.parent.name, href: categoryHref(category.parent.slug) }] : []),

@@ -41,7 +41,8 @@ export function progressSteps(order: OrderDetail): ProgressStep[] {
   const currentIndex = progressIndex(order);
 
   return ORDER_TIMELINE_STEPS.map((step, index) => {
-    const entry = order.statusHistory.find((item) => item.status === step.status);
+    const recorded = order.statusHistory.find((item) => item.status === step.status);
+    const entry = halted || index <= currentIndex ? recorded : undefined;
     const current = step.status === order.status && !halted;
     const reached = Boolean(entry) || index < currentIndex;
 

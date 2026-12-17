@@ -26,6 +26,8 @@ export type ListingFacet = {
   options: ListingOption[];
 };
 
+export type ListingSelection = Record<ListingFacetKey, string[]>;
+
 export type ListingScope = {
   path: string;
   query: StoreProductQuery;
@@ -36,7 +38,7 @@ export type ListingState = {
   path: string;
   query: string;
   facets: ListingFacet[];
-  selected: Record<ListingFacetKey, string>;
+  selected: ListingSelection;
   min: number;
   max: number;
   sort: StoreProductSort;
@@ -56,6 +58,7 @@ export type ListingFacetOption = ListingLink & {
 
 export type ListingFacetGroup = {
   key: ListingFacetKey;
+  param: string;
   title: string;
   scroll: boolean;
   options: ListingFacetOption[];
@@ -76,6 +79,8 @@ export type ListingSortLink = ListingLink & {
 };
 
 export type ListingFilterData = {
+  basePath: string;
+  baseQuery: string;
   groups: ListingFacetGroup[];
   price: ListingPriceFilter;
   chips: ListingLink[];

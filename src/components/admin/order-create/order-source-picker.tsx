@@ -1,3 +1,4 @@
+import { SourceIcon } from "@/components/admin/orders/source-icon";
 import { ORDER_SOURCES } from "@/config/new-order";
 import type { NewOrder } from "@/hooks/use-new-order";
 import { formStyles } from "@/lib/form-styles";
@@ -14,9 +15,9 @@ export function OrderSourcePicker({ order: { form, errors, update } }: { order: 
         Order source<span className={formStyles.required}>*</span>
       </span>
       <div role="radiogroup" aria-labelledby="order-source" className="flex flex-wrap gap-2">
-        {ORDER_SOURCES.map(({ value, label, color, path, strokeWidth }) => {
+        {ORDER_SOURCES.map((source) => {
+          const { value, label } = source;
           const checked = form.source === value;
-          const iconColor = checked ? color : IDLE_COLOR;
           return (
             <button
               key={value}
@@ -29,19 +30,7 @@ export function OrderSourcePicker({ order: { form, errors, update } }: { order: 
                 checked ? "border-brand bg-[#fff5ef] text-ink" : "border-[#e6dcd4] bg-white text-ink-2 hover:border-[#cdbfb6] hover:text-ink"
               )}
             >
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={strokeWidth}
-                fill={strokeWidth ? "none" : iconColor}
-                stroke={strokeWidth ? iconColor : "none"}
-              >
-                <path d={path} />
-              </svg>
+              <SourceIcon source={source} color={checked ? source.color : IDLE_COLOR} />
               {label}
             </button>
           );

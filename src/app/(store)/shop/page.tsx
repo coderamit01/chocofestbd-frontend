@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { ListingLoader } from "@/components/store/listing/listing-loader";
 import { ListingSkeleton } from "@/components/store/listing/listing-skeleton";
 import { LISTING_ALL_TITLE, LISTING_SEARCH_TITLE } from "@/config/store-listing";
-import { listingFacets, listingParam, listingTitle } from "@/lib/store-listing";
+import { listingFacets, listingParam, listingParamList, listingTitle } from "@/lib/store-listing";
 import { getStoreBrands } from "@/services/store-brand.service";
 import { getStoreCategoryTree } from "@/services/store-category.service";
 import type { ListingSearchParams } from "@/types/store-listing";
@@ -24,7 +24,8 @@ async function ShopListing({ searchParams }: ShopPageProps) {
     categories,
     brands: brands.filter((brand) => brand.productCount > 0),
   });
-  const category = categories.find((item) => item.slug === listingParam(params.category));
+  const selected = listingParamList(params.category);
+  const category = selected.length === 1 ? categories.find((item) => item.slug === selected[0]) : undefined;
   const title = listingParam(params.q) ? LISTING_SEARCH_TITLE : (category?.name ?? LISTING_ALL_TITLE);
 
   return (

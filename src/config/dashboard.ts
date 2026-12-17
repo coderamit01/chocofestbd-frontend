@@ -20,7 +20,7 @@ export const DASHBOARD_RANGES: { value: DashboardRange; label: string; note: str
   { value: "custom", label: "Custom", note: "from previous period" },
 ];
 
-export const DEFAULT_DASHBOARD_RANGE: DashboardRange = "7d";
+export const DEFAULT_DASHBOARD_RANGE: DashboardRange = "30d";
 
 export const DASHBOARD_GRAINS: { value: DashboardGrain; label: string }[] = [
   { value: "day", label: "Day" },

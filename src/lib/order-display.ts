@@ -15,6 +15,8 @@ export const methodLabel = (method: PaymentMethod) => PAYMENT_METHODS[method].la
 
 export const methodShort = (method: PaymentMethod) => PAYMENT_METHODS[method].short;
 
+export const orderSourceName = ({ source, sourceName }: Pick<OrderListItem, "source" | "sourceName">) => sourceName ?? (source === "website" ? "Website" : "—");
+
 export const unitCount = (items: { quantity: number }[]) => items.reduce((sum, item) => sum + item.quantity, 0);
 
 export const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
@@ -67,6 +69,7 @@ export const ORDER_CSV_HEADER = [
   "Payment status",
   "Status",
   "Zone",
+  "Source",
   "District",
   "Area",
   "Coupon",
@@ -87,6 +90,7 @@ export const orderCsvRow = (order: OrderListItem, placedAt: string) => [
   order.paymentStatus,
   order.status,
   order.deliveryZoneName,
+  orderSourceName(order),
   order.district,
   order.area,
   order.couponCode,

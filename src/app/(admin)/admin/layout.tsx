@@ -13,7 +13,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       <Suspense fallback={<AdminSidebar />}>
         <AdminSidebarWithCounts />
       </Suspense>
-      <SidebarInset>
+      <SidebarInset className="min-w-0">
         <Suspense>
           <AdminTopbar />
         </Suspense>

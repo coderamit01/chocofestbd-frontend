@@ -16,13 +16,14 @@ import type { ProductRef } from "@/types/store-product";
 import type {
   ListingFacet,
   ListingFacetGroup,
-  ListingFacetKey,
+  ListingFilterData,
   ListingLink,
   ListingOption,
   ListingProducts,
   ListingResult,
   ListingScope,
   ListingSearchParams,
+  ListingSelection,
   ListingState,
   ListingView,
 } from "@/types/store-listing";
@@ -34,7 +35,7 @@ type ListingFacetInput = {
 };
 
 type ListingPatch = Partial<Pick<ListingState, "sort" | "view" | "page" | "min" | "max">> & {
-  selected?: Partial<Record<ListingFacetKey, string>>;
+  selected?: Partial<ListingSelection>;
 };
 
 type ListingMetaInput = {
@@ -49,9 +50,21 @@ type ListingMetaInput = {
 
 type OpenGraphImages = NonNullable<NonNullable<Metadata["openGraph"]>["images"]>;
 
-const CLEARED: ListingPatch = { selected: { category: "", brand: "", stock: "" }, min: 0, max: LISTING_PRICE_LIMIT };
+const NO_FACETS: ListingSelection = { category: [], brand: [], stock: [] };
+
+const CLEARED: ListingPatch = { selected: NO_FACETS, min: 0, max: LISTING_PRICE_LIMIT };
 
 export const listingParam = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value)?.trim() ?? "";
+
+export const listingParamList = (value: string | string[] | undefined) =>
+  [value ?? []]
+    .flat()
+    .flatMap((item) => item.split(","))
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+export const toggleValue = (values: string[], value: string) =>
+  values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
 
 const toOptions = (items: Pick<ProductRef, "name" | "slug">[]): ListingOption[] =>
   items.map((item) => ({ value: item.slug, label: item.name }));
@@ -78,10 +91,10 @@ export function parseListingState({ path, facets }: ListingScope, params: Listin
   const view: ListingView = listingParam(params.view) === "list" ? "list" : "grid";
   const min = Math.min(toPrice(listingParam(params.min), 0), LISTING_PRICE_LIMIT - LISTING_PRICE_STEP);
   const max = Math.max(toPrice(listingParam(params.max), LISTING_PRICE_LIMIT), min + LISTING_PRICE_STEP);
-  const selected = { category: "", brand: "", stock: "" };
+  const selected: ListingSelection = { ...NO_FACETS };
   facets.forEach((facet) => {
-    const value = listingParam(params[facet.param]);
-    if (facet.options.some((option) => option.value === value)) selected[facet.key] = value;
+    const values = listingParamList(params[facet.param]);
+    selected[facet.key] = facet.options.map((option) => option.value).filter((value) => values.includes(value));
   });
   const page = Math.floor(Number(listingParam(params.page))) || 1;
 
@@ -102,11 +115,29 @@ export const listingProductQuery = (state: ListingState, base: StoreProductQuery
   ...base,
   searchTerm: state.query || undefined,
   sortBy: state.sort,
-  category: state.selected.category || base.category,
-  brand: state.selected.brand || base.brand,
+  category: state.selected.category.join(",") || base.category,
+  brand: state.selected.brand.join(",") || base.brand,
   minPrice: state.min > 0 ? state.min : undefined,
   maxPrice: state.max < LISTING_PRICE_LIMIT ? state.max : undefined,
-  inStock: state.selected.stock ? true : undefined,
+  inStock: state.selected.stock.length ? true : undefined,
+});
+
+const setFacets = (params: URLSearchParams, facets: Pick<ListingFacet, "key" | "param">[], selected: ListingSelection) =>
+  facets.forEach(({ key, param }) => selected[key].length && params.set(param, selected[key].join(",")));
+
+const toHref = (path: string, query: string) => (query ? `${path}?${query}` : path);
+
+const toQuery = (params: URLSearchParams) => params.toString().replaceAll("%2C", ",");
+
+export function facetHref({ basePath, baseQuery, groups }: ListingFilterData, selected: ListingSelection) {
+  const params = new URLSearchParams(baseQuery);
+  setFacets(params, groups, selected);
+  return toHref(basePath, toQuery(params));
+}
+
+export const facetSelection = (groups: ListingFacetGroup[]): ListingSelection => ({
+  ...NO_FACETS,
+  ...Object.fromEntries(groups.map((group) => [group.key, group.options.filter((option) => option.selected).map((option) => option.value)])),
 });
 
 function listingQuery(state: ListingState, patch: ListingPatch = {}) {
@@ -119,34 +150,29 @@ function listingQuery(state: ListingState, patch: ListingPatch = {}) {
   const params = new URLSearchParams();
 
   if (state.query) params.set("q", state.query);
-  state.facets.forEach((facet) => selected[facet.key] && params.set(facet.param, selected[facet.key]));
+  setFacets(params, state.facets, selected);
   if (min > 0) params.set("min", String(min));
   if (max < LISTING_PRICE_LIMIT) params.set("max", String(max));
   if (sort !== LISTING_DEFAULT_SORT) params.set("sort", sort);
   if (view !== "grid") params.set("view", view);
   if (page > 1) params.set("page", String(page));
 
-  return params.toString();
+  return toQuery(params);
 }
 
-const listingHref = (state: ListingState, patch?: ListingPatch) => {
-  const query = listingQuery(state, patch);
-  return query ? `${state.path}?${query}` : state.path;
-};
+const listingHref = (state: ListingState, patch?: ListingPatch) => toHref(state.path, listingQuery(state, patch));
 
 const facetGroups = (state: ListingState): ListingFacetGroup[] =>
   state.facets.map((facet) => ({
     key: facet.key,
+    param: facet.param,
     title: facet.title,
     scroll: facet.scroll,
-    options: facet.options.map((option) => {
-      const selected = state.selected[facet.key] === option.value;
-      return {
-        ...option,
-        selected,
-        href: listingHref(state, { selected: { [facet.key]: selected ? "" : option.value } }),
-      };
-    }),
+    options: facet.options.map((option) => ({
+      ...option,
+      selected: state.selected[facet.key].includes(option.value),
+      href: listingHref(state, { selected: { [facet.key]: toggleValue(state.selected[facet.key], option.value) } }),
+    })),
   }));
 
 function activeChips(groups: ListingFacetGroup[], state: ListingState): ListingLink[] {
@@ -184,6 +210,8 @@ export function buildListing(state: ListingState, { products, total }: ListingPr
     shown,
     moreHref: shown < total && state.page < LISTING_MAX_PAGE ? listingHref(state, { page: state.page + 1 }) : undefined,
     filters: {
+      basePath: state.path,
+      baseQuery: listingQuery(state, { selected: NO_FACETS }),
       groups,
       chips,
       activeLabel: `${chips.length} ${chips.length === 1 ? "filter" : "filters"} applied`,

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { cancelOrderAction, changeOrderStatusAction, markPaymentPaidAction, recordRefundAction, rejectPaymentAction } from "@/actions/order.actions";
+import { OrderStatusField } from "@/components/admin/orders/order-status-field";
 import { FormDialog } from "@/components/shared/form-dialog";
 import { SegmentedControl } from "@/components/shared/segmented-control";
 import { SelectMenu } from "@/components/shared/select-menu";
@@ -40,8 +41,7 @@ function useSubmit(onClose: () => void) {
 }
 
 export function ChangeStatusDialog({ order, onClose }: DialogProps) {
-  const options = order.nextStatuses.filter((status) => status !== "CANCELLED");
-  const [next, setNext] = useState<OrderStatus | null>(options[0] ?? null);
+  const [next, setNext] = useState<OrderStatus | "">("");
   const [note, setNote] = useState("");
   const [error, setError] = useState(false);
   const { isPending, run } = useSubmit(onClose);
@@ -75,28 +75,15 @@ export function ChangeStatusDialog({ order, onClose }: DialogProps) {
         </>
       }
     >
-      <div className={formStyles.field}>
-        <span className={formStyles.label} id="next-status">
-          Move to<span className={formStyles.required}>*</span>
-        </span>
-        <div role="group" aria-labelledby="next-status" className="flex flex-wrap items-center gap-2">
-          {options.map((status) => (
-            <Button
-              key={status}
-              variant={status === next ? "dark" : "soft"}
-              size="sm"
-              aria-pressed={status === next}
-              onClick={() => {
-                setNext(status);
-                setError(false);
-              }}
-            >
-              {statusLabel(status)}
-            </Button>
-          ))}
-        </div>
-        {error && <span className={formStyles.error}>Choose the next status.</span>}
-      </div>
+      <OrderStatusField
+        value={next}
+        current={order.status}
+        invalid={error}
+        onChange={(status) => {
+          setNext(status);
+          setError(false);
+        }}
+      />
       <div className={formStyles.field}>
         <label className={formStyles.label} htmlFor="cn2">
           Note

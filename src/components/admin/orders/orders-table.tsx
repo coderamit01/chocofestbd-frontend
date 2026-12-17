@@ -12,6 +12,7 @@ import { cn, formatPhone, formatTaka } from "@/lib/utils";
 import type { OrderListItem, OrderSortKey, OrdersQuery } from "@/types/order";
 import { CopyOrderNumber } from "./copy-order-number";
 import { OrderMobileCard } from "./order-mobile-card";
+import { OrderSourceLabel } from "./order-source-label";
 
 type OrdersTableProps = {
   orders: OrderListItem[];
@@ -34,7 +35,7 @@ function SortButton({ label, active, onClick }: { label: string; active: boolean
 
 export function OrdersTable({ orders, query, selected, onToggle, onToggleAll, onSort, onChangeStatus }: OrdersTableProps) {
   const allOn = orders.length > 0 && orders.every((order) => selected.has(order.id));
-  const head = tableStyles.head;
+  const head = cn(tableStyles.head, "px-2.5");
 
   return (
     <>
@@ -67,6 +68,7 @@ export function OrdersTable({ orders, query, selected, onToggle, onToggleAll, on
                 <SortButton label="Date" active={query.sort === "date"} onClick={() => onSort("date")} />
               </th>
               <th className={head}>Customer</th>
+              <th className={head}>Source</th>
               <th className={cn(head, "text-right")}>Items</th>
               <th className={cn(head, "text-right")}>
                 <SortButton label="Total" active={query.sort === "total"} onClick={() => onSort("total")} />
@@ -80,17 +82,18 @@ export function OrdersTable({ orders, query, selected, onToggle, onToggleAll, on
           <tbody className={tableStyles.body}>
             {orders.map((order) => {
               const on = selected.has(order.id);
-              const cell = cn(tableStyles.cell, on && "bg-brand-50");
+              const cell = cn(tableStyles.cell, "px-2.5", on && "bg-brand-50");
+              const bareCell = cn(tableStyles.bareCell, "px-2.5", on && "bg-brand-50");
 
               return (
                 <tr key={order.id} className={tableStyles.row}>
-                  <td className={cn(tableStyles.bareCell, on && "bg-brand-50")}>
+                  <td className={bareCell}>
                     <input type="checkbox" aria-label={`Select ${order.orderNumber}`} checked={on} onChange={() => onToggle(order.id)} />
                   </td>
                   <td className={cell} data-label="Order">
                     <span className="flex flex-col">
                       <span className="flex items-center gap-1 max-[900px]:justify-end">
-                        <Link href={orderPath(order.id)} className="font-semibold text-ink">
+                        <Link href={orderPath(order.id)} className="font-semibold whitespace-nowrap text-ink">
                           {order.orderNumber}
                         </Link>
                         <CopyOrderNumber orderNumber={order.orderNumber} />
@@ -107,10 +110,13 @@ export function OrdersTable({ orders, query, selected, onToggle, onToggleAll, on
                   <td className={cell} data-label="Customer">
                     <span className="flex flex-col">
                       <span className={cn("font-medium", isBangla(order.recipientName) && "font-bengali")}>{order.recipientName}</span>
-                      <a href={`tel:+88${order.recipientPhone}`} className="text-xs text-ink-3">
+                      <a href={`tel:+88${order.recipientPhone}`} className="text-xs whitespace-nowrap text-ink-3">
                         {formatPhone(order.recipientPhone)}
                       </a>
                     </span>
+                  </td>
+                  <td className={cell} data-label="Source">
+                    <OrderSourceLabel order={order} />
                   </td>
                   <td className={cn(cell, "text-right tabular-nums")} data-label="Items">
                     {unitCount(order.items)}
@@ -130,7 +136,7 @@ export function OrdersTable({ orders, query, selected, onToggle, onToggleAll, on
                   <td className={cn(cell, "text-[13px] whitespace-nowrap text-ink-2")} data-label="Zone">
                     {order.deliveryZoneName}
                   </td>
-                  <td className={cn(tableStyles.bareCell, on && "bg-brand-50")}>
+                  <td className={bareCell}>
                     <div className="flex justify-end gap-1.5">
                       <Link
                         href={orderPath(order.id)}

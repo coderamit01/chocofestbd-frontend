@@ -1,8 +1,11 @@
 "use client";
 
 import { cn } from "cn";
+import { useOptimistic, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { TextLink } from "@/components/store/ui/text-link";
-import type { ListingFilterData, ListingFilterVariant } from "@/types/store-listing";
+import { facetHref, facetSelection, toggleValue } from "@/lib/store-listing";
+import type { ListingFacetKey, ListingFilterData, ListingFilterVariant } from "@/types/store-listing";
 import { FilterGroup } from "./filter-group";
 import { FilterOption } from "./filter-option";
 import { PriceRange } from "./price-range";
@@ -15,6 +18,18 @@ type FilterPanelProps = {
 export function FilterPanel({ filters, variant }: FilterPanelProps) {
   const sheet = variant === "sheet";
   const { price, groups, chips } = filters;
+  const router = useRouter();
+  const [, startTransition] = useTransition();
+  const [selection, setSelection] = useOptimistic(facetSelection(groups));
+
+  const toggle = (key: ListingFacetKey, value: string) => {
+    const next = { ...selection, [key]: toggleValue(selection[key], value) };
+    startTransition(() => {
+      setSelection(next);
+      router.push(facetHref(filters, next), { scroll: false });
+    });
+  };
+
   const priceActive = price.min > 0 || price.max < price.limit;
 
   return (
@@ -41,12 +56,12 @@ export function FilterPanel({ filters, variant }: FilterPanelProps) {
         <PriceRange price={price} />
       </FilterGroup>
       {groups.map((group) => {
-        const selected = group.options.filter((option) => option.selected).length;
+        const selected = selection[group.key];
         return (
           <FilterGroup
             key={group.key}
             title={group.title}
-            note={selected ? `${selected} selected` : undefined}
+            note={selected.length ? `${selected.length} selected` : undefined}
             variant={variant}
             bodyClassName={cn(
               "flex pb-3",
@@ -55,7 +70,13 @@ export function FilterPanel({ filters, variant }: FilterPanelProps) {
             )}
           >
             {group.options.map((option) => (
-              <FilterOption key={option.value} option={option} variant={variant} />
+              <FilterOption
+                key={option.value}
+                label={option.label}
+                selected={selected.includes(option.value)}
+                onToggle={() => toggle(group.key, option.value)}
+                variant={variant}
+              />
             ))}
           </FilterGroup>
         );

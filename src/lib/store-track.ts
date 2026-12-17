@@ -37,7 +37,7 @@ const trackStages = (order: ServerTrackedOrder): TrackStage[] => {
       order.statusHistory.find((entry) => stage.statuses.includes(entry.status))?.createdAt ??
       (index === 0 ? order.createdAt : undefined);
     const state = index < reached || (index === reached && !live) ? "done" : index === reached ? "now" : "next";
-    return { title: stage.title, icon: stage.icon, time: at ? formatDateTime(at) : "", state };
+    return { title: stage.title, icon: stage.icon, time: at && state !== "next" ? formatDateTime(at) : "", state };
   });
 };
 
