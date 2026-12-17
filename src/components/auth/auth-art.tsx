@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { AUTH_ART } from "@/config/auth";
+import { ADMIN_LOGIN_PATH } from "@/config/routes";
 
 function AuthIllustration() {
   return (
@@ -75,9 +76,13 @@ function AuthIllustration() {
   );
 }
 
+const artKey = (pathname: string) => {
+  if (pathname === ADMIN_LOGIN_PATH) return "staff";
+  return pathname.startsWith("/signup") ? "signup" : "login";
+};
+
 export function AuthArt() {
-  const pathname = usePathname();
-  const copy = AUTH_ART[pathname.startsWith("/signup") ? "signup" : "login"];
+  const copy = AUTH_ART[artKey(usePathname())];
 
   return (
     <aside

@@ -1,15 +1,20 @@
 export type AuthArtCopy = { lead: string; highlight: string; body: string };
 
-export const AUTH_ART: Record<"login" | "signup", AuthArtCopy> = {
+export const AUTH_ART: Record<"login" | "signup" | "staff", AuthArtCopy> = {
   login: {
-    lead: "Simplify management with our",
-    highlight: "dashboard.",
-    body: "Simplify your chocolate store management with our easy admin dashboard.",
+    lead: "Your favourite chocolates are",
+    highlight: "waiting.",
+    body: "Log in to track your orders, see your wishlist and check out faster with your saved address.",
   },
   signup: {
-    lead: "Grow your store with",
-    highlight: "one team.",
-    body: "Create your ChocoFest account and start handling orders, payments and deliveries today.",
+    lead: "Imported chocolates, made",
+    highlight: "easy.",
+    body: "Create your free account to save your favourites, follow every order and check out faster next time.",
+  },
+  staff: {
+    lead: "Run ChocoFest BD from",
+    highlight: "one place.",
+    body: "Log in to manage orders, payments, products and deliveries for the store.",
   },
 };
 
