@@ -10,7 +10,7 @@ export const STORE_ROUTES = {
   account: "/account",
   wishlist: "/wishlist",
   trackOrder: "/track-order",
-  bestSellers: "/shop?sort=best-sellers",
+  bestSellers: "/shop",
 };
 
 export const STICKY_HEADER_OFFSET = 180;

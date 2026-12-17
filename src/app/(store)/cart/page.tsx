@@ -1,15 +1,12 @@
-import type { Metadata } from "next";
 import { CartEmpty } from "@/components/store/cart/cart-empty";
 import { CartView } from "@/components/store/cart/cart-view";
 import { PageContainer } from "@/components/store/ui/page-container";
 import { EMPTY_CART_PICK_LIMIT, UPSELL_LIMIT, UPSELL_MAX_PRICE } from "@/config/store-cart";
 import { getDeliveryZones, getPaymentOptions } from "@/services/store-checkout.service";
 import { getStoreProducts } from "@/services/store-product.service";
+import { privateMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Your cart",
-  description: "Review your chocolates, apply a coupon and check your delivery charge before checkout.",
-};
+export const metadata = privateMetadata("Your cart");
 
 export default async function CartPage() {
   const [zones, payments, upsell, picks] = await Promise.all([

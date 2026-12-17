@@ -1,5 +1,10 @@
-import { StoreNotFound } from "@/components/store/not-found/store-not-found";
+import { NotFoundMessage } from "@/components/store/not-found/not-found-message";
+import { PageContainer } from "@/components/store/ui/page-container";
 
 export default function StoreNotFoundPage() {
-  return <StoreNotFound />;
+  return (
+    <PageContainer page>
+      <NotFoundMessage />
+    </PageContainer>
+  );
 }

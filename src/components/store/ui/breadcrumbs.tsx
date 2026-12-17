@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { cn } from "cn";
+import { JsonLd } from "@/components/seo/json-ld";
+import { breadcrumbData } from "@/lib/structured-data";
 
 export type BreadcrumbItem = {
   label: string;
@@ -14,6 +16,7 @@ type BreadcrumbsProps = {
 export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
   return (
     <nav aria-label="Breadcrumb" className={cn("pt-[18px] pb-1.5 font-sans text-[13px] text-[#8a7f79]", className)}>
+      <JsonLd data={breadcrumbData(items)} />
       <ol className="flex flex-wrap items-center gap-2">
         {items.map((item, index) => {
           const current = index === items.length - 1;

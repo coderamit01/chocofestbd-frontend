@@ -1,45 +1,59 @@
 "use client";
 
-import { useEffect, useRef, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { StoreButton } from "@/components/store/ui/store-button";
 
 type LoadMoreProps = {
   shown: number;
   total: number;
-  href?: string;
+  onLoad?: () => Promise<void>;
 };
 
-/** Start loading a little before the bottom, so new products are ready when the shopper gets there. */
+type LoadState = "idle" | "loading" | "failed";
+
 const PRELOAD_MARGIN = "600px 0px";
 
-export function LoadMore({ shown, total, href }: LoadMoreProps) {
-  const router = useRouter();
+const STATUS_TEXT: Record<Exclude<LoadState, "idle">, string> = {
+  loading: "Loading more products…",
+  failed: "Could not load more products",
+};
+
+export function LoadMore({ shown, total, onLoad }: LoadMoreProps) {
   const sentinel = useRef<HTMLDivElement>(null);
-  const [isLoading, startLoading] = useTransition();
+  const [state, setState] = useState<LoadState>("idle");
+  const loading = state === "loading";
+
+  const load = async () => {
+    if (!onLoad || loading) return;
+    setState("loading");
+    try {
+      await onLoad();
+      setState("idle");
+    } catch {
+      setState("failed");
+    }
+  };
 
   useEffect(() => {
     const node = sentinel.current;
-    if (!href || !node || isLoading) return;
+    if (!onLoad || !node || state !== "idle") return;
 
-    // A fresh observer for each next page: if the new products still don't fill the screen, it loads again.
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
         observer.disconnect();
-        // replace, not push: scrolling shouldn't fill the back button with one entry per page
-        startLoading(() => router.replace(href, { scroll: false }));
+        void load();
       },
       { rootMargin: PRELOAD_MARGIN },
     );
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [href, isLoading, router]);
+  });
 
   return (
     <div ref={sentinel} className="flex flex-col items-center gap-2.5 pt-[18px] pb-1 font-sans text-[13px] text-[#8a7f79]">
-      <span aria-live="polite">{isLoading ? "Loading more products…" : `Showing ${shown} of ${total}`}</span>
+      <span aria-live="polite">{state === "idle" ? `Showing ${shown} of ${total}` : STATUS_TEXT[state]}</span>
       <span
         role="progressbar"
         aria-label="Products shown"
@@ -49,17 +63,14 @@ export function LoadMore({ shown, total, href }: LoadMoreProps) {
         className="h-1 w-[220px] overflow-hidden rounded-[9px] bg-[#ebe4de]"
       >
         <i
-          className={isLoading ? "block h-full w-1/3 animate-pulse rounded-[9px] bg-brand" : "block h-full rounded-[9px] bg-brand"}
-          style={isLoading ? undefined : { width: `${total ? (shown / total) * 100 : 0}%` }}
+          className={loading ? "block h-full w-1/3 animate-pulse rounded-[9px] bg-brand" : "block h-full rounded-[9px] bg-brand"}
+          style={loading ? undefined : { width: `${total ? (shown / total) * 100 : 0}%` }}
         />
       </span>
-      {/* Without JavaScript there is no scroll loading, so keep the plain link */}
-      {href && (
-        <noscript>
-          <StoreButton href={href} scroll={false} variant="ghost">
-            Load more products
-          </StoreButton>
-        </noscript>
+      {state === "failed" && (
+        <StoreButton variant="ghost" size="sm" onClick={load}>
+          Try again
+        </StoreButton>
       )}
     </div>
   );

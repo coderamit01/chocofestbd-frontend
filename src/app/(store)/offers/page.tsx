@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { CouponGrid } from "@/components/store/offers/coupon-grid";
 import { DealProducts } from "@/components/store/offers/deal-products";
 import { Breadcrumbs } from "@/components/store/ui/breadcrumbs";
@@ -6,11 +5,9 @@ import { PageContainer } from "@/components/store/ui/page-container";
 import { PageHero } from "@/components/store/ui/page-hero";
 import { toStoreCoupon } from "@/lib/store-offers";
 import { getOfferCoupons } from "@/services/store-coupon.service";
+import { staticPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Today’s offers & coupons",
-  description: "Every active deal in one place. Coupons apply at checkout — tap to copy.",
-};
+export const generateMetadata = () => staticPageMetadata("offers");
 
 export default async function OffersPage() {
   const coupons = (await getOfferCoupons()).map(toStoreCoupon);

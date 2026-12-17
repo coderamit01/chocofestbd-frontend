@@ -17,6 +17,7 @@ export function BuyNowLink({ product, className }: BuyNowLinkProps) {
   return (
     <Link
       href={STORE_ROUTES.checkout}
+      prefetch={false}
       onClick={buy}
       className={cn(
         "flex h-9.5 items-center justify-center rounded-sm border border-choco font-sans text-[13px] leading-none font-semibold text-choco no-underline transition-[background-color,color] duration-150 ease-[ease] hover:bg-choco hover:text-white",

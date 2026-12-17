@@ -13,12 +13,13 @@ import type { ProductSummary } from "@/types/store-product";
 type ProductCardProps = {
   product: ProductSummary;
   sizes?: string;
+  eager?: boolean;
   className?: string;
 };
 
 const DEFAULT_SIZES = "(max-width: 900px) 40vw, (max-width: 1180px) 30vw, 240px";
 
-export function ProductCard({ product, sizes = DEFAULT_SIZES, className }: ProductCardProps) {
+export function ProductCard({ product, sizes = DEFAULT_SIZES, eager, className }: ProductCardProps) {
   const href = productHref(product);
   const inStock = isInStock(product);
 
@@ -30,7 +31,7 @@ export function ProductCard({ product, sizes = DEFAULT_SIZES, className }: Produ
       )}
     >
       <div className="mb-1">
-        <ProductImageLink href={href} src={product.image} alt={product.name} sizes={sizes} outOfStock={!inStock} />
+        <ProductImageLink href={href} src={product.image} alt={product.name} sizes={sizes} eager={eager} outOfStock={!inStock} />
         <div className="pointer-events-none absolute top-0 right-2 left-0 z-[2] flex items-start justify-between gap-2 *:pointer-events-auto">
           <ProductBadges discount={discountPercent(product)} tag={product.tag} />
         </div>
@@ -38,6 +39,7 @@ export function ProductCard({ product, sizes = DEFAULT_SIZES, className }: Produ
       <div className="flex flex-1 flex-col gap-2 px-1 pt-2.5">
         <Link
           href={href}
+          prefetch={false}
           title={product.name}
           className="line-clamp-2 min-h-[2.6em] font-sans text-sm leading-[1.3] font-medium text-ink no-underline hover:text-brand"
         >

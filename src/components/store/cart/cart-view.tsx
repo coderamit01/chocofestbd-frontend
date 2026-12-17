@@ -42,7 +42,13 @@ export function CartView({ zones, payments, upsell, empty }: CartViewProps) {
     if (cartActions.add(product, 1)) toast.success("Added to cart", { description: product.name });
   };
 
-  if (!cart.ready) return <div className="min-h-[60vh]" />;
+  if (!cart.ready) {
+    return (
+      <div className="min-h-[60vh]">
+        <CartHeading />
+      </div>
+    );
+  }
 
   if (!cart.items.length) {
     return (

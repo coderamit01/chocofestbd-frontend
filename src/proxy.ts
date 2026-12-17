@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { findProtectedRoute, homeFor, isAuthRoute, isSafeRedirect, loginPathFor } from "@/lib/route-guard";
 import { getSession } from "@/lib/session";
+import { isMissingSlug } from "@/lib/store-slug-check";
+
+const NOT_FOUND_PATH = "/not/found";
 
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -9,7 +12,10 @@ export async function proxy(request: NextRequest) {
   const rule = findProtectedRoute(pathname);
   const authRoute = isAuthRoute(pathname);
 
-  if (!rule && !authRoute) return NextResponse.next();
+  if (!rule && !authRoute) {
+    if (!(await isMissingSlug(pathname))) return NextResponse.next();
+    return NextResponse.rewrite(new URL(NOT_FOUND_PATH, request.url), { status: 404 });
+  }
 
   const data = await getSession(request);
   const user = data?.user && !data.user.isBanned ? data.user : null;
@@ -35,5 +41,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/account/:path*", "/login", "/signup"],
+  matcher: ["/admin/:path*", "/account/:path*", "/login", "/signup", "/product/:slug", "/category/:slug", "/brand/:slug", "/((?!_next|api)[^/.]+)", "/((?!robots|sitemap)[^/]+\\.(?:php|html|txt|xml|aspx?))"],
 };

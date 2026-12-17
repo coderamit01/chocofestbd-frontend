@@ -45,6 +45,7 @@ export const toProductListItem = (product: PublicProduct): ProductListItem => ({
   rating: Number(product.averageRating),
   reviewCount: product.reviewCount,
   isFeatured: product.isFeatured,
+  updatedAt: product.updatedAt,
   brand: product.brand,
   category: product.category,
 });
@@ -68,7 +69,7 @@ export const parseProductSpecs = (text: string | null): ProductSpec[] =>
 
 export const toProductDetail = (product: PublicProductDetail, parent: ProductRef | null = null): ProductDetail => {
   const image = product.image ?? PRODUCT_IMAGE_FALLBACK;
-  const gallery = product.imageGallery.map(({ id, url, alt }) => ({ id, url, alt: alt ?? product.name }));
+  const gallery = product.imageGallery.map(({ id, url, alt }) => ({ id, url, alt: alt?.trim() || product.name }));
 
   return {
     id: product.id,
@@ -80,6 +81,7 @@ export const toProductDetail = (product: PublicProductDetail, parent: ProductRef
     rating: Number(product.averageRating),
     reviewCount: product.reviewCount,
     isFeatured: product.isFeatured,
+    updatedAt: product.updatedAt,
     brand: product.brand,
     category: product.category && { ...product.category, parent },
     sku: product.sku,

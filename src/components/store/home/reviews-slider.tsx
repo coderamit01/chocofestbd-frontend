@@ -25,6 +25,7 @@ export function ReviewsSlider({ title, rating, prevLabel, nextLabel, reviews, in
   const go = (index: number) => setActive((index + count) % count);
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = setInterval(() => setActive((index) => (index + 1) % count), interval);
     return () => clearInterval(timer);
   }, [count, interval]);

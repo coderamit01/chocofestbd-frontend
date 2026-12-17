@@ -21,6 +21,7 @@ import { SeoSection } from "./seo-section";
 import { SocialSection } from "./social-section";
 import { StorefrontSection } from "./storefront-section";
 import { TelegramSection } from "./telegram-section";
+import type { SeoHealthItem } from "@/types/seo-health";
 import type { ImageUploadHandler } from "./settings-types";
 
 type SettingsManagerProps = {
@@ -30,6 +31,7 @@ type SettingsManagerProps = {
   integrations: IntegrationSettings | null;
   couriers: CourierSettings | null;
   sitemap: SitemapInfo | null;
+  seoHealth: SeoHealthItem[] | null;
   initialTab: SettingsTab;
 };
 
@@ -38,7 +40,7 @@ const GROUPS = Object.values(SETTINGS_TAB_GROUPS).flat();
 const tabHasError = (tab: SettingsTab, fields: string[]) =>
   fields.some((field) => SETTINGS_TAB_GROUPS[tab].some((group) => field === group || field.startsWith(`${group}.`)));
 
-export function SettingsManager({ initialValues, images, telegramStatus, integrations, couriers, sitemap, initialTab }: SettingsManagerProps) {
+export function SettingsManager({ initialValues, images, telegramStatus, integrations, couriers, sitemap, seoHealth, initialTab }: SettingsManagerProps) {
   const router = useRouter();
   const [tab, setTab] = useState<SettingsTab>(initialTab);
   const [baseline, setBaseline] = useState(initialValues);
@@ -178,6 +180,7 @@ export function SettingsManager({ initialValues, images, telegramStatus, integra
               images={images.seo}
               favicon={images.general.favicon}
               sitemap={sitemap}
+              health={seoHealth}
               onOpenIntegrations={() => selectTab("integrations")}
               storeName={draft.general.storeName}
               tagline={draft.general.tagline}

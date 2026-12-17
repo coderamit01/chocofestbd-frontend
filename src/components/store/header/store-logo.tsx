@@ -7,16 +7,16 @@ export function StoreLogo() {
       <Image
         src="/brand/logo.png"
         alt="ChocoFest BD"
-        width={641}
-        height={360}
-        preload
+        width={110}
+        height={62}
+        loading="eager"
         className="block h-[62px] w-auto max-[900px]:h-11 max-[360px]:hidden"
       />
       <Image
         src="/brand/logo-mark.png"
         alt=""
-        width={400}
-        height={256}
+        width={53}
+        height={34}
         className="hidden h-[34px] w-auto max-[360px]:block"
       />
     </Link>

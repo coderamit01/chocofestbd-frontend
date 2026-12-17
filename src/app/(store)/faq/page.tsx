@@ -1,14 +1,11 @@
-import type { Metadata } from "next";
 import { FaqCenter } from "@/components/store/faq/faq-center";
 import { Breadcrumbs } from "@/components/store/ui/breadcrumbs";
 import { PageContainer } from "@/components/store/ui/page-container";
 import { FAQ_CATEGORIES } from "@/config/store-faq";
 import { getStoreFaqs } from "@/services/store-faq.service";
+import { staticPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Help & FAQ",
-  description: "Answers about delivery, payment, products, returns and gifting at ChocoFest BD.",
-};
+export const generateMetadata = () => staticPageMetadata("faq");
 
 export default async function FaqPage() {
   const faqs = await getStoreFaqs();

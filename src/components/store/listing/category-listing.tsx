@@ -1,6 +1,7 @@
 import type { BreadcrumbItem } from "@/components/store/ui/breadcrumbs";
 import { categoryHref } from "@/config/store-categories";
-import { listingFacets, listingParamList } from "@/lib/store-listing";
+import { categoryRelatedLinks } from "@/lib/listing-related";
+import { listingFacets, listingIntro, listingParamList } from "@/lib/store-listing";
 import { getStoreBrands } from "@/services/store-brand.service";
 import type { PublicCategoryDetail } from "@/types/category";
 import type { ListingSearchParams } from "@/types/store-listing";
@@ -12,7 +13,7 @@ type CategoryListingProps = {
 };
 
 export async function CategoryListing({ category, params }: CategoryListingProps) {
-  const brands = await getStoreBrands();
+  const [brands, related] = await Promise.all([getStoreBrands(), categoryRelatedLinks(category)]);
   const path = categoryHref(category.slug);
   const facets = listingFacets({
     categoryParam: "filter",
@@ -33,6 +34,8 @@ export async function CategoryListing({ category, params }: CategoryListingProps
       scope={{ path, query: { category: category.slug }, facets }}
       params={params}
       title={sub?.name ?? category.name}
+      description={sub ? null : listingIntro(category)}
+      related={related}
       breadcrumbs={breadcrumbs}
     />
   );

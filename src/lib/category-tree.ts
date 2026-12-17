@@ -1,4 +1,4 @@
-import type { Category } from "@/types/category";
+import type { Category, PublicCategoryNode } from "@/types/category";
 
 export type CategoryRow = {
   category: Category;
@@ -73,3 +73,11 @@ export function reorderSiblings(siblings: Category[], index: number, direction: 
     .filter((change) => change.sortOrder !== change.previous)
     .map(({ id, sortOrder }) => ({ id, sortOrder }));
 }
+
+export const treeProductCount = ({ _count, children }: PublicCategoryNode): number =>
+  (_count?.products ?? 1) + children.reduce((sum, child) => sum + treeProductCount(child), 0);
+
+export const flattenTree = (nodes: PublicCategoryNode[]): PublicCategoryNode[] =>
+  nodes.flatMap((node) => [node, ...flattenTree(node.children)]);
+
+export const categoriesWithProducts = (tree: PublicCategoryNode[]) => flattenTree(tree).filter((node) => treeProductCount(node) > 0);

@@ -1,13 +1,11 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
+import { privateMetadata } from "@/lib/seo";
 import { AccountEmpty } from "@/components/store/account/account-empty";
 import { AccountHeading } from "@/components/store/account/account-heading";
 import { ProfileForm } from "@/components/store/account/profile-form";
 import { getAccountProfile } from "@/services/store-account.service";
 
-export const metadata: Metadata = {
-  title: "Profile",
-};
+export const metadata = privateMetadata("Profile");
 
 async function AccountProfile() {
   const profile = await getAccountProfile();

@@ -14,7 +14,7 @@ export function FooterBottomBar({ brandName, links, developer }: FooterBottomBar
         </span>
         <span className="flex gap-4">
           {links.map((link) => (
-            <Link key={link.href} href={link.href} className="text-store-muted no-underline hover:text-brand">
+            <Link key={link.href} href={link.href} prefetch={false} className="text-store-muted no-underline hover:text-brand">
               {link.label}
             </Link>
           ))}

@@ -6,6 +6,7 @@ export function BrandTile({ brand }: { brand: HomeBrand }) {
   return (
     <Link
       href={brand.href}
+      prefetch={false}
       aria-label={brand.name}
       className="flex h-24 flex-col items-center justify-center rounded-[10px] bg-white px-3 no-underline transition-all duration-200 ease-[ease] hover:-translate-y-0.5 hover:shadow-[0_12px_22px_-18px_rgba(0,0,0,.35)] max-[900px]:h-16 max-[900px]:rounded-lg"
     >

@@ -16,11 +16,13 @@ declare global {
 
 const CURRENCY = "BDT";
 
-/** Tags load after the page is interactive, so an event fired on page load waits for them (up to 5 seconds). */
-const whenLoaded = <K extends "gtag" | "fbq">(name: K, run: (tag: NonNullable<Window[K]>) => void, tries = 20) => {
+const TAG_RETRY_MS = 250;
+const TAG_RETRY_LIMIT = 240;
+
+const whenLoaded = <K extends "gtag" | "fbq">(name: K, run: (tag: NonNullable<Window[K]>) => void, tries = TAG_RETRY_LIMIT) => {
   const tag = window[name];
   if (tag) run(tag as NonNullable<Window[K]>);
-  else if (tries > 0) setTimeout(() => whenLoaded(name, run, tries - 1), 250);
+  else if (tries > 0) setTimeout(() => whenLoaded(name, run, tries - 1), TAG_RETRY_MS);
 };
 
 const send = (ga: string, meta: string, items: TrackItem[], value: number, extra: { orderId?: string } = {}) => {

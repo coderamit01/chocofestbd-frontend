@@ -93,9 +93,15 @@ export type ListingProducts = {
   total: number;
 };
 
+export type ListingPageLink = {
+  page: number;
+  href: string;
+};
+
 export type ListingResult = ListingProducts & {
-  shown: number;
-  moreHref?: string;
+  page: number;
+  pages: ListingPageLink[];
+  productQuery: StoreProductQuery;
   filters: ListingFilterData;
   sorts: ListingSortLink[];
   sortLabel: string;

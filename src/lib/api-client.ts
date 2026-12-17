@@ -53,5 +53,15 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
   return body;
 }
 
+export async function findOrNull<T>(path: string): Promise<T | null> {
+  try {
+    const { data } = await apiRequest<T>(path);
+    return data ?? null;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
+}
+
 export const apiErrorMessage = (error: unknown, fallback = "Something went wrong. Please try again.") =>
   error instanceof ApiError ? error.message : fallback;

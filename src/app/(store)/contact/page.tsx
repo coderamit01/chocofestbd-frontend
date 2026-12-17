@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { ContactLocation } from "@/components/store/contact/contact-location";
 import { ContactMessageCard } from "@/components/store/contact/contact-message-card";
 import { ContactWays } from "@/components/store/contact/contact-ways";
@@ -8,11 +7,9 @@ import { PageHero } from "@/components/store/ui/page-hero";
 import { TextLink } from "@/components/store/ui/text-link";
 import { toContactStore, toContactWays, toStoreContact } from "@/lib/store-settings";
 import { getStoreSettings } from "@/services/store-setting.service";
+import { staticPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Contact us",
-  description: "Call, WhatsApp, Messenger or send us a message — we reply fast.",
-};
+export const generateMetadata = () => staticPageMetadata("contact");
 
 export default async function ContactPage() {
   const { general, social } = await getStoreSettings();

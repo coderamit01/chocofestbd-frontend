@@ -12,7 +12,7 @@ export function OfferCard({ product }: { product: ProductSummary }) {
 
   return (
     <article className="group relative flex min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-[#f0ebe6] bg-white p-3 transition-[box-shadow,translate] duration-250 ease-[ease] hover:-translate-y-0.5 hover:shadow-[0_18px_34px_-24px_rgba(61,17,4,.45)]">
-      <Link href={href} className="block size-[120px] flex-[0_0_120px] max-[900px]:size-24 max-[900px]:flex-[0_0_96px]">
+      <Link href={href} prefetch={false} className="block size-[120px] flex-[0_0_120px] max-[900px]:size-24 max-[900px]:flex-[0_0_96px]">
         <Image
           src={product.image}
           alt={product.name}
@@ -30,6 +30,7 @@ export function OfferCard({ product }: { product: ProductSummary }) {
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <Link
           href={href}
+          prefetch={false}
           className="line-clamp-2 font-sans text-[14.5px] leading-[1.3] font-medium text-ink no-underline hover:text-brand max-[900px]:text-sm"
         >
           {product.name}

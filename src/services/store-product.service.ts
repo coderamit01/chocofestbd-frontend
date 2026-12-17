@@ -1,10 +1,13 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { PRODUCT_PAGE_LIMIT, STORE_PRODUCTS_TAG } from "@/config/store-catalog";
-import { apiRequest } from "@/lib/api-client";
+import { apiRequest, findOrNull } from "@/lib/api-client";
 import { emptyPageMeta, queryString, toProductDetail, toProductListItem } from "@/lib/store-catalog";
 import { getStoreCategory } from "@/services/store-category.service";
 import type { PublicProduct, PublicProductDetail, StoreProductPage, StoreProductQuery } from "@/types/store-catalog";
 import type { ProductDetail, ProductListItem } from "@/types/store-product";
+
+const PRODUCTS_PER_REQUEST = 100;
+const MAX_PRODUCT_REQUESTS = 50;
 
 export async function getStoreProductPage(query: StoreProductQuery): Promise<StoreProductPage> {
   "use cache";
@@ -26,18 +29,22 @@ export async function getStoreProducts(query: StoreProductQuery): Promise<Produc
   return products;
 }
 
+export async function getAllStoreProducts(query: StoreProductQuery = {}): Promise<ProductListItem[]> {
+  const load = (page: number) => getStoreProductPage({ ...query, page, limit: PRODUCTS_PER_REQUEST });
+  const first = await load(1);
+  const pages = Math.min(first.meta.totalPages, MAX_PRODUCT_REQUESTS);
+  const rest = await Promise.all(Array.from({ length: Math.max(0, pages - 1) }, (_, index) => load(index + 2)));
+  return [first, ...rest].flatMap((page) => page.products);
+}
+
 export async function getStoreProduct(slug: string): Promise<ProductDetail | null> {
   "use cache";
   cacheLife("minutes");
   cacheTag(STORE_PRODUCTS_TAG);
 
-  try {
-    const { data } = await apiRequest<PublicProductDetail>(`/products/${encodeURIComponent(slug)}`);
-    if (!data) return null;
+  const product = await findOrNull<PublicProductDetail>(`/products/${encodeURIComponent(slug)}`);
+  if (!product) return null;
 
-    const category = data.category && (await getStoreCategory(data.category.slug));
-    return toProductDetail(data, category?.parent ?? null);
-  } catch {
-    return null;
-  }
+  const category = product.category && (await getStoreCategory(product.category.slug));
+  return toProductDetail(product, category?.parent ?? null);
 }

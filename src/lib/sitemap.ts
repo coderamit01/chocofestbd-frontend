@@ -1,50 +1,56 @@
+import type { MetadataRoute } from "next";
 import { cacheLife, cacheTag } from "next/cache";
-import { STORE_SITE_URL } from "@/config/site";
 import { storePagePath } from "@/config/pages";
+import { SEO_PAGES } from "@/config/seo";
+import { PRODUCT_IMAGE_FALLBACK } from "@/config/store-catalog";
 import { categoryHref } from "@/config/store-categories";
 import { brandHref } from "@/config/store-listing";
 import { SITEMAP_TAG } from "@/config/store-settings";
+import { categoriesWithProducts } from "@/lib/category-tree";
+import { absoluteUrl } from "@/lib/site-url";
+import { hasPageContent } from "@/lib/store-policy";
 import { productHref } from "@/lib/store-product";
 import { getStoreBrands } from "@/services/store-brand.service";
 import { getStoreCategoryTree } from "@/services/store-category.service";
-import { getPublishedPages } from "@/services/store-page.service";
-import { getStoreProductPage } from "@/services/store-product.service";
-import type { PublicCategoryNode } from "@/types/category";
+import { getPublishedPages, getStorePage } from "@/services/store-page.service";
+import { getAllStoreProducts } from "@/services/store-product.service";
 
-const STATIC_PAGES = ["/", "/shop", "/offers", "/contact", "/faq", "/track-order"];
-const PRODUCTS_PER_REQUEST = 100;
-const MAX_PRODUCT_REQUESTS = 50;
+type SitemapEntry = MetadataRoute.Sitemap[number];
 
-const flatten = (nodes: PublicCategoryNode[]): PublicCategoryNode[] => nodes.flatMap((node) => [node, ...flatten(node.children)]);
+const entry = (path: string, lastModified?: string, image?: string): SitemapEntry => ({
+  url: absoluteUrl(path),
+  ...(lastModified && { lastModified }),
+  ...(image && image !== PRODUCT_IMAGE_FALLBACK && { images: [image.replaceAll("&", "&amp;")] }),
+});
 
-/** Every public store URL, rebuilt hourly or when Regenerate is pressed in Settings › SEO. */
+const getIndexablePages = async () => {
+  const links = await getPublishedPages();
+  const pages = await Promise.all(links.map(({ slug }) => getStorePage(slug)));
+  return pages.filter((page) => page !== null).filter(hasPageContent);
+};
+
+const STATIC_PATHS = ["/", ...Object.values(SEO_PAGES).map((page) => page.path)];
+
 export async function getSitemap() {
   "use cache";
-  cacheLife("hours");
   cacheTag(SITEMAP_TAG);
 
-  const [categories, brands, first, customPages] = await Promise.all([
+  const [categories, brands, products, pages] = await Promise.all([
     getStoreCategoryTree(),
     getStoreBrands(),
-    getStoreProductPage({ page: 1, limit: PRODUCTS_PER_REQUEST }),
-    getPublishedPages(),
+    getAllStoreProducts(),
+    getIndexablePages(),
   ]);
-  const pages = Math.min(first.meta.totalPages, MAX_PRODUCT_REQUESTS);
-  const rest = await Promise.all(
-    Array.from({ length: Math.max(0, pages - 1) }, (_, index) => getStoreProductPage({ page: index + 2, limit: PRODUCTS_PER_REQUEST })),
-  );
-  const products = [first, ...rest].flatMap((page) => page.products);
+  if (products.length) cacheLife("hours");
+  else cacheLife("minutes");
 
-  const paths = [
-    ...STATIC_PAGES,
-    ...customPages.map(storePagePath),
-    ...flatten(categories).map((category) => categoryHref(category.slug)),
-    ...brands.map((brand) => brandHref(brand.slug)),
-    ...products.map(productHref),
+  const entries = [
+    ...STATIC_PATHS.map((path) => entry(path)),
+    ...pages.map((page) => entry(storePagePath(page), page.updatedAt)),
+    ...categoriesWithProducts(categories).map(({ slug, updatedAt }) => entry(categoryHref(slug), updatedAt)),
+    ...brands.filter((brand) => brand.productCount > 0).map(({ slug, updatedAt }) => entry(brandHref(slug), updatedAt)),
+    ...products.map((product) => entry(productHref(product), product.updatedAt, product.image)),
   ];
 
-  return {
-    generatedAt: new Date().toISOString(),
-    urls: [...new Set(paths)].map((path) => `${STORE_SITE_URL}${path === "/" ? "" : path}`),
-  };
+  return { generatedAt: new Date().toISOString(), entries: [...new Map(entries.map((item) => [item.url, item])).values()] };
 }

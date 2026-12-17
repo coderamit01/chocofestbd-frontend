@@ -20,9 +20,11 @@ export function HeroCarousel({ slides, interval }: HeroCarouselProps) {
   const track = loops ? [slides[count - 1], ...slides, slides[0]] : slides;
   const [position, setPosition] = useState(loops ? 1 : 0);
   const [animate, setAnimate] = useState(true);
+  const [othersReady, setOthersReady] = useState(false);
   const active = loops ? (position - 1 + count) % count : 0;
 
   const goTo = (next: number) => {
+    setOthersReady(true);
     setAnimate(true);
     setPosition(Math.max(0, Math.min(count + 1, next)));
   };
@@ -37,7 +39,12 @@ export function HeroCarousel({ slides, interval }: HeroCarouselProps) {
   };
 
   useEffect(() => {
-    if (dragging || !loops) return;
+    const timer = setTimeout(() => setOthersReady(true), interval / 2);
+    return () => clearTimeout(timer);
+  }, [interval]);
+
+  useEffect(() => {
+    if (dragging || !loops || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = setTimeout(() => goTo(position + 1), interval);
     return () => clearTimeout(timer);
   });
@@ -67,7 +74,8 @@ export function HeroCarousel({ slides, interval }: HeroCarouselProps) {
               active={!isClone && real === active}
               shown={index === position}
               animate={animate}
-              preload={real === 0 && !isClone}
+              first={real === 0 && !isClone}
+              load={othersReady || (real === 0 && !isClone)}
             />
           );
         })}

@@ -5,7 +5,7 @@ export const BANNER_DELETE_ROLES: UserRole[] = ["SUPER_ADMIN", "ADMIN"];
 
 export const BANNER_CATEGORIES_TAB = "categories";
 export const BANNER_LIST_LIMIT = 100;
-export const BANNER_TITLE_MIN = 2;
+export const BANNER_TITLE_MIN = 5;
 export const BANNER_TITLE_MAX = 150;
 export const BANNER_CATEGORY_NAME_MIN = 2;
 export const BANNER_CATEGORY_NAME_MAX = 50;

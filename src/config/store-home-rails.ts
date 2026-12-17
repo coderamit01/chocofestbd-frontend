@@ -1,6 +1,6 @@
 import type { HomeRail } from "@/types/store-home-rail";
 
-export const HOME_RAIL_LIMIT = 12;
+export const HOME_RAIL_LIMIT = 8;
 
 /** Home product sections (Settings → Storefront) shown after New arrivals; the rest come after Shop by brand. */
 export const HOME_RAILS_BEFORE_BRANDS = 1;

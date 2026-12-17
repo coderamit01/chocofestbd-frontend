@@ -75,8 +75,8 @@ export async function refreshSettingsAction() {
 export async function regenerateSitemapAction(): Promise<SitemapInfo | null> {
   updateTag(SITEMAP_TAG);
   try {
-    const { urls, generatedAt } = await getSitemap();
-    return { count: urls.length, generatedAt };
+    const { entries, generatedAt } = await getSitemap();
+    return { count: entries.length, generatedAt };
   } catch {
     return null;
   }

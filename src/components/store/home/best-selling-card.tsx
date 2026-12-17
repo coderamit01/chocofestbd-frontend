@@ -25,7 +25,7 @@ export function BestSellingCard({ product, ribbon }: BestSellingCardProps) {
           <span className="sr-only">{ribbon}</span>
         </span>
       )}
-      <Link href={href} className="relative block aspect-square overflow-hidden rounded-[14px]">
+      <Link href={href} prefetch={false} className="relative block aspect-square overflow-hidden rounded-[14px]">
         <Image
           src={product.image}
           alt={product.name}

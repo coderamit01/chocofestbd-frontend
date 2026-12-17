@@ -1,4 +1,6 @@
 import {
+  BANNER_ALT_FALLBACK,
+  BANNER_ALT_MIN,
   HERO_BANNER_CATEGORIES,
   HERO_FALLBACK_HREF,
   HOME_BANNER_CATEGORIES,
@@ -9,10 +11,17 @@ import {
 import { getStoreBanners } from "@/services/store-banner.service";
 import type { PublicBanner } from "@/types/banner";
 
+const PLACEHOLDER_TITLE = /^(left|right|top|bottom|hero|banner|slider?|image)$|\d\s*$/i;
+
+const bannerAlt = (title: string) => {
+  const text = title.trim();
+  return text.length < BANNER_ALT_MIN || PLACEHOLDER_TITLE.test(text) ? BANNER_ALT_FALLBACK : text;
+};
+
 const toHeroItem = (banner: PublicBanner): HeroBannerItem => ({
   id: banner.id,
   image: banner.image,
-  alt: banner.title,
+  alt: bannerAlt(banner.title),
   href: banner.link || HERO_FALLBACK_HREF,
 });
 

@@ -35,6 +35,7 @@ export function FooterLinkColumn({ id, heading, links, open, onToggle }: FooterL
           <Link
             key={`${link.href}-${link.label}`}
             href={link.href}
+            prefetch={false}
             {...(link.newTab && { target: "_blank", rel: "noopener noreferrer" })}
             className={cn(footerItemClass, "hover:text-brand")}
           >

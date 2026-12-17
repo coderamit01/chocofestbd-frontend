@@ -7,17 +7,18 @@ type ProductImageLinkProps = {
   alt: string;
   sizes: string;
   outOfStock: boolean;
+  eager?: boolean;
 };
 
-export function ProductImageLink({ href, src, alt, sizes, outOfStock }: ProductImageLinkProps) {
+export function ProductImageLink({ href, src, alt, sizes, outOfStock, eager }: ProductImageLinkProps) {
   return (
-    <Link href={href} className="relative block aspect-square overflow-hidden rounded-[12px]">
+    <Link href={href} prefetch={false} className="relative block aspect-square overflow-hidden rounded-[12px]">
       <Image
         src={src}
         alt={alt}
         fill
         sizes={sizes}
-        loading="lazy"
+        loading={eager ? "eager" : "lazy"}
         className="object-contain p-[9%] transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] group-hover/card:scale-105"
       />
       {outOfStock && (

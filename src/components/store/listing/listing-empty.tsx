@@ -8,7 +8,7 @@ export function ListingEmpty({ clearHref }: { clearHref: string }) {
       <span className="flex size-16 items-center justify-center rounded-full bg-brand-50 text-brand">
         <Icon name="search" size={28} strokeWidth={1.8} />
       </span>
-      <h3 className="m-0 font-heading text-[19px] leading-[1.2] font-bold tracking-normal text-ink">{LISTING_EMPTY.title}</h3>
+      <h2 className="m-0 font-heading text-[19px] leading-[1.2] font-bold tracking-normal text-ink">{LISTING_EMPTY.title}</h2>
       <p className="m-0 mb-1.5 font-sans text-[14px] text-ink-2">{LISTING_EMPTY.description}</p>
       <StoreButton href={clearHref} scroll={false}>
         {LISTING_EMPTY.action}

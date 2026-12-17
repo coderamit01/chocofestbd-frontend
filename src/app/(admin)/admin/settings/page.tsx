@@ -23,14 +23,15 @@ type SettingsPageProps = {
 
 async function loadSettings() {
   try {
-    const [settings, telegram, integrations, couriers, sitemap] = await Promise.all([
+    const [settings, telegram, integrations, couriers, sitemap, seoHealth] = await Promise.all([
       SettingService.getAll(),
       SettingService.getTelegramStatus().catch(() => null),
       IntegrationService.get().catch(() => null),
       CourierService.getSettings().catch(() => null),
       getSitemap()
-        .then(({ urls, generatedAt }) => ({ count: urls.length, generatedAt }))
+        .then(({ entries, generatedAt }) => ({ count: entries.length, generatedAt }))
         .catch(() => null),
+      SettingService.getSeoHealth().catch(() => null),
     ]);
     return {
       ...toSettingsState(settings.data ?? []),
@@ -38,6 +39,7 @@ async function loadSettings() {
       integrations: integrations?.data ?? null,
       couriers: couriers?.data ?? null,
       sitemap,
+      seoHealth: seoHealth?.data ?? null,
       error: null,
     };
   } catch (error) {
@@ -76,6 +78,7 @@ async function SettingsSection({ searchParams }: SettingsPageProps) {
       integrations={result.integrations}
       couriers={result.couriers}
       sitemap={result.sitemap}
+      seoHealth={result.seoHealth}
       initialTab={parseSettingsTab(params.tab)}
     />
   );

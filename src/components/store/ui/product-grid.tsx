@@ -16,16 +16,17 @@ const COLUMNS = {
 type ProductGridProps = {
   products: ProductSummary[];
   columns?: keyof typeof COLUMNS;
+  eagerCount?: number;
   className?: string;
 };
 
-export function ProductGrid({ products, columns = 4, className }: ProductGridProps) {
+export function ProductGrid({ products, columns = 4, eagerCount = 0, className }: ProductGridProps) {
   return (
     <div
       className={cn("grid gap-[18px] max-[900px]:grid-cols-2 max-[900px]:gap-2.5", COLUMNS[columns].grid, className)}
     >
-      {products.map((product) => (
-        <ProductCard key={product.id} product={product} sizes={COLUMNS[columns].sizes} />
+      {products.map((product, index) => (
+        <ProductCard key={product.id} product={product} sizes={COLUMNS[columns].sizes} eager={index < eagerCount} />
       ))}
     </div>
   );

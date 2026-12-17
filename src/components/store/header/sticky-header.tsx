@@ -90,8 +90,8 @@ export function StickyHeader() {
           <Image
             src="/brand/logo.png"
             alt="ChocoFest BD"
-            width={641}
-            height={360}
+            width={68}
+            height={38}
             className="block h-[38px] w-auto max-[900px]:h-[34px]"
           />
         </Link>

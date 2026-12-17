@@ -17,6 +17,7 @@ export type PublicProduct = {
   isFeatured: boolean;
   averageRating: string | number;
   reviewCount: number;
+  updatedAt: string;
   category: ProductRef | null;
   brand: ProductRef | null;
 };
@@ -34,7 +35,6 @@ export type PublicProductDetail = Omit<PublicProduct, "thumbnail"> & {
   metaDescription: string | null;
   metaImage: string | null;
   createdAt: string;
-  updatedAt: string;
 };
 
 export type StoreProductSort = "newest" | "price_low" | "price_high" | "popular" | "rating";
@@ -69,6 +69,7 @@ export type StoreBrand = {
   metaTitle: string | null;
   metaDescription: string | null;
   metaImage: string | null;
+  updatedAt: string;
   productCount: number;
 };
 

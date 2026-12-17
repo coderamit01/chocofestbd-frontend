@@ -36,7 +36,7 @@ export function MobileMenu({ categories, links, phoneHref }: MobileMenuProps) {
       <Scrim onClick={closePanel} />
       <SideDrawer side="left" aria-label="Menu" className="gap-4 overflow-auto p-4">
         <DrawerHeader closeLabel="Close menu" onClose={closePanel} closeRef={closeRef} className="pb-3.5">
-          <Image src="/brand/logo.png" alt="ChocoFest BD" width={641} height={360} className="h-11 w-auto" />
+          <Image src="/brand/logo.png" alt="ChocoFest BD" width={78} height={44} className="h-11 w-auto" />
         </DrawerHeader>
 
         <Link

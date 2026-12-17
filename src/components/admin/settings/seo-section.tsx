@@ -12,8 +12,10 @@ import { copyWithToast } from "@/lib/clipboard";
 import { formStyles } from "@/lib/form-styles";
 import { sitemapUpdatedLabel } from "@/lib/settings";
 import { cn } from "@/lib/utils";
+import type { SeoHealthItem } from "@/types/seo-health";
 import type { SettingImages, SitemapInfo } from "@/types/setting";
 import { ImageDrop } from "./image-drop";
+import { SeoHealth } from "./seo-health";
 import { SettingsCallout, SettingsField, SettingsMethodHeader, SettingsPanel, SettingsSectionHeader, SettingsTile } from "./settings-field";
 import type { ImageUploadHandler, SectionProps } from "./settings-types";
 
@@ -21,6 +23,7 @@ type SeoSectionProps = SectionProps<"seo"> & {
   images: SettingImages["seo"];
   favicon: string | null;
   sitemap: SitemapInfo | null;
+  health: SeoHealthItem[] | null;
   storeName: string;
   tagline: string;
   uploading: boolean;
@@ -39,6 +42,7 @@ export function SeoSection({
   images,
   favicon,
   sitemap: initialSitemap,
+  health,
   storeName,
   tagline,
   uploading,
@@ -184,6 +188,8 @@ export function SeoSection({
         )}
       </SettingsPanel>
 
+      {health && <SeoHealth items={health} />}
+
       <div className="flex flex-wrap items-center gap-3 rounded-[14px] bg-surface px-4 py-3.5 shadow-[inset_0_0_0_1px_var(--line)]">
         <SettingsTile icon="sliders" tone="sky" />
         <span className="flex min-w-50 flex-1 flex-col gap-0.5">
@@ -199,7 +205,7 @@ export function SeoSection({
       <SettingsField
         label="robots.txt"
         htmlFor="rb"
-        hint="Advanced. Admin, cart and checkout pages are always blocked."
+        hint="Advanced. Admin, account and checkout pages are always blocked, and the sitemap line is always added."
         error={errorFor("seo.robotsTxt")}
       >
         <textarea

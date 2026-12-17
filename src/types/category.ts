@@ -36,6 +36,8 @@ export type PublicCategoryNode = {
   image: string | null;
   parentId: string | null;
   sortOrder: number;
+  updatedAt: string;
+  _count?: { products: number };
   children: PublicCategoryNode[];
 };
 

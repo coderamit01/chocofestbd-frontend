@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import { ListingLoader } from "@/components/store/listing/listing-loader";
 import { ListingSkeleton } from "@/components/store/listing/listing-skeleton";
 import { LISTING_ALL_TITLE, LISTING_SEARCH_TITLE } from "@/config/store-listing";
-import { listingFacets, listingParam, listingParamList, listingTitle } from "@/lib/store-listing";
+import { shopMetadata } from "@/lib/listing-metadata";
+import { listingFacets, listingParam, listingParamList } from "@/lib/store-listing";
 import { getStoreBrands } from "@/services/store-brand.service";
 import { getStoreCategoryTree } from "@/services/store-category.service";
 import type { ListingSearchParams } from "@/types/store-listing";
@@ -13,8 +14,7 @@ type ShopPageProps = {
 };
 
 export async function generateMetadata({ searchParams }: ShopPageProps): Promise<Metadata> {
-  const query = listingParam((await searchParams).q);
-  return { title: listingTitle(query ? `Search results for “${query}”` : "Shop all products") };
+  return shopMetadata(await searchParams);
 }
 
 async function ShopListing({ searchParams }: ShopPageProps) {

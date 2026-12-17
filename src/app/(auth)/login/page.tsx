@@ -1,12 +1,10 @@
-import type { Metadata } from "next";
 import { AuthHeader } from "@/components/auth/auth-header";
 import { AuthSwitchLink } from "@/components/auth/auth-switch-link";
 import { LoginForm } from "@/components/auth/login-form";
 import { authStyles } from "@/lib/auth-styles";
+import { privateMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Login | Chocofest BD",
-};
+export const metadata = privateMetadata("Login | ChocoFest BD");
 
 export default function LoginPage() {
   return (

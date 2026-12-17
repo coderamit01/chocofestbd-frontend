@@ -1,6 +1,7 @@
 import { Container } from "@/components/store/shared/container";
 import { FOOTER_DEVELOPER, FOOTER_LEGAL_LINKS } from "@/config/store-footer";
-import { toFooterContactItems, toFooterPaymentMethods, toFooterSocials, toStoreContact } from "@/lib/store-settings";
+import { copyrightName, toFooterContactItems, toFooterPaymentMethods, toFooterSocials, toStoreContact } from "@/lib/store-settings";
+import { getLiveLinkCheck } from "@/lib/store-links";
 import { getStoreSettings } from "@/services/store-setting.service";
 import { FooterBottomBar } from "./footer-bottom-bar";
 import { FooterBrand } from "./footer-brand";
@@ -8,7 +9,10 @@ import { FooterContact } from "./footer-contact";
 import { FooterLinkColumns } from "./footer-link-columns";
 
 export async function StoreFooter() {
-  const { general, social, paymentMethods, menus } = await getStoreSettings();
+  const [{ general, social, paymentMethods, menus }, isLive] = await Promise.all([getStoreSettings(), getLiveLinkCheck()]);
+  const columns = menus.footer
+    .map((column) => ({ ...column, links: column.links.filter((link) => isLive(link.href)) }))
+    .filter((column) => column.links.length);
 
   return (
     <footer className="font-sans">
@@ -22,13 +26,13 @@ export async function StoreFooter() {
               socials={toFooterSocials(social)}
               paymentMethods={toFooterPaymentMethods(paymentMethods)}
             />
-            <FooterLinkColumns groups={menus.footer} />
+            <FooterLinkColumns groups={columns} />
             <FooterContact heading="Contact" items={toFooterContactItems(toStoreContact(general))} />
           </div>
         </Container>
       </div>
       <FooterBottomBar
-        brandName={general.copyright || general.storeName}
+        brandName={copyrightName(general.copyright) || general.storeName}
         links={FOOTER_LEGAL_LINKS}
         developer={FOOTER_DEVELOPER}
       />

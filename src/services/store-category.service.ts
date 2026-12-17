@@ -1,6 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { STORE_CATEGORIES_TAG } from "@/config/store-categories";
-import { apiRequest } from "@/lib/api-client";
+import { apiRequest, findOrNull } from "@/lib/api-client";
 import type { PublicCategoryDetail, PublicCategoryNode } from "@/types/category";
 
 export async function getStoreCategoryTree(): Promise<PublicCategoryNode[]> {
@@ -21,10 +21,5 @@ export async function getStoreCategory(slug: string): Promise<PublicCategoryDeta
   cacheLife("minutes");
   cacheTag(STORE_CATEGORIES_TAG);
 
-  try {
-    const { data } = await apiRequest<PublicCategoryDetail>(`/categories/${encodeURIComponent(slug)}`);
-    return data ?? null;
-  } catch {
-    return null;
-  }
+  return findOrNull<PublicCategoryDetail>(`/categories/${encodeURIComponent(slug)}`);
 }

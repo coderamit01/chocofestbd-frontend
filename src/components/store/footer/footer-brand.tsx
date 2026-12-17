@@ -18,8 +18,8 @@ export function FooterBrand({ storeName, logo, text, socials, paymentMethods }: 
       <Image
         src={logo ?? "/brand/logo.png"}
         alt={storeName}
-        width={641}
-        height={360}
+        width={114}
+        height={64}
         className="h-16 w-auto self-start object-contain"
       />
       {text && <p className="m-0 max-w-[260px] text-[13.5px] max-[900px]:max-w-none leading-[1.6] text-ink-3">{text}</p>}

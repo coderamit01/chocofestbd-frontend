@@ -17,6 +17,7 @@ export function CategoryTile({ category, shape }: CategoryTileProps) {
   return (
     <Link
       href={category.href}
+      prefetch={false}
       className="group flex flex-col items-center gap-3.5 text-center text-ink no-underline max-[900px]:snap-start"
     >
       <span
@@ -28,7 +29,7 @@ export function CategoryTile({ category, shape }: CategoryTileProps) {
         <span className="block aspect-square w-[74%] -rotate-4 drop-shadow-[0_14px_14px_rgba(61,17,4,.22)] transition-transform duration-400 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:rotate-0 group-hover:scale-108 max-[900px]:w-[60%]">
           <Image
             src={category.image ?? CATEGORY_IMAGE_FALLBACK}
-            alt=""
+            alt={category.name}
             width={640}
             height={640}
             sizes="(max-width: 900px) 60px, (max-width: 1180px) 14vw, 110px"

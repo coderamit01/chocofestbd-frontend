@@ -1,15 +1,11 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
 import { OrderSuccessView } from "@/components/store/checkout/order-success-view";
 import { PageContainer } from "@/components/store/ui/page-container";
 import { toStoreContact } from "@/lib/store-settings";
 import { getStoreSettings } from "@/services/store-setting.service";
+import { privateMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Order placed",
-  description: "Thank you for your order. Here is what happens next.",
-  robots: { index: false },
-};
+export const metadata = privateMetadata("Order placed");
 
 export default async function CheckoutSuccessPage() {
   const { general } = await getStoreSettings();

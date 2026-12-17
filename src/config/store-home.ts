@@ -17,6 +17,9 @@ export const HERO_BANNER_CATEGORIES = {
   right: "right-image",
 };
 
+export const BANNER_ALT_MIN = 5;
+export const BANNER_ALT_FALLBACK = "Imported chocolate offers at ChocoFest BD";
+
 export const HERO_FALLBACK_HREF = "/shop";
 
 export const HOME_BANNER_CATEGORIES = {
@@ -50,4 +53,4 @@ export const OFFER_FOR_YOU = {
 
 export const CATEGORY_SECTION = { title: "Shop by category", moreLabel: "All categories", moreHref: "/shop" };
 
-export const BRAND_SECTION = { title: "Shop by brand", moreLabel: "All brands", moreHref: "/shop" };
+export const BRAND_SECTION = { title: "Shop by brand", moreLabel: "All brands", moreHref: "/brands" };

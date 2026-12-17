@@ -85,7 +85,6 @@
 
   --font-sans: var(--font-poppins), var(--font-bangla), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-outfit), var(--font-bangla), ui-sans-serif, system-ui, sans-serif;
-  --font-alt: var(--font-roboto), var(--font-bangla), ui-sans-serif, system-ui, sans-serif;
   --font-bengali: var(--font-bangla), var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 

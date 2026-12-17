@@ -82,7 +82,7 @@ function BannerForm({
     const title = values.title.trim();
     const link = values.link.trim();
     const next: FieldErrors = {
-      title: title.length < BANNER_TITLE_MIN ? "Title is required (also used as alt text)." : undefined,
+      title: title.length < BANNER_TITLE_MIN ? "Describe the picture in a few words. Google and screen readers use this text." : undefined,
       link: link && !link.startsWith("/") ? "Start with “/”." : undefined,
       image: !banner && !values.image ? "Upload an image." : undefined,
     };

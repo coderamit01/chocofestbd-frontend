@@ -10,6 +10,8 @@ export const displayPhone = (phone: string) => (phone.length === 11 ? `${phone.s
 
 export const whatsappNumber = (phone: string) => `88${phone}`;
 
+export const copyrightName = (text: string) => text.replace(/^\s*(©|\(c\)|copyright)?\s*(\d{4}\s*)?/i, "").trim();
+
 export const toStoreContact = (general: PublicGeneralSettings): StoreContact => ({
   storeName: general.storeName,
   phone: general.phone ? { display: displayPhone(general.phone), href: `tel:${general.phone}` } : null,

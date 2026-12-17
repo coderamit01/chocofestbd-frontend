@@ -112,7 +112,7 @@ export function SignupForm() {
               Terms
             </Link>{" "}
             and{" "}
-            <Link href="/privacy-policy" className={authStyles.link}>
+            <Link href="/privacy" className={authStyles.link}>
               Privacy Policy
             </Link>
           </span>

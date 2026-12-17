@@ -19,6 +19,7 @@ export type ProductListItem = ProductSummary & {
   rating: number;
   reviewCount: number;
   isFeatured: boolean;
+  updatedAt: string;
   brand: ProductRef | null;
   category: ProductRef | null;
 };

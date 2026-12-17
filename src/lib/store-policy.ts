@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
+import { storePagePath } from "@/config/pages";
+import { SEO_SITE_NAME } from "@/config/seo";
+import { joinSentences, seoMetadata, usefulDescription } from "@/lib/seo";
 import type { PublicPage } from "@/types/page";
 import type { PolicySection, StorePolicy } from "@/types/store-policy";
+
+const PAGE_CONTENT_MIN = 80;
 
 const HEADING = /<h[23][^>]*>([\s\S]*?)<\/h[23]>/gi;
 
@@ -16,6 +21,7 @@ const plainText = (html: string) =>
     .replace(/<[^>]+>/g, "")
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
     .trim();
 
 export const splitPolicyHtml = (html: string): { intro: string; sections: PolicySection[] } => {
@@ -37,8 +43,18 @@ export const toStorePolicy = (page: PublicPage): StorePolicy => ({
   updated: `Last updated ${updatedFormat.format(new Date(page.updatedAt))}`,
 });
 
-export const pageMetadata = (page: PublicPage): Metadata => ({
-  title: page.title,
-  description: page.metaDescription || undefined,
-  ...(page.thumbnail && { openGraph: { title: page.title, description: page.metaDescription || undefined, images: [page.thumbnail] } }),
-});
+export const hasPageContent = (page: PublicPage) => plainText(page.content).length >= PAGE_CONTENT_MIN;
+
+const pageSummary = (page: PublicPage) => {
+  const text = plainText(page.content.replace(/<\/(h[1-6]|p|li)>/gi, " "));
+  return joinSentences([`${page.title} at ${SEO_SITE_NAME}.`, ...(text.match(/[^.!?]+[.!?]+/g) ?? []).slice(0, 3).map((line) => line.trim())]);
+};
+
+export const pageMetadata = (page: PublicPage): Promise<Metadata> =>
+  seoMetadata({
+    title: page.title,
+    description: usefulDescription(page.metaDescription) ?? pageSummary(page),
+    path: storePagePath(page),
+    image: page.thumbnail,
+    noindex: !hasPageContent(page),
+  });

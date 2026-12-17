@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
 import {
   LISTING_CHIP_ORDER,
   LISTING_DEFAULT_SORT,
   LISTING_FACET_TITLES,
   LISTING_IN_STOCK,
   LISTING_MAX_PAGE,
+  LISTING_PAGE_SIZE,
   LISTING_PRICE_LIMIT,
   LISTING_PRICE_STEP,
-  LISTING_SITE_NAME,
   LISTING_SORTS,
 } from "@/config/store-listing";
 import { formatTaka } from "@/lib/utils";
@@ -19,6 +18,7 @@ import type {
   ListingFilterData,
   ListingLink,
   ListingOption,
+  ListingPageLink,
   ListingProducts,
   ListingResult,
   ListingScope,
@@ -38,23 +38,14 @@ type ListingPatch = Partial<Pick<ListingState, "sort" | "view" | "page" | "min" 
   selected?: Partial<ListingSelection>;
 };
 
-type ListingMetaInput = {
-  title: string;
-  metaTitle?: string | null;
-  metaDescription?: string | null;
-  metaImage?: string | null;
-  description?: string | null;
-  /** Share image used when the listing has none of its own: the site image from Settings › SEO */
-  fallbackImages?: OpenGraphImages;
-};
-
-type OpenGraphImages = NonNullable<NonNullable<Metadata["openGraph"]>["images"]>;
-
 const NO_FACETS: ListingSelection = { category: [], brand: [], stock: [] };
 
 const CLEARED: ListingPatch = { selected: NO_FACETS, min: 0, max: LISTING_PRICE_LIMIT };
 
 export const listingParam = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value)?.trim() ?? "";
+
+export const listingPageNumber = (params: ListingSearchParams) =>
+  Math.max(1, Math.min(LISTING_MAX_PAGE, Math.floor(Number(listingParam(params.page))) || 1));
 
 export const listingParamList = (value: string | string[] | undefined) =>
   [value ?? []]
@@ -62,6 +53,9 @@ export const listingParamList = (value: string | string[] | undefined) =>
     .flatMap((item) => item.split(","))
     .map((item) => item.trim())
     .filter(Boolean);
+
+export const listingIntro = ({ name, description }: { name: string; description: string | null }) =>
+  description?.trim() && description.trim().toLowerCase() !== name.trim().toLowerCase() ? description.trim() : null;
 
 export const toggleValue = (values: string[], value: string) =>
   values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
@@ -96,7 +90,6 @@ export function parseListingState({ path, facets }: ListingScope, params: Listin
     const values = listingParamList(params[facet.param]);
     selected[facet.key] = facet.options.map((option) => option.value).filter((value) => values.includes(value));
   });
-  const page = Math.floor(Number(listingParam(params.page))) || 1;
 
   return {
     path,
@@ -107,7 +100,7 @@ export function parseListingState({ path, facets }: ListingScope, params: Listin
     max,
     sort,
     view,
-    page: Math.max(1, Math.min(LISTING_MAX_PAGE, page)),
+    page: listingPageNumber(params),
   };
 }
 
@@ -198,8 +191,13 @@ function activeChips(groups: ListingFacetGroup[], state: ListingState): ListingL
   return LISTING_CHIP_ORDER.flatMap((key) => chips[key]);
 }
 
-export function buildListing(state: ListingState, { products, total }: ListingProducts): ListingResult {
-  const shown = products.length;
+const pageLinks = (state: ListingState, total: number): ListingPageLink[] =>
+  Array.from({ length: Math.min(LISTING_MAX_PAGE, Math.ceil(total / LISTING_PAGE_SIZE)) }, (_, index) => ({
+    page: index + 1,
+    href: listingHref(state, { page: index + 1 }),
+  }));
+
+export function buildListing(state: ListingState, productQuery: StoreProductQuery, { products, total }: ListingProducts): ListingResult {
   const groups = facetGroups(state);
   const chips = activeChips(groups, state);
   const sort = LISTING_SORTS.find((option) => option.value === state.sort) ?? LISTING_SORTS[0];
@@ -207,8 +205,9 @@ export function buildListing(state: ListingState, { products, total }: ListingPr
   return {
     products,
     total,
-    shown,
-    moreHref: shown < total && state.page < LISTING_MAX_PAGE ? listingHref(state, { page: state.page + 1 }) : undefined,
+    page: state.page,
+    pages: pageLinks(state, total),
+    productQuery,
     filters: {
       basePath: state.path,
       baseQuery: listingQuery(state, { selected: NO_FACETS }),
@@ -240,18 +239,3 @@ export function buildListing(state: ListingState, { products, total }: ListingPr
     query: state.query,
   };
 }
-
-/** The page name only: the store layout adds the title template from Settings › SEO */
-export const listingTitle = (title: string) => title;
-
-export const listingMetadata = ({ title, metaTitle, metaDescription, metaImage, description, fallbackImages }: ListingMetaInput): Metadata => {
-  const summary = metaDescription ?? description ?? undefined;
-  const shareTitle = metaTitle ?? title;
-  const images = metaImage ? [metaImage] : fallbackImages;
-  return {
-    title: metaTitle ? { absolute: metaTitle } : listingTitle(title),
-    description: summary,
-    openGraph: { type: "website", siteName: LISTING_SITE_NAME, title: shareTitle, description: summary, images },
-    twitter: { card: images ? "summary_large_image" : "summary", title: shareTitle, description: summary, images },
-  };
-};
