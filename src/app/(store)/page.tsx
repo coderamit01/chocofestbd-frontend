@@ -4,7 +4,6 @@ import { BestSelling } from "@/components/store/home/best-selling";
 import { BrandGrid } from "@/components/store/home/brand-grid";
 import { CategoryCarousel } from "@/components/store/home/category-carousel";
 import { HeroBanner } from "@/components/store/home/hero-banner";
-import { HomeIntro } from "@/components/store/home/home-intro";
 import { CategoryRails, NewArrivalsRail, RecommendedRail } from "@/components/store/home/home-product-rails";
 import { OfferForYou } from "@/components/store/home/offer-for-you";
 import { PromoBanners } from "@/components/store/home/promo-banners";
@@ -27,7 +26,6 @@ export default async function HomePage() {
       <JsonLd data={storeData(settings)} />
       <div className="pb-10">
         <HeroBanner />
-        <HomeIntro />
         <CategoryCarousel />
         <BestSelling />
         <OfferForYou />

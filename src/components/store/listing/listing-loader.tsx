@@ -6,7 +6,6 @@ import { itemListData } from "@/lib/structured-data";
 import { getStoreProductPage } from "@/services/store-product.service";
 import type { ListingLink, ListingScope, ListingSearchParams } from "@/types/store-listing";
 import { ListingPage } from "./listing-page";
-import { ListingRelated } from "./listing-related";
 
 type ListingLoaderProps = {
   scope: ListingScope;
@@ -17,7 +16,7 @@ type ListingLoaderProps = {
   related?: ListingLink[];
 };
 
-export async function ListingLoader({ scope, params, title, breadcrumbs, description, related = [] }: ListingLoaderProps) {
+export async function ListingLoader({ scope, params, title, breadcrumbs, description }: ListingLoaderProps) {
   const state = parseListingState(scope, params);
   const query = { ...listingProductQuery(state, scope.query), limit: LISTING_PAGE_SIZE };
   const { products, meta } = await getStoreProductPage({ ...query, page: state.page });
@@ -30,7 +29,6 @@ export async function ListingLoader({ scope, params, title, breadcrumbs, descrip
         description={state.page === 1 ? description : null}
         breadcrumbs={breadcrumbs}
         result={buildListing(state, query, { products, total: meta.total })}
-        footer={<ListingRelated links={related} />}
       />
     </>
   );
