@@ -24,10 +24,11 @@ export function ProductInventorySection({ values, set, errors }: SectionProps) {
     <FormCard title="Inventory" aside={<Badge variant={state.variant}>{state.label}</Badge>}>
       <div className="flex flex-col gap-5">
         <ToggleSwitch
+          className="flex w-full"
           checked={values.manageStock}
           onChange={(manageStock) => set({ manageStock })}
           label={
-            <span className="order-last flex flex-col">
+            <span className="order-last flex min-w-0 flex-1 flex-col">
               <span className="font-medium text-ink">Track stock quantity</span>
               <span className="text-xs text-ink-3">Status updates automatically from the quantity</span>
             </span>

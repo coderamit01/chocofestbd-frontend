@@ -99,8 +99,15 @@ export type ProductDetail = {
   metaTitle: string | null;
   metaDescription: string | null;
   metaImage: string | null;
+  boughtTogetherAuto: boolean;
+  boughtTogether: { related: BoughtTogetherProduct }[];
   updatedAt: string;
 };
+
+export type BoughtTogetherProduct = Pick<
+  AdminProduct,
+  "id" | "name" | "sku" | "price" | "discountPrice" | "stock" | "manageStock" | "stockStatus" | "status"
+> & { image: string | null };
 
 export type ProductFormValues = {
   name: string;
@@ -121,6 +128,8 @@ export type ProductFormValues = {
   brandId: string;
   tagIds: string[];
   collectionIds: string[];
+  boughtTogether: BoughtTogetherProduct[];
+  boughtTogetherAuto: boolean;
   metaTitle: string;
   metaDescription: string;
   galleryOrder: string[];

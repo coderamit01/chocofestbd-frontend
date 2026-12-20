@@ -37,6 +37,8 @@ export const ProductClient = {
     add("categoryId", values.categoryId);
     add("brandId", values.brandId);
     if (values.tagIds.length || productId) add("tagIds", values.tagIds.join(","));
+    if (values.boughtTogether.length || productId) add("boughtTogetherIds", values.boughtTogether.map((item) => item.id).join(","));
+    add("boughtTogetherAuto", String(values.boughtTogetherAuto));
     add("metaTitle", values.metaTitle);
     add("metaDescription", values.metaDescription);
 

@@ -38,7 +38,7 @@ export function ProductSeoSection({ values, set, errors, slug, metaImageUrl, met
       <div className="flex flex-col gap-5">
         <div aria-label="Google preview" className="flex flex-col gap-1 rounded-[14px] bg-surface-2 p-4.5 font-[Arial,sans-serif]">
           <span className="flex items-center gap-2 text-xs text-[#202124]">
-            <span className="flex size-6.5 items-center justify-center rounded-full bg-brand font-heading text-[10px] leading-none font-bold text-white">CF</span>
+            <img src="/icon.png" alt="" className="size-6.5 flex-none rounded-full object-cover" />
             <span className="flex flex-col">
               <span>ChocoFest BD</span>
               <span className="text-[#4d5156]">chocofestbd.com › product › {slug || "…"}</span>

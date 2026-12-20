@@ -1,4 +1,5 @@
 import type { BadgeVariant } from "@/components/ui/badge";
+import { BOUGHT_TOGETHER_LOW_STOCK } from "@/config/products";
 import { STATUS_BADGES } from "@/config/status-badges";
 import { dhakaSlashDateTime } from "@/lib/dhaka-time";
 import { formatTaka } from "@/lib/utils";
@@ -38,3 +39,17 @@ export const productDate = (product: AdminProduct) =>
   product.status === "ACTIVE"
     ? { label: "Published", value: dhakaSlashDateTime(product.createdAt) }
     : { label: "Last modified", value: dhakaSlashDateTime(product.updatedAt) };
+
+type StockFields = Pick<AdminProduct, "manageStock" | "stock" | "stockStatus">;
+
+export const isSoldOut = (product: StockFields) =>
+  product.manageStock ? product.stock <= 0 : product.stockStatus === "OUT_OF_STOCK";
+
+export const boughtTogetherStock = (product: StockFields): { label: string; variant: BadgeVariant } | null => {
+  if (isSoldOut(product)) return { label: "Out of stock", variant: "danger" };
+  if (product.manageStock && product.stock < BOUGHT_TOGETHER_LOW_STOCK) return { label: "Low stock", variant: "warning" };
+  return null;
+};
+
+export const sellingPrice = (product: Pick<AdminProduct, "price" | "discountPrice">) =>
+  product.discountPrice !== null && Number(product.discountPrice) > 0 ? Number(product.discountPrice) : Number(product.price);

@@ -5,7 +5,9 @@ import { toProductSnapshot } from "@/lib/store-catalog";
 import { categoryHref, productBreadcrumbs } from "@/lib/store-product-detail";
 import { discountPercent } from "@/lib/store-product";
 import type { StoreReviewPage } from "@/types/store-catalog";
-import type { ProductDetail, ProductSummary } from "@/types/store-product";
+import { isInStock } from "@/lib/store-product";
+import type { ProductDetail, ProductListItem, ProductSummary } from "@/types/store-product";
+import { BoughtTogether } from "./bought-together";
 import { ProductDetailProvider } from "./product-detail-provider";
 import { ProductDetailsSection } from "./product-details-section";
 import { ProductGallery } from "./product-gallery";
@@ -19,9 +21,10 @@ type ProductDetailViewProps = {
   product: ProductDetail;
   reviews: StoreReviewPage;
   related: ProductSummary[];
+  boughtTogether: ProductListItem[];
 };
 
-export function ProductDetailView({ product, reviews, related }: ProductDetailViewProps) {
+export function ProductDetailView({ product, reviews, related, boughtTogether }: ProductDetailViewProps) {
   const snapshot = toProductSnapshot(product);
   const listHref = product.category ? categoryHref(product.category) : STORE_ROUTES.shop;
 
@@ -33,6 +36,9 @@ export function ProductDetailView({ product, reviews, related }: ProductDetailVi
           <ProductGallery images={product.images} discount={discountPercent(product)} tag={product.tag} backHref={listHref} />
           <ProductInfo product={product} />
         </div>
+        {boughtTogether.length > 0 && isInStock(snapshot) && (
+          <BoughtTogether product={snapshot} brand={product.brand?.name ?? null} items={boughtTogether} />
+        )}
         <ProductSectionNav reviewCount={reviews.reviewCount} />
         <div className="mt-[18px] grid grid-cols-1 gap-[18px] max-[900px]:gap-3">
           <ProductDetailsSection product={product} />

@@ -7,7 +7,7 @@ import { ProductDetailView } from "@/components/store/product-detail/product-det
 import { PRODUCT_RAIL_SIZE, PRODUCT_REVIEW_LIMIT } from "@/config/store-product-detail";
 import { productDescription, productMetadata } from "@/lib/product-metadata";
 import { productData } from "@/lib/structured-data";
-import { getStoreProduct, getStoreProducts } from "@/services/store-product.service";
+import { getStoreBoughtTogether, getStoreProduct, getStoreProducts } from "@/services/store-product.service";
 import { getProductReviews } from "@/services/store-review.service";
 
 export async function generateMetadata({ params }: PageProps<"/product/[slug]">): Promise<Metadata> {
@@ -19,11 +19,12 @@ async function ProductContent({ params }: PageProps<"/product/[slug]">) {
   const product = await getStoreProduct((await params).slug);
   if (!product) notFound();
 
-  const [reviews, related] = await Promise.all([
+  const [reviews, related, boughtTogether] = await Promise.all([
     getProductReviews(product.id, { limit: PRODUCT_REVIEW_LIMIT }),
     product.category
       ? getStoreProducts({ category: product.category.slug, limit: PRODUCT_RAIL_SIZE + 1 })
       : Promise.resolve([]),
+    getStoreBoughtTogether(product.id),
   ]);
 
   return (
@@ -33,6 +34,7 @@ async function ProductContent({ params }: PageProps<"/product/[slug]">) {
         product={product}
         reviews={reviews}
         related={related.filter((item) => item.id !== product.id).slice(0, PRODUCT_RAIL_SIZE)}
+        boughtTogether={boughtTogether}
       />
     </>
   );

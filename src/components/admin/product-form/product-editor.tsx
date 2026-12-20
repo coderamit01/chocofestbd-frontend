@@ -21,6 +21,7 @@ import type { Collection } from "@/types/collection";
 import type { ProductDetail, ProductFormFiles, ProductFormValues, ProductRef } from "@/types/product";
 import type { ProductStatus } from "@/types/status";
 import { ProductBasicSection } from "./product-basic-section";
+import { ProductBoughtTogetherSection } from "./product-bought-together-section";
 import { ProductInventorySection } from "./product-inventory-section";
 import { MAX_GALLERY_IMAGES, ProductMediaSection } from "./product-media-section";
 import { ProductPricingSection } from "./product-pricing-section";
@@ -53,6 +54,7 @@ const FIELD_LABELS: Record<string, string> = {
   description: "Description",
   metaTitle: "Meta title",
   metaDescription: "Meta description",
+  boughtTogetherIds: "Frequently bought together",
 };
 
 const EMPTY_FILES: ProductFormFiles = { image: null, gallery: [], metaImage: null };
@@ -67,7 +69,7 @@ const toValues = (product: ProductDetail | null): ProductFormValues => ({
   price: product ? String(Number(product.price)) : "",
   discountPrice: product?.discountPrice ? String(Number(product.discountPrice)) : "",
   costPrice: product?.costPrice ? String(Number(product.costPrice)) : "",
-  manageStock: product?.manageStock ?? true,
+  manageStock: product?.manageStock ?? false,
   stock: String(product?.stock ?? 0),
   lowStockThreshold: String(product?.lowStockThreshold ?? 5),
   stockStatus: product?.stockStatus ?? "IN_STOCK",
@@ -77,6 +79,8 @@ const toValues = (product: ProductDetail | null): ProductFormValues => ({
   brandId: product?.brand?.id ?? "",
   tagIds: product?.tags.map((tag) => tag.id) ?? [],
   collectionIds: product?.collections.map((item) => item.collectionId) ?? [],
+  boughtTogether: product?.boughtTogether.map((item) => item.related) ?? [],
+  boughtTogetherAuto: product?.boughtTogetherAuto ?? true,
   metaTitle: product?.metaTitle ?? "",
   metaDescription: product?.metaDescription ?? "",
   galleryOrder: product?.imageGallery.map((image) => image.id) ?? [],
@@ -276,7 +280,7 @@ export function ProductEditor({ product, categories, brands, tags: initialTags, 
             onRejected={(message) => toast.error("Some images weren’t added", { description: message })}
           />
           <ProductPricingSection values={values} set={set} errors={errors} canSetCost={canSetCost} />
-          <ProductInventorySection values={values} set={set} errors={errors} />
+          <ProductBoughtTogetherSection values={values} set={set} errors={errors} productId={product?.id ?? null} previewSlug={product?.status === "ACTIVE" ? product.slug : null} />
           <ProductSeoSection
             values={values}
             set={set}
@@ -290,6 +294,7 @@ export function ProductEditor({ product, categories, brands, tags: initialTags, 
 
         <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
           <ProductStatusCard values={values} set={set} errors={errors} />
+          <ProductInventorySection values={values} set={set} errors={errors} />
           <ProductOrganisationCard
             values={values}
             set={set}

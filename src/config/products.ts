@@ -37,3 +37,7 @@ export const productEditPath = (id: string) => `/admin/products/${id}`;
 
 /** The product’s public page on the store. Only published (ACTIVE) products have one. */
 export const storeProductPath = (slug: string) => `/product/${slug}`;
+
+export const BOUGHT_TOGETHER_LIMIT = 3;
+export const BOUGHT_TOGETHER_LOW_STOCK = 10;
+export const BOUGHT_TOGETHER_SEARCH_RESULTS = 6;

@@ -12,3 +12,9 @@ export const RECENTLY_VIEWED_STORAGE_KEY = "chocofest-recently-viewed";
 export const RECENTLY_VIEWED_LIMIT = 12;
 
 export const EMPTY_RECENTLY_VIEWED: RecentlyViewedState = { items: [] };
+
+export const BOUGHT_TOGETHER_COPY = {
+  title: "Frequently bought together",
+  description: "Customers who bought this often added these too. Untick anything you don’t want.",
+  note: "Delivered together in one parcel",
+};

@@ -51,6 +51,7 @@ export const ADMIN_NAV: NavSection[] = [
     showLabel: true,
     items: [
       { title: "Products", url: "/admin/products", icon: "products", roles: MANAGERS },
+      { title: "Add Product", url: "/admin/products/new", icon: "plus", roles: MANAGERS },
       { title: "Categories", url: "/admin/categories", icon: "categories", roles: MANAGERS },
       { title: "Shop by category", url: "/admin/shop-by-category", icon: "storefront", roles: MANAGERS },
       { title: "Brands", url: "/admin/brands", icon: "brands", roles: MANAGERS },

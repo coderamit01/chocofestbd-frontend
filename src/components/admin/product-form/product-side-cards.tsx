@@ -27,14 +27,15 @@ const STATUS_OPTIONS: { value: ProductStatus; label: string; hint: string }[] = 
 export function ProductStatusCard({ values, set }: SectionProps) {
   return (
     <FormCard title="Status" titleId="stl">
-      <div role="radiogroup" aria-labelledby="stl" className="flex flex-col gap-2.5">
+      <div role="radiogroup" aria-labelledby="stl" className="grid grid-cols-3 gap-2">
         {STATUS_OPTIONS.map((option) => {
           const on = values.status === option.value;
           return (
             <label
               key={option.value}
+              title={option.hint}
               className={cn(
-                "flex cursor-pointer items-start gap-3 rounded-[12px] p-3.5",
+                "flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[12px] px-2.5 text-sm whitespace-nowrap",
                 on ? "bg-brand-50 shadow-[inset_0_0_0_1.5px_var(--brand)]" : "bg-surface-2"
               )}
             >
@@ -43,12 +44,9 @@ export function ProductStatusCard({ values, set }: SectionProps) {
                 name="product-status"
                 checked={on}
                 onChange={() => set({ status: option.value })}
-                className="mt-0.75 size-4.5"
+                className="m-0 size-4 flex-none accent-brand"
               />
-              <span className="flex flex-col gap-1">
-                <span className="font-medium text-ink">{option.label}</span>
-                <span className="text-xs text-ink-3">{option.hint}</span>
-              </span>
+              <span className="font-medium text-ink">{option.label}</span>
             </label>
           );
         })}
@@ -229,7 +227,7 @@ export function ProductOrganisationCard({ values, set, errors, categories, brand
         </div>
 
         <ToggleSwitch
-          className="justify-between"
+          className="flex w-full justify-between"
           checked={values.isFeatured}
           onChange={(isFeatured) => set({ isFeatured })}
           label={

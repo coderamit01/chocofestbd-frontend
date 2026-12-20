@@ -48,3 +48,16 @@ export async function getStoreProduct(slug: string): Promise<ProductDetail | nul
   const category = product.category && (await getStoreCategory(product.category.slug));
   return toProductDetail(product, category?.parent ?? null);
 }
+
+export async function getStoreBoughtTogether(productId: string): Promise<ProductListItem[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(STORE_PRODUCTS_TAG);
+
+  try {
+    const { data } = await apiRequest<PublicProduct[]>(`/products/${encodeURIComponent(productId)}/bought-together`);
+    return (data ?? []).map(toProductListItem);
+  } catch {
+    return [];
+  }
+}
