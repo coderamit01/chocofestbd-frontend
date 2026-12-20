@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { FeaturedStarButton } from "@/components/admin/products/featured-star-button";
 import { productEditPath } from "@/config/products";
-import { productPrice, productRating, productStatus, productStock } from "@/lib/product-display";
+import { productDate, productPrice, productStatus, productStock } from "@/lib/product-display";
 import { tableStyles } from "@/lib/table-styles";
 import { cn } from "@/lib/utils";
 import type { AdminProduct } from "@/types/product";
@@ -43,7 +43,7 @@ export function ProductsTable({ products, selected, canTrash, canDelete, isPendi
             <th className={headClass}>Stock</th>
             <th className={headClass}>Status</th>
             <th className={cn(headClass, "text-right")}>Sold</th>
-            <th className={headClass}>Rating</th>
+            <th className={headClass}>Date</th>
             <th className={headClass}>Featured</th>
             <th className={cn(headClass, "text-right")}>
               Actions
@@ -56,6 +56,7 @@ export function ProductsTable({ products, selected, canTrash, canDelete, isPendi
             const price = productPrice(product);
             const stock = productStock(product);
             const status = productStatus(product);
+            const date = productDate(product);
             const cell = cn(tableStyles.cell, on && "bg-brand-50");
 
             return (
@@ -103,11 +104,11 @@ export function ProductsTable({ products, selected, canTrash, canDelete, isPendi
                 <td className={cn(cell, "text-right tabular-nums")} data-label="Sold">
                   {(product.soldCount ?? 0).toLocaleString("en-IN")}
                 </td>
-                <td className={cn(cell, "text-[13.5px] whitespace-nowrap")} data-label="Rating">
-                  <span className="text-[#f0a500]" aria-hidden="true">
-                    ★
-                  </span>{" "}
-                  {productRating(product)} <span className="text-ink-3">({product.reviewCount})</span>
+                <td className={cn(cell, "text-[13.5px] whitespace-nowrap")} data-label="Date">
+                  <span className="flex flex-col">
+                    <span className="text-ink-2">{date.label}</span>
+                    <span className="text-ink-3">{date.value}</span>
+                  </span>
                 </td>
                 <td className={cell} data-label="Featured">
                   <FeaturedStarButton

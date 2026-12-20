@@ -5,6 +5,7 @@ const dayKeyFormat = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE, yea
 const dateFormat = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, day: "numeric", month: "short", year: "numeric" });
 const dayMonthFormat = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, day: "numeric", month: "short" });
 const monthYearFormat = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, month: "short", year: "numeric" });
+const slashDateFormat = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" });
 const clockFormat = new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, hour: "numeric", minute: "2-digit" });
 const longDateFormat = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
@@ -14,6 +15,9 @@ export const dhakaLongDate = (value: string | number | Date) => {
 };
 
 export const dhakaDayKey = (value: string | number | Date) => dayKeyFormat.format(new Date(value));
+
+export const dhakaSlashDateTime = (value: string | number | Date) =>
+  `${slashDateFormat.format(new Date(value)).replaceAll("-", "/")} at ${clockFormat.format(new Date(value)).toLowerCase()}`;
 
 export const dhakaDate = (value: string | number | Date) => dateFormat.format(new Date(value));
 

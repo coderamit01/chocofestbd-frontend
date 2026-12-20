@@ -1,5 +1,6 @@
 import type { BadgeVariant } from "@/components/ui/badge";
 import { STATUS_BADGES } from "@/config/status-badges";
+import { dhakaSlashDateTime } from "@/lib/dhaka-time";
 import { formatTaka } from "@/lib/utils";
 import type { AdminProduct } from "@/types/product";
 
@@ -32,3 +33,8 @@ export const productRating = (product: AdminProduct) => {
   const rating = Number(product.averageRating);
   return rating > 0 ? rating.toFixed(1) : "—";
 };
+
+export const productDate = (product: AdminProduct) =>
+  product.status === "ACTIVE"
+    ? { label: "Published", value: dhakaSlashDateTime(product.createdAt) }
+    : { label: "Last modified", value: dhakaSlashDateTime(product.updatedAt) };

@@ -21,6 +21,8 @@ export type AdminProduct = {
   reviewCount: number;
   category: ProductRef | null;
   brand: ProductRef | null;
+  createdAt: string;
+  updatedAt: string;
   deletedAt?: string | null;
 };
 
