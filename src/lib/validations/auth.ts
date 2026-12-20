@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { PASSWORD_RULES } from "@/config/auth";
+import { CUSTOMER_PASSWORD_MIN } from "@/config/customer-auth";
 
 const emailSchema = z
   .string()
@@ -9,20 +9,17 @@ const emailSchema = z
   .pipe(z.email({ error: "Enter a valid email address." }));
 
 export const signUpSchema = z.object({
-  name: z.string().trim().min(2, { error: "Enter your full name." }),
+  name: z.string().trim().min(2, { error: "Enter your name." }),
   email: emailSchema,
   phone: z
     .string()
     .trim()
-    .regex(/^01[3-9]\d{8}$/, { error: "11 digits starting 013–019." })
-    .transform((value) => `+88${value}`),
+    .regex(/^(01[3-9]\d{8})?$/, { error: "Enter an 11-digit number starting with 01, or leave it empty." })
+    .transform((value) => (value ? `+88${value}` : undefined)),
   password: z
     .string()
-    .max(128, { error: "Password must be at most 128 characters." })
-    .refine((value) => PASSWORD_RULES.every((rule) => rule(value)), {
-      error: "Use 8+ characters with a number, a capital and a symbol.",
-    }),
-  terms: z.boolean().refine(Boolean, { error: "Please accept to continue." }),
+    .min(CUSTOMER_PASSWORD_MIN, { error: `Use ${CUSTOMER_PASSWORD_MIN} or more characters.` })
+    .max(128, { error: "Password must be at most 128 characters." }),
 });
 
 export type SignUpInput = z.input<typeof signUpSchema>;

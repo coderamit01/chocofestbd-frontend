@@ -5,7 +5,7 @@ import type { SessionUser } from "@/types/auth";
 export type SignUpPayload = {
   name: string;
   email: string;
-  phone: string;
+  phone?: string | undefined;
   password: string;
 };
 
