@@ -4,7 +4,7 @@ import { LISTING_PAGE_SIZE } from "@/config/store-listing";
 import { buildListing, listingProductQuery, parseListingState } from "@/lib/store-listing";
 import { itemListData } from "@/lib/structured-data";
 import { getStoreProductPage } from "@/services/store-product.service";
-import type { ListingLink, ListingScope, ListingSearchParams } from "@/types/store-listing";
+import type { ListingScope, ListingSearchParams } from "@/types/store-listing";
 import { ListingPage } from "./listing-page";
 
 type ListingLoaderProps = {
@@ -13,7 +13,6 @@ type ListingLoaderProps = {
   title: string;
   breadcrumbs: BreadcrumbItem[];
   description?: string | null;
-  related?: ListingLink[];
 };
 
 export async function ListingLoader({ scope, params, title, breadcrumbs, description }: ListingLoaderProps) {

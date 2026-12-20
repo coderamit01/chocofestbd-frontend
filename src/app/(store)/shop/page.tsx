@@ -4,6 +4,7 @@ import { ListingLoader } from "@/components/store/listing/listing-loader";
 import { ListingSkeleton } from "@/components/store/listing/listing-skeleton";
 import { LISTING_ALL_TITLE, LISTING_SEARCH_TITLE } from "@/config/store-listing";
 import { shopMetadata } from "@/lib/listing-metadata";
+import { categoryOptions } from "@/lib/category-tree";
 import { listingFacets, listingParam, listingParamList } from "@/lib/store-listing";
 import { getStoreBrands } from "@/services/store-brand.service";
 import { getStoreCategoryTree } from "@/services/store-category.service";
@@ -21,7 +22,7 @@ async function ShopListing({ searchParams }: ShopPageProps) {
   const [params, categories, brands] = await Promise.all([searchParams, getStoreCategoryTree(), getStoreBrands()]);
   const facets = listingFacets({
     categoryParam: "category",
-    categories,
+    categories: categoryOptions(categories),
     brands: brands.filter((brand) => brand.productCount > 0),
   });
   const selected = listingParamList(params.category);

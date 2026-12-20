@@ -20,8 +20,6 @@ export const SEO_HOME = {
   title: "Imported Chocolates, Coffee & Snacks in Bangladesh | ChocoFest BD",
   description:
     "Buy imported chocolates, coffee and snacks online in Bangladesh. Shop Lindt, Cadbury, KitKat, Amul and more at ChocoFest BD with cash on delivery.",
-  heading: "Original Imported Chocolates in Bangladesh",
-  intro: "Chocolates, coffee and snacks from the brands you love, with cash on delivery all over Bangladesh.",
 };
 
 export const SEO_PAGES = {

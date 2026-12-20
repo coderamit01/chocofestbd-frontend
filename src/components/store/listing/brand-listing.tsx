@@ -1,4 +1,3 @@
-import { brandRelatedLinks } from "@/lib/listing-related";
 import { listingFacets, listingIntro } from "@/lib/store-listing";
 import { getStoreCategoryTree } from "@/services/store-category.service";
 import type { StoreBrand } from "@/types/store-catalog";
@@ -12,7 +11,7 @@ type BrandListingProps = {
 };
 
 export async function BrandListing({ brand, path, params }: BrandListingProps) {
-  const [categories, related] = await Promise.all([getStoreCategoryTree(), brandRelatedLinks(brand)]);
+  const categories = await getStoreCategoryTree();
   const facets = listingFacets({ categoryParam: "category", categories });
 
   return (
@@ -21,7 +20,6 @@ export async function BrandListing({ brand, path, params }: BrandListingProps) {
       params={params}
       title={brand.name}
       description={listingIntro(brand)}
-      related={related}
       breadcrumbs={[{ label: "Home", href: "/" }, { label: brand.name }]}
     />
   );

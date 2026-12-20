@@ -1,9 +1,9 @@
 import type { ListingSortOption } from "@/types/store-listing";
 
 export const LISTING_PAGE_SIZE = 12;
+export const LISTING_OPTION_INDENT = 18;
 export const LISTING_MAX_PAGE = 500;
 export const LISTING_EAGER_IMAGES = 4;
-export const LISTING_RELATED_LIMIT = 8;
 export const LISTING_SEO_FILTER_PARAMS = ["q", "category", "filter", "brand", "stock", "min", "max", "sort", "view"];
 export const LISTING_PRICE_LIMIT = 4000;
 export const LISTING_PRICE_STEP = 50;
@@ -29,7 +29,6 @@ export const LISTING_FACET_TITLES = {
 
 export const LISTING_CHIP_ORDER = ["brand", "price", "category", "stock"] as const;
 
-export const LISTING_RELATED_TITLE = "Explore more";
 export const LISTING_ALL_TITLE = "All products";
 export const LISTING_SEARCH_TITLE = "Search results";
 export const LISTING_NOT_FOUND_TITLE = "Category not found";

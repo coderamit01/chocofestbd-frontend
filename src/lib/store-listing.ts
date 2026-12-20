@@ -30,7 +30,7 @@ import type {
 
 type ListingFacetInput = {
   categoryParam: "category" | "filter";
-  categories: Pick<ProductRef, "name" | "slug">[];
+  categories: (Pick<ProductRef, "name" | "slug"> & { depth?: number })[];
   brands?: Pick<ProductRef, "name" | "slug">[];
 };
 
@@ -60,8 +60,8 @@ export const listingIntro = ({ name, description }: { name: string; description:
 export const toggleValue = (values: string[], value: string) =>
   values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
 
-const toOptions = (items: Pick<ProductRef, "name" | "slug">[]): ListingOption[] =>
-  items.map((item) => ({ value: item.slug, label: item.name }));
+const toOptions = (items: (Pick<ProductRef, "name" | "slug"> & { depth?: number })[]): ListingOption[] =>
+  items.map((item) => ({ value: item.slug, label: item.name, depth: item.depth }));
 
 export function listingFacets({ categoryParam, categories, brands = [] }: ListingFacetInput): ListingFacet[] {
   const facets: ListingFacet[] = [

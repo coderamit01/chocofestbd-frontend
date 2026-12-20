@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { Breadcrumbs, type BreadcrumbItem } from "@/components/store/ui/breadcrumbs";
 import { PageContainer } from "@/components/store/ui/page-container";
 import type { ListingResult } from "@/types/store-listing";
@@ -11,12 +10,11 @@ import { MobileListingBar } from "./mobile-listing-bar";
 type ListingPageProps = {
   title: string;
   description?: string | null;
-  footer?: ReactNode;
   breadcrumbs: BreadcrumbItem[];
   result: ListingResult;
 };
 
-export function ListingPage({ title, description, breadcrumbs, result, footer }: ListingPageProps) {
+export function ListingPage({ title, description, breadcrumbs, result }: ListingPageProps) {
   const { filters, sorts, total } = result;
 
   return (
@@ -51,7 +49,6 @@ export function ListingPage({ title, description, breadcrumbs, result, footer }:
           />
         </section>
       </div>
-      {footer}
     </PageContainer>
   );
 }

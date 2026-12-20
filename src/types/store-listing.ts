@@ -16,6 +16,7 @@ export type ListingSortOption = {
 export type ListingOption = {
   value: string;
   label: string;
+  depth?: number;
 };
 
 export type ListingFacet = {
@@ -53,6 +54,7 @@ export type ListingLink = {
 
 export type ListingFacetOption = ListingLink & {
   value: string;
+  depth?: number;
   selected: boolean;
 };
 

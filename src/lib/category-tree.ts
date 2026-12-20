@@ -80,4 +80,12 @@ export const treeProductCount = ({ _count, children }: PublicCategoryNode): numb
 export const flattenTree = (nodes: PublicCategoryNode[]): PublicCategoryNode[] =>
   nodes.flatMap((node) => [node, ...flattenTree(node.children)]);
 
+export type CategoryOption = { name: string; slug: string; depth: number };
+
+export const categoryOptions = (nodes: PublicCategoryNode[], depth = 0): CategoryOption[] =>
+  nodes.flatMap(({ name, slug, children }) => [{ name, slug, depth }, ...categoryOptions(children, depth + 1)]);
+
+export const findTreeNode = (nodes: PublicCategoryNode[], slug: string): PublicCategoryNode | undefined =>
+  flattenTree(nodes).find((node) => node.slug === slug);
+
 export const categoriesWithProducts = (tree: PublicCategoryNode[]) => flattenTree(tree).filter((node) => treeProductCount(node) > 0);

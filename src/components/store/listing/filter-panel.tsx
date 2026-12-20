@@ -73,6 +73,7 @@ export function FilterPanel({ filters, variant }: FilterPanelProps) {
               <FilterOption
                 key={option.value}
                 label={option.label}
+                depth={option.depth}
                 selected={selected.includes(option.value)}
                 onToggle={() => toggle(group.key, option.value)}
                 variant={variant}
