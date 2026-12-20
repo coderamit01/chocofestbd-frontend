@@ -7,7 +7,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { cn } from "cn";
 import { CUSTOMER_AUTH_COPY } from "@/config/customer-auth";
 import { ApiError } from "@/lib/api-client";
-import { customerAuthStyles } from "@/lib/customer-auth-styles";
 import { passwordHint } from "@/lib/customer-auth";
 import { homeFor } from "@/lib/route-guard";
 import { signUpSchema, type SignUpInput, type SignUpValues } from "@/lib/validations/auth";

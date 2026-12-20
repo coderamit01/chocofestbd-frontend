@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CUSTOMER_AUTH_COPY, CUSTOMER_FORGOT_PATH } from "@/config/customer-auth";
+import { CUSTOMER_AUTH_COPY, CUSTOMER_FORGOT_PATH, GOOGLE_ERROR_FALLBACK, GOOGLE_ERROR_MESSAGES, GOOGLE_ERROR_PARAM } from "@/config/customer-auth";
 import { ApiError } from "@/lib/api-client";
 import { customerAuthStyles } from "@/lib/customer-auth-styles";
 import { portalRedirect } from "@/lib/route-guard";
@@ -32,6 +33,11 @@ export function CustomerLoginForm() {
     resolver: zodResolver(signInSchema),
     defaultValues: { email: "", password: "", rememberMe: true },
   });
+
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get(GOOGLE_ERROR_PARAM);
+    if (code) setError("root", { type: "google", message: GOOGLE_ERROR_MESSAGES[code] ?? GOOGLE_ERROR_FALLBACK });
+  }, [setError]);
 
   const onSubmit = async (values: SignInValues) => {
     try {

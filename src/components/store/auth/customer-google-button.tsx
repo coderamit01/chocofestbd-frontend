@@ -1,6 +1,9 @@
 "use client";
 
+import { useState } from "react";
+import { GOOGLE_UNAVAILABLE } from "@/config/customer-auth";
 import { authClient } from "@/lib/auth-client";
+import { portalRedirect } from "@/lib/route-guard";
 
 type CustomerGoogleButtonProps = {
   onError: (message: string) => void;
@@ -18,12 +21,21 @@ function GoogleMark() {
 }
 
 export function CustomerGoogleButton({ onError }: CustomerGoogleButtonProps) {
+  const [pending, setPending] = useState(false);
+
   const signInWithGoogle = async () => {
+    setPending(true);
+    const { origin, pathname, search } = window.location;
+    const callbackUrl = new URLSearchParams(search).get("callbackUrl");
     const { error } = await authClient.signIn.social({
       provider: "google",
-      callbackURL: new URL("/", window.location.origin).toString(),
+      callbackURL: new URL(portalRedirect("customer", callbackUrl, "CUSTOMER"), origin).toString(),
+      errorCallbackURL: new URL(`${pathname}${search}`, origin).toString(),
     });
-    if (error) onError(error.message ?? "Something went wrong. Please try again.");
+    if (error) {
+      setPending(false);
+      onError(error.status === 404 ? GOOGLE_UNAVAILABLE : (error.message ?? GOOGLE_UNAVAILABLE));
+    }
   };
 
   return (
@@ -34,7 +46,9 @@ export function CustomerGoogleButton({ onError }: CustomerGoogleButtonProps) {
       <button
         type="button"
         onClick={signInWithGoogle}
-        className="flex h-[50px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-[14px] border border-[#e6dcd4] bg-white font-sans text-[14.5px] leading-none font-medium text-[#221510] hover:border-[#cdbfb6]"
+        disabled={pending}
+        aria-busy={pending || undefined}
+        className="flex h-[50px] w-full cursor-pointer disabled:cursor-wait disabled:opacity-70 items-center justify-center gap-2.5 rounded-[14px] border border-[#e6dcd4] bg-white font-sans text-[14.5px] leading-none font-medium text-[#221510] hover:border-[#cdbfb6]"
       >
         <GoogleMark />
         Continue with Google
