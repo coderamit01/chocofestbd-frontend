@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { PAGE_META_DESCRIPTION_MAX, PAGE_TITLE_MAX, PAGES_PATH, pageEditPath, storePagePath } from "@/config/pages";
 import { STORE_SITE_URL } from "@/config/site";
+import { useFreshForm } from "@/hooks/use-fresh-form";
 import { hasBengali } from "@/lib/bengali";
 import { formStyles } from "@/lib/form-styles";
 import { htmlToText } from "@/lib/markdown";
@@ -40,7 +41,12 @@ type PageEditorProps = {
   savedLabel: string | null;
 };
 
-export function PageEditor({ page, canDelete, savedLabel }: PageEditorProps) {
+export function PageEditor(props: PageEditorProps) {
+  const { formKey, resetOnLeave } = useFreshForm();
+  return <PageEditorForm key={formKey} {...props} onCreated={resetOnLeave} />;
+}
+
+function PageEditorForm({ page, canDelete, savedLabel, onCreated }: PageEditorProps & { onCreated: () => void }) {
   const router = useRouter();
   const isNew = !page;
   const [baseline, setBaseline] = useState(() => toValues(page));
@@ -120,6 +126,7 @@ export function PageEditor({ page, canDelete, savedLabel }: PageEditorProps) {
       toast.success(isNew ? "Page created" : "Page saved", { description: next.title });
 
       if (isNew) {
+        onCreated();
         router.replace(pageId ? pageEditPath(pageId) : PAGES_PATH);
         return;
       }

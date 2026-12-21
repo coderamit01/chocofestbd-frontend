@@ -11,6 +11,7 @@ import { UnsavedChangesBar } from "@/components/shared/unsaved-changes-bar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { productEditPath } from "@/config/products";
+import { useFreshForm } from "@/hooks/use-fresh-form";
 import { richTextToHtml } from "@/lib/markdown";
 import { STATUS_BADGES } from "@/config/status-badges";
 import { ApiError } from "@/lib/api-client";
@@ -88,7 +89,12 @@ const toValues = (product: ProductDetail | null): ProductFormValues => ({
   removedGalleryIds: [],
 });
 
-export function ProductEditor({ product, categories, brands, tags: initialTags, collections, now, canSetCost, savedLabel }: ProductEditorProps) {
+export function ProductEditor(props: ProductEditorProps) {
+  const { formKey, resetOnLeave } = useFreshForm();
+  return <ProductEditorForm key={formKey} {...props} onCreated={resetOnLeave} />;
+}
+
+function ProductEditorForm({ product, categories, brands, tags: savedTags, collections, now, canSetCost, savedLabel, onCreated }: ProductEditorProps & { onCreated: () => void }) {
   const router = useRouter();
   const isNew = !product;
   const [baseline, setBaseline] = useState(() => toValues(product));
@@ -96,7 +102,9 @@ export function ProductEditor({ product, categories, brands, tags: initialTags, 
   const [files, setFiles] = useState<ProductFormFiles>(EMPTY_FILES);
   const [customSlug, setCustomSlug] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [tags, setTags] = useState(initialTags);
+  const [createdTags, setCreatedTags] = useState<ProductRef[]>([]);
+  const [editorKey, setEditorKey] = useState(0);
+  const tags = useMemo(() => [...savedTags, ...createdTags.filter((tag) => !savedTags.some((saved) => saved.id === tag.id))], [savedTags, createdTags]);
   const [isSaving, startSaving] = useTransition();
 
   const dirty = useMemo(
@@ -159,6 +167,7 @@ export function ProductEditor({ product, categories, brands, tags: initialTags, 
         toast.success(status === "ACTIVE" ? (product?.status === "ACTIVE" ? "Updated" : "Published") : "Saved", { description: next.name.trim() });
 
         if (isNew) {
+          onCreated();
           router.replace(productEditPath(productId));
           return;
         }
@@ -189,6 +198,7 @@ export function ProductEditor({ product, categories, brands, tags: initialTags, 
     setFiles(EMPTY_FILES);
     setCustomSlug(false);
     setErrors({});
+    setEditorKey((key) => key + 1);
   };
 
   const errorKeys = Object.keys(errors).filter((key) => errors[key]);
@@ -236,6 +246,7 @@ export function ProductEditor({ product, categories, brands, tags: initialTags, 
       <div className="flex flex-wrap items-start gap-6">
         <div className="flex min-w-0 flex-[2_1_600px] flex-col gap-6">
           <ProductBasicSection
+            key={editorKey}
             values={values}
             set={set}
             errors={errors}
@@ -302,7 +313,7 @@ export function ProductEditor({ product, categories, brands, tags: initialTags, 
             categories={categories}
             brands={brands}
             tags={tags}
-            onTagCreated={(tag) => setTags((current) => [...current, tag])}
+            onTagCreated={(tag) => setCreatedTags((current) => [...current, tag])}
           />
           <ProductCollectionsCard values={values} set={set} errors={errors} collections={collections} now={now} />
         </aside>
