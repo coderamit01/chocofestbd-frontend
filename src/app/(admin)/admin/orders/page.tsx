@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { KpiGridSkeleton } from "@/components/admin/dashboard/kpi-card";
+import { OrderSummaryCardsSkeleton } from "@/components/admin/orders/order-summary-cards";
 import { OrdersOverview } from "@/components/admin/orders/orders-overview";
 import { ListSkeleton } from "@/components/shared/list-skeleton";
 
@@ -21,7 +21,7 @@ export default function OrdersPage({ searchParams }: OrdersPageProps) {
     <Suspense
       fallback={
         <>
-          <KpiGridSkeleton />
+          <OrderSummaryCardsSkeleton />
           <ListSkeleton rows={10} />
         </>
       }

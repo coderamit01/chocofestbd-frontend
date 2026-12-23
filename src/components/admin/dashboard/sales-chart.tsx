@@ -72,16 +72,36 @@ export function SalesChart({ chart, grain, onGrainChange }: SalesChartProps) {
             <path d="M0 219H640" stroke="#e4dcd5" vectorEffect="non-scaling-stroke" />
             {area && <path d={area} fill="rgba(238,86,21,.08)" />}
             {line && (
-              <path d={line} fill="none" stroke={CHART_COLORS.revenue} strokeWidth={2.5} vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
+              <path
+                d={line}
+                fill="none"
+                stroke={CHART_COLORS.revenue}
+                strokeWidth={2.5}
+                vectorEffect="non-scaling-stroke"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
             )}
             {active !== null && (
-              <path d={`M${(step * active + step / 2).toFixed(1)} 0V220`} stroke="#221510" strokeOpacity=".25" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
+              <path
+                d={`M${(step * active + step / 2).toFixed(1)} 0V220`}
+                stroke="#221510"
+                strokeOpacity=".25"
+                strokeDasharray="4 4"
+                vectorEffect="non-scaling-stroke"
+              />
             )}
             {points.map((point, index) => (
               <rect key={point.date} x={step * index} y={0} width={step} height={HEIGHT} fill="transparent" onMouseEnter={() => setHover(index)} />
             ))}
           </svg>
-          <svg viewBox={`0 0 ${WIDTH} ${BAR_HEIGHT}`} preserveAspectRatio="none" role="img" aria-label="Orders per period" className="block h-15 w-full">
+          <svg
+            viewBox={`0 0 ${WIDTH} ${BAR_HEIGHT}`}
+            preserveAspectRatio="none"
+            role="img"
+            aria-label="Orders per period"
+            className="block h-15 w-full"
+          >
             {points.map((point, index) => {
               const barHeight = Math.max(3, (point.orders / maxOrders) * 56);
               return (

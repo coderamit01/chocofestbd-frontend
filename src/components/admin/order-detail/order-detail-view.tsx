@@ -10,6 +10,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { CANCELLABLE_STATUSES, invoicePath, ORDER_SOURCE_LABELS, ORDERS_PATH } from "@/config/orders";
 import { dhakaDateTime } from "@/lib/dhaka-time";
 import { paymentDisplay } from "@/lib/order-display";
+import type { CourierBookingData } from "@/types/courier";
 import type { OrderDetail } from "@/types/order";
 import { CancelOrderDialog, ChangeStatusDialog, RefundDialog, VerifyPaymentDialog, type OrderDialog } from "./order-dialogs";
 import { OrderActivityCard } from "./order-activity-card";
@@ -22,7 +23,9 @@ import { OrderProgressCard } from "./order-progress-card";
 
 const COLUMN = "flex min-w-0 flex-col gap-6 max-[900px]:gap-4";
 
-export function OrderDetailView({ order, now }: { order: OrderDetail; now: number }) {
+type OrderDetailViewProps = { order: OrderDetail; now: number; courierBooking: CourierBookingData | null };
+
+export function OrderDetailView({ order, now, courierBooking }: OrderDetailViewProps) {
   const [dialog, setDialog] = useState<OrderDialog | null>(null);
   const close = () => setDialog(null);
 
@@ -52,7 +55,8 @@ export function OrderDetailView({ order, now }: { order: OrderDetail; now: numbe
             <StatusBadge kind="order" status={order.status} />
           </div>
           <p className="text-[12.5px] text-ink-3">
-            {dhakaDateTime(order.createdAt)} · Invoice {order.invoiceNumber} · {order.sourceName ? `via ${order.sourceName}` : ORDER_SOURCE_LABELS[order.source]}
+            {dhakaDateTime(order.createdAt)} · Invoice {order.invoiceNumber} ·{" "}
+            {order.sourceName ? `via ${order.sourceName}` : ORDER_SOURCE_LABELS[order.source]}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
@@ -98,7 +102,7 @@ export function OrderDetailView({ order, now }: { order: OrderDetail; now: numbe
         <aside className={COLUMN}>
           <OrderCustomerCard order={order} />
           <OrderDeliveryCard order={order} />
-          <OrderCourierCard order={order} now={now} />
+          <OrderCourierCard order={order} now={now} booking={courierBooking} />
           <OrderPaymentCard
             order={order}
             canVerify={canVerify}

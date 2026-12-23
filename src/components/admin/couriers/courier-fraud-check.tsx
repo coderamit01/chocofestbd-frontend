@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, use } from "react";
 import { Icon } from "@/components/shared/icon";
 import { plural } from "@/lib/order-display";
 import { cn } from "@/lib/utils";
-import { CourierClient } from "@/services/courier.client";
 import type { CourierFraudCheck as FraudCheck } from "@/types/courier";
 
 const toneOf = (rate: number) => {
@@ -15,22 +14,18 @@ const toneOf = (rate: number) => {
 
 const reportsText = (reports: number) => (reports ? plural(reports, "merchant report") : "No merchant reports");
 
-export function CourierFraudCheck({ orderId }: { orderId: string }) {
-  const [check, setCheck] = useState<FraudCheck | null>(null);
-  const [failed, setFailed] = useState(false);
+export function CourierFraudCheck({ check }: { check: Promise<FraudCheck | null> }) {
+  return (
+    <Suspense fallback={<span aria-busy="true" className="skel h-[86px] rounded-[12px]" />}>
+      <FraudCheckResult check={check} />
+    </Suspense>
+  );
+}
 
-  useEffect(() => {
-    let active = true;
-    CourierClient.fraudCheck(orderId)
-      .then(({ data }) => active && (data ? setCheck(data) : setFailed(true)))
-      .catch(() => active && setFailed(true));
-    return () => {
-      active = false;
-    };
-  }, [orderId]);
+function FraudCheckResult({ check: pending }: { check: Promise<FraudCheck | null> }) {
+  const check = use(pending);
 
-  if (failed) return <p className="m-0 text-xs text-ink-3">Couldn’t load the Steadfast fraud check for this phone number.</p>;
-  if (!check) return <span aria-busy="true" className="skel h-[86px] rounded-[12px]" />;
+  if (!check) return <p className="m-0 text-xs text-ink-3">Couldn’t load the Steadfast fraud check for this phone number.</p>;
 
   const { successRate, delivered, returned, reports } = check;
   const tone = successRate === null ? null : toneOf(successRate);

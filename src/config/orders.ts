@@ -1,6 +1,6 @@
 import type { IconName } from "@/components/shared/icon";
 import type { UserRole } from "@/types/auth";
-import type { CheckoutPaymentMethod, OrderCouponFilter, OrderDateFilter, OrderTab, PaymentMethod } from "@/types/order";
+import type { CheckoutPaymentMethod, OrderCouponFilter, OrderDateFilter, OrderGroup, OrderTab, PaymentMethod } from "@/types/order";
 import type { OrderStatus, PaymentStatus } from "@/types/status";
 
 export const ORDER_ROLES: UserRole[] = ["SUPER_ADMIN", "ADMIN", "MANAGER", "ORDER_HANDLER"];
@@ -14,16 +14,7 @@ export const parcelLabelPath = (orderId: string) => `${ORDERS_PATH}/${orderId}/l
 export const bulkInvoicePath = (orderIds: string[]) => `${ORDERS_PATH}/invoices?ids=${orderIds.join(",")}`;
 export const customerPath = (userId: string) => `/admin/customers/${userId}`;
 
-export const ORDER_STATUSES: OrderStatus[] = [
-  "PENDING",
-  "CONFIRMED",
-  "PROCESSING",
-  "PACKED",
-  "SHIPPED",
-  "DELIVERED",
-  "RETURNED",
-  "CANCELLED",
-];
+export const ORDER_STATUSES: OrderStatus[] = ["PENDING", "CONFIRMED", "PROCESSING", "PACKED", "SHIPPED", "DELIVERED", "RETURNED", "CANCELLED"];
 
 export const ORDER_TABS: OrderTab[] = ["ALL", ...ORDER_STATUSES];
 
@@ -31,8 +22,10 @@ export const CLOSED_STATUSES: OrderStatus[] = ["RETURNED", "CANCELLED"];
 
 export const CANCELLABLE_STATUSES: OrderStatus[] = ["PENDING", "CONFIRMED", "PROCESSING", "PACKED"];
 
-export const ORDER_PAGE_SIZES = [5, 10, 20];
-export const DEFAULT_ORDER_PAGE_SIZE = 10;
+export const ORDER_GROUPS: OrderGroup[] = ["today", "confirm", "ship", "courier", "unpaid", "lost"];
+
+export const ORDER_PAGE_SIZES = [5, 10, 20, 30, 50];
+export const DEFAULT_ORDER_PAGE_SIZE = 30;
 export const EXPORT_PAGE_SIZE = 100;
 export const EXPORT_MAX_PAGES = 50;
 
@@ -61,13 +54,7 @@ export const ORDER_COUPON_FILTERS: { value: OrderCouponFilter; label: string; ch
   { value: "no", label: "No coupon", chip: "None" },
 ];
 
-export const CANCEL_REASONS = [
-  "Customer requested",
-  "Customer unreachable",
-  "Payment not received",
-  "Out of stock",
-  "Suspected fake order",
-];
+export const CANCEL_REASONS = ["Customer requested", "Customer unreachable", "Payment not received", "Out of stock", "Suspected fake order"];
 
 export const DEFAULT_CANCEL_REASON = "Cancelled by staff";
 

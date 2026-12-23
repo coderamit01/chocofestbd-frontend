@@ -88,6 +88,13 @@ export type CourierFraudCheck = {
   reports: number | null;
 };
 
+export type CourierOptionsResult = { options: CourierSendOptions; error: null } | { options: null; error: string };
+
+export type CourierBookingData = {
+  options: Promise<CourierOptionsResult>;
+  fraudCheck: Promise<CourierFraudCheck | null>;
+};
+
 export type CourierEvent = { id: string; courier: Courier; status: string; message: string | null; createdAt: string };
 
 /** Parcel details on an order */

@@ -1,7 +1,11 @@
 import type { UserRole } from "@/types/auth";
 import type { ProductCounts, ProductSort, ProductStockFilter, ProductTab } from "@/types/product";
 
-export const PRODUCT_TABS: { value: ProductTab; label: string; countKey: keyof ProductCounts }[] = [
+export const PRODUCT_TABS: {
+  value: ProductTab;
+  label: string;
+  countKey: keyof ProductCounts;
+}[] = [
   { value: "all", label: "All", countKey: "all" },
   { value: "active", label: "Active", countKey: "active" },
   { value: "draft", label: "Draft", countKey: "draft" },
@@ -19,7 +23,10 @@ export const PRODUCT_SORTS: { value: ProductSort; label: string }[] = [
   { value: "stock_low", label: "Stock: lowest" },
 ];
 
-export const PRODUCT_STOCK_FILTERS: { value: ProductStockFilter; label: string }[] = [
+export const PRODUCT_STOCK_FILTERS: {
+  value: ProductStockFilter;
+  label: string;
+}[] = [
   { value: "in", label: "In stock" },
   { value: "low", label: "Low stock" },
   { value: "out", label: "Out of stock" },
@@ -32,6 +39,7 @@ export const PRODUCT_TRASH_ROLES: UserRole[] = ["SUPER_ADMIN", "ADMIN"];
 export const PRODUCT_DELETE_ROLES: UserRole[] = ["SUPER_ADMIN", "ADMIN"];
 export const PRODUCT_ROLES: UserRole[] = ["SUPER_ADMIN", "ADMIN", "MANAGER"];
 
+export const PRODUCTS_PATH = "/admin/products";
 export const PRODUCT_FORM_PATH = "/admin/products/new";
 export const productEditPath = (id: string) => `/admin/products/${id}`;
 

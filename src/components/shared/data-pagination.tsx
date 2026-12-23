@@ -9,6 +9,7 @@ type DataPaginationProps = {
   pathname: string;
   query?: Record<string, string | undefined>;
   pageSizeControl?: ReactNode;
+  summary?: boolean;
 };
 
 type PageItem = number | `ellipsis-${number}`;
@@ -25,8 +26,23 @@ function getPageItems(current: number, total: number): PageItem[] {
   );
 }
 
-export function DataPagination({ meta, pathname, query = {}, pageSizeControl }: DataPaginationProps) {
-  const { page, limit, total, totalPages } = meta;
+export function PaginationSummary({ meta, pageSizeControl }: { meta: PaginationMeta; pageSizeControl?: ReactNode }) {
+  const { page, limit, total } = meta;
+  const from = (page - 1) * limit + 1;
+  const to = Math.min(page * limit, total);
+
+  return (
+    <span className="flex items-center gap-2.5 text-sm text-ink-3">
+      Showing {pageSizeControl}
+      <span>
+        {from}–{to} of {total}
+      </span>
+    </span>
+  );
+}
+
+export function DataPagination({ meta, pathname, query = {}, pageSizeControl, summary = true }: DataPaginationProps) {
+  const { page, total, totalPages } = meta;
 
   if (total === 0) return null;
 
@@ -41,8 +57,6 @@ export function DataPagination({ meta, pathname, query = {}, pageSizeControl }: 
     return search ? `${pathname}?${search}` : pathname;
   };
 
-  const from = (page - 1) * limit + 1;
-  const to = Math.min(page * limit, total);
   const pageClass = (on: boolean) =>
     cn(
       "inline-flex h-[38px] min-w-[38px] items-center justify-center rounded-[10px] border px-2.5 text-sm leading-none font-medium tabular-nums transition-colors",
@@ -51,13 +65,8 @@ export function DataPagination({ meta, pathname, query = {}, pageSizeControl }: 
   const disabledClass = cn(pageClass(false), "cursor-default text-ink-4 hover:bg-surface hover:text-ink-4");
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-ink-3">
-      <span className="flex items-center gap-2.5">
-        Showing {pageSizeControl}
-        <span>
-          {from}–{to} of {total}
-        </span>
-      </span>
+    <div className={cn("flex flex-wrap items-center gap-3 text-sm text-ink-3", summary ? "justify-between" : "justify-end")}>
+      {summary && <PaginationSummary meta={meta} pageSizeControl={pageSizeControl} />}
 
       <nav aria-label="Pagination" className="flex gap-2">
         {page > 1 ? (

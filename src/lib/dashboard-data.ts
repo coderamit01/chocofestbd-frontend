@@ -8,15 +8,29 @@ export async function loadDashboard(query: DashboardQuery): Promise<{ data: Dash
     const now = Date.now();
     const period = resolveDashboardPeriod(query, now);
     const window = { from: period.from, to: period.to };
-    const [summary, chart, overview] = await Promise.all([
+    const [summary, chart, overview, traffic] = await Promise.all([
       DashboardService.getSummary(window),
       DashboardService.getSalesChart(period.chart),
       DashboardService.getOverview(window),
+      DashboardService.getTraffic(window).catch(() => null),
     ]);
 
     if (!summary.data || !chart.data || !overview.data) throw new Error("Missing dashboard data");
 
-    return { data: { period, summary: summary.data, chart: chart.data, overview: overview.data, now }, error: null };
+    return {
+      data: {
+        period,
+        summary: summary.data,
+        chart: chart.data,
+        overview: overview.data,
+        traffic: traffic?.data ?? {
+          connected: true,
+          error: "Couldn’t load store traffic.",
+        },
+        now,
+      },
+      error: null,
+    };
   } catch (error) {
     return {
       data: null,

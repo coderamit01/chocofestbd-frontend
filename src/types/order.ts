@@ -29,7 +29,10 @@ export type OrdersQuery = {
   zone?: string;
   district?: string;
   coupon?: OrderCouponFilter;
+  group?: OrderGroup;
 };
+
+export type OrderGroup = "today" | "confirm" | "ship" | "courier" | "unpaid" | "lost";
 
 export type OrderListItem = {
   id: string;
@@ -63,10 +66,12 @@ export type OrderCounts = Record<OrderStatus | "ALL", number>;
 export type OrderMetric = { value: number; change: number | null };
 
 export type OrderSummary = {
-  total: OrderMetric;
-  pending: OrderMetric;
-  shipped: OrderMetric;
-  delivered: OrderMetric;
+  today: { orders: number; sales: number };
+  confirm: { orders: number; value: number };
+  ship: { orders: number; packed: number };
+  courier: { orders: number; value: number };
+  unpaid: { orders: number; value: number };
+  lost: { orders: number; share: number };
 };
 
 export type OrderFilterOptions = {

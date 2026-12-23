@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense, use } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/shared/icon";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import { useCourierBooking } from "@/hooks/use-courier-booking";
 import { formStyles } from "@/lib/form-styles";
 import { fullAddress, isBangla, methodLabel, money } from "@/lib/order-display";
 import { cn, formatPhone } from "@/lib/utils";
+import type { CourierBookingData, CourierSendOptions } from "@/types/courier";
 import type { OrderDetail } from "@/types/order";
 import { KeyValues } from "../order-detail/detail-card";
 import { CourierChargeSummary } from "./courier-charge-summary";
@@ -69,12 +71,29 @@ const bookingHint = (sendable: boolean, isPathao: boolean, sandbox: boolean) => 
   return "Creates the order in your Pathao merchant account. Pathao picks up from the store above.";
 };
 
-export function CourierBookingForm({ order }: { order: OrderDetail }) {
-  const booking = useCourierBooking(order.id, order.customerNote);
-  const { options, form, update, cod, codInvalid, noteTooLong, noteMax } = booking;
+type CourierBookingFormProps = { order: OrderDetail; booking: CourierBookingData };
 
-  if (booking.loadError) return <p className="m-0 text-sm text-danger">{booking.loadError}</p>;
-  if (!options || !form) return <BookingSkeleton />;
+export function CourierBookingForm(props: CourierBookingFormProps) {
+  return (
+    <Suspense fallback={<BookingSkeleton />}>
+      <BookingOptions {...props} />
+    </Suspense>
+  );
+}
+
+function BookingOptions({ order, booking }: CourierBookingFormProps) {
+  const { options, error } = use(booking.options);
+
+  if (!options) return <p className="m-0 text-sm text-danger">{error}</p>;
+  return <BookingForm order={order} options={options} fraudCheck={booking.fraudCheck} />;
+}
+
+type BookingFormProps = { order: OrderDetail; options: CourierSendOptions; fraudCheck: CourierBookingData["fraudCheck"] };
+
+function BookingForm({ order, options, fraudCheck }: BookingFormProps) {
+  const booking = useCourierBooking(order.id, order.customerNote, options);
+  const { form, update, cod, codInvalid, noteTooLong, noteMax } = booking;
+
   if (!form.courier) return <CouriersOff />;
 
   const isPathao = form.courier === "PATHAO";
@@ -84,7 +103,7 @@ export function CourierBookingForm({ order }: { order: OrderDetail }) {
   return (
     <div className="flex flex-col gap-4">
       <CourierPicker value={form.courier} enabled={options.enabled} onChange={(courier) => update({ courier })} />
-      {options.enabled.STEADFAST && <CourierFraudCheck orderId={order.id} />}
+      {options.enabled.STEADFAST && <CourierFraudCheck check={fraudCheck} />}
       <RecipientSummary order={order} />
 
       {isPathao && options.pathao?.error && <p className="m-0 text-[12.5px] text-danger">{options.pathao.error}</p>}

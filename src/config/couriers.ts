@@ -1,5 +1,6 @@
 import type { BadgeVariant } from "@/components/ui/badge";
 import type { Courier, OrderCourierInfo } from "@/types/courier";
+import type { OrderDetail } from "@/types/order";
 import type { OrderStatus } from "@/types/status";
 
 export const COURIERS: { value: Courier; name: string; short: string; color: string }[] = [
@@ -11,6 +12,9 @@ export const COURIER_NAMES: Record<Courier, string> = { PATHAO: "Pathao", STEADF
 
 /** Orders can go to a courier once confirmed, and before they ship */
 export const COURIER_SENDABLE_STATUSES: OrderStatus[] = ["CONFIRMED", "PROCESSING", "PACKED"];
+
+export const canBookCourier = (order: Pick<OrderDetail, "courier" | "status">) =>
+  !order.courier && (order.status === "PENDING" || COURIER_SENDABLE_STATUSES.includes(order.status));
 
 export const PATHAO_WEIGHT = { min: 0.5, max: 10, step: 0.5 };
 
@@ -40,7 +44,12 @@ export const COURIER_STEPS: Record<Courier, CourierStep[]> = {
       variant: "processing",
       statuses: ["delivered approval pending", "partial delivered approval pending"],
     },
-    { label: "Delivered", note: "Delivered and confirmed. COD is now owed to you.", variant: "success", statuses: ["delivered", "partial delivered"] },
+    {
+      label: "Delivered",
+      note: "Delivered and confirmed. COD is now owed to you.",
+      variant: "success",
+      statuses: ["delivered", "partial delivered"],
+    },
   ],
   PATHAO: [
     {

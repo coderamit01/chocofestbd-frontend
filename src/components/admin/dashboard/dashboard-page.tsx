@@ -27,9 +27,11 @@ export async function DashboardPage({ params }: { params: Record<string, string 
   const name = currentUser.name.trim().split(/\s+/)[0] || currentUser.name;
 
   return (
-    <div className="flex flex-col gap-6 max-[900px]:gap-4">
-      <DashboardGreeting name={name} date={dhakaLongDate(data.now)} />
-      <DashboardView key={`${data.period.from}-${data.period.to}`} data={data} query={query} />
-    </div>
+    <DashboardView
+      key={`${data.period.from}-${data.period.to}`}
+      data={data}
+      query={query}
+      greeting={<DashboardGreeting name={name} date={dhakaLongDate(data.now)} />}
+    />
   );
 }

@@ -26,8 +26,14 @@ export function AwaitingVerificationCard({ pending }: { pending: DashboardOvervi
         toast.error(approve ? "Couldn’t verify payment" : "Couldn’t reject payment", { description: result.message });
         return;
       }
-      if (approve) toast.success("Payment verified", { description: `${payment.orderNumber} marked as paid` });
-      else toast.error("Payment rejected", { description: "Customer asked to resubmit" });
+      if (approve)
+        toast.success("Payment verified", {
+          description: `${payment.orderNumber} marked as paid`,
+        });
+      else
+        toast.error("Payment rejected", {
+          description: "Customer asked to resubmit",
+        });
     });
   };
 

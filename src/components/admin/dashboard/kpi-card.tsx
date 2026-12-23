@@ -35,7 +35,7 @@ export function Tile({ icon, tone, className }: { icon: IconName; tone: TileTone
   );
 }
 
-function Delta({ change, invert }: { change: number; invert?: boolean }) {
+export function Delta({ change, invert }: { change: number; invert?: boolean }) {
   const good = invert ? change < 0 : change > 0;
   const bad = invert ? change > 0 : change < 0;
 
@@ -65,7 +65,9 @@ export function KpiCard({ kpi }: { kpi: Kpi }) {
         <span className="min-w-0 text-[14.5px] text-ink-2 max-[560px]:text-[12.5px] max-[560px]:leading-tight">{kpi.label}</span>
       </div>
       <div className="flex items-end justify-between gap-2 max-[560px]:flex-col max-[560px]:items-start">
-        <span className="font-heading text-[30px] leading-[1.1] font-semibold tracking-[-0.02em] tabular-nums max-[560px]:text-[20px]">{kpi.value}</span>
+        <span className="font-heading text-[30px] leading-[1.1] font-semibold tracking-[-0.02em] tabular-nums max-[560px]:text-[20px]">
+          {kpi.value}
+        </span>
         {hasDelta && (
           <span className="flex flex-col items-end gap-1 max-[560px]:flex-row max-[560px]:items-center max-[560px]:gap-1.5">
             <Delta change={kpi.change!} invert={kpi.invert} />

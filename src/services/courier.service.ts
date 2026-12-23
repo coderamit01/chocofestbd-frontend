@@ -3,6 +3,8 @@ import type {
   AdminOrderCourierInfo,
   BulkCourierResult,
   Courier,
+  CourierFraudCheck,
+  CourierSendOptions,
   CourierSettings,
   CourierSettingsPayload,
   PathaoStore,
@@ -17,6 +19,10 @@ export const CourierService = {
 
   test: (courier: Courier) =>
     serverApiRequest<{ message: string; stores?: PathaoStore[]; balance?: number }>(`/couriers/settings/${courier}/test`, { method: "POST" }),
+
+  getSendOptions: (orderId: string) => serverApiRequest<CourierSendOptions>(`/couriers/orders/${orderId}/options`),
+
+  getFraudCheck: (orderId: string) => serverApiRequest<CourierFraudCheck>(`/couriers/orders/${orderId}/fraud-check`),
 
   send: (orderId: string, payload: SendToCourierPayload) =>
     serverApiRequest<AdminOrderCourierInfo>(`/couriers/orders/${orderId}/send`, { method: "POST", body: JSON.stringify(payload) }),

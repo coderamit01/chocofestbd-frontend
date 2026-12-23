@@ -11,7 +11,11 @@ export const ROLE_LANDING: Partial<Record<UserRole, string>> = {
 
 export const DASHBOARD_TIME_ZONE = "Asia/Dhaka";
 
-export const DASHBOARD_RANGES: { value: DashboardRange; label: string; note: string }[] = [
+export const DASHBOARD_RANGES: {
+  value: DashboardRange;
+  label: string;
+  note: string;
+}[] = [
   { value: "today", label: "Today", note: "from yesterday" },
   { value: "yesterday", label: "Yesterday", note: "from the day before" },
   { value: "7d", label: "7 days", note: "from last week" },
@@ -60,3 +64,14 @@ export const PRODUCT_TINTS: [string, string][] = [
 
 export const REVIEWS_PATH = "/admin/reviews";
 export const COUPONS_PATH = "/admin/coupons";
+
+export const CATEGORY_SWATCHES = {
+  list: ["#3d1104", "#ee5615", "#8a4a2b", "#f2b27f", "#b98a72"],
+  others: "#ddd3cb",
+};
+
+export const COURIER_LABELS: Record<"PATHAO" | "STEADFAST" | "OWN", string> = {
+  PATHAO: "Pathao",
+  STEADFAST: "Steadfast",
+  OWN: "Own delivery",
+};

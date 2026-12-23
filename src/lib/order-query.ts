@@ -1,6 +1,15 @@
-import { DEFAULT_ORDER_PAGE_SIZE, ORDER_COUPON_FILTERS, ORDER_DATE_FILTERS, ORDER_PAGE_SIZES, ORDER_TABS, PAYMENT_METHOD_FILTERS, PAYMENT_STATUS_FILTERS } from "@/config/orders";
+import {
+  DEFAULT_ORDER_PAGE_SIZE,
+  ORDER_COUPON_FILTERS,
+  ORDER_DATE_FILTERS,
+  ORDER_GROUPS,
+  ORDER_PAGE_SIZES,
+  ORDER_TABS,
+  PAYMENT_METHOD_FILTERS,
+  PAYMENT_STATUS_FILTERS,
+} from "@/config/orders";
 import { dhakaDayKey, shiftDayKey } from "@/lib/dhaka-time";
-import type { OrderCouponFilter, OrderDateFilter, OrdersQuery, OrderTab, PaymentMethod } from "@/types/order";
+import type { OrderCouponFilter, OrderDateFilter, OrderGroup, OrdersQuery, OrderTab, PaymentMethod } from "@/types/order";
 import type { PaymentStatus } from "@/types/status";
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -24,10 +33,17 @@ export function parseOrdersQuery(searchParams: SearchParams): OrdersQuery {
     search: firstParam(searchParams.search),
     method: oneOf<PaymentMethod>(firstParam(searchParams.method), PAYMENT_METHOD_FILTERS),
     pay: oneOf<PaymentStatus>(firstParam(searchParams.pay), PAYMENT_STATUS_FILTERS),
-    date: oneOf<OrderDateFilter>(firstParam(searchParams.date), ORDER_DATE_FILTERS.map((option) => option.value)),
+    date: oneOf<OrderDateFilter>(
+      firstParam(searchParams.date),
+      ORDER_DATE_FILTERS.map((option) => option.value)
+    ),
     zone: firstParam(searchParams.zone),
     district: firstParam(searchParams.district),
-    coupon: oneOf<OrderCouponFilter>(firstParam(searchParams.coupon), ORDER_COUPON_FILTERS.map((option) => option.value)),
+    coupon: oneOf<OrderCouponFilter>(
+      firstParam(searchParams.coupon),
+      ORDER_COUPON_FILTERS.map((option) => option.value)
+    ),
+    group: oneOf<OrderGroup>(firstParam(searchParams.group), ORDER_GROUPS),
   };
 }
 
@@ -45,6 +61,7 @@ export function ordersQueryParams(query: Partial<OrdersQuery>): Record<string, s
   if (query.zone) params.zone = query.zone;
   if (query.district) params.district = query.district;
   if (query.coupon) params.coupon = query.coupon;
+  if (query.group) params.group = query.group;
   return params;
 }
 
@@ -73,8 +90,9 @@ export function orderListParams(query: OrdersQuery, now: number, page = query.pa
   params.set("limit", String(limit));
   params.set("sort", SORTS[query.sort][query.dir]);
   if (query.tab !== "ALL") params.set("status", query.tab);
+  if (query.group) params.set("group", query.group);
   return params;
 }
 
 export const hasOrderFilters = (query: OrdersQuery) =>
-  !!(query.search || query.method || query.pay || query.date || query.zone || query.district || query.coupon || query.tab !== "ALL");
+  !!(query.search || query.method || query.pay || query.date || query.zone || query.district || query.coupon || query.group || query.tab !== "ALL");

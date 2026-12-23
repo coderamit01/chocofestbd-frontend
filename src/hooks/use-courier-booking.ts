@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { sendToCourierAction } from "@/actions/courier.actions";
 import { COURIER_NAMES, COURIER_NOTE_MAX, COURIERS, PATHAO_WEIGHT } from "@/config/couriers";
 import { usePathaoLocations } from "@/hooks/use-pathao-locations";
 import { usePathaoQuote } from "@/hooks/use-pathao-quote";
-import { CourierClient } from "@/services/courier.client";
 import type { Courier, CourierSendOptions, PathaoDeliveryType, PathaoItemType } from "@/types/courier";
 
 export type CourierForm = {
@@ -44,42 +43,26 @@ const initialForm = (options: CourierSendOptions, note: string): CourierForm => 
   };
 };
 
-export function useCourierBooking(orderId: string, customerNote: string | null) {
-  const [options, setOptions] = useState<CourierSendOptions | null>(null);
-  const [loadError, setLoadError] = useState("");
-  const [form, setForm] = useState<CourierForm | null>(null);
+export function useCourierBooking(orderId: string, customerNote: string | null, options: CourierSendOptions) {
+  const [form, setForm] = useState<CourierForm>(() => initialForm(options, customerNote ?? ""));
   const [isSending, startSending] = useTransition();
 
-  useEffect(() => {
-    let active = true;
-    CourierClient.sendOptions(orderId)
-      .then(({ data }) => {
-        if (!active || !data) return;
-        setOptions(data);
-        setForm(initialForm(data, customerNote ?? ""));
-      })
-      .catch((error: unknown) => active && setLoadError(error instanceof Error ? error.message : "Couldn’t load courier options"));
-    return () => {
-      active = false;
-    };
-  }, [orderId, customerNote]);
+  const isPathao = form.courier === "PATHAO";
+  const locations = usePathaoLocations(isPathao, form.cityId, form.zoneId);
 
-  const isPathao = form?.courier === "PATHAO";
-  const locations = usePathaoLocations(isPathao, form?.cityId ?? "", form?.zoneId ?? "");
+  const weight = Number(form.weight);
+  const quantity = Number(form.quantity);
+  const cod = Number(form.cod);
+  const noteMax = COURIER_NOTE_MAX[form.courier ?? "STEADFAST"];
 
-  const weight = Number(form?.weight);
-  const quantity = Number(form?.quantity);
-  const cod = Number(form?.cod);
-  const noteMax = COURIER_NOTE_MAX[form?.courier ?? "STEADFAST"];
-
-  const codInvalid = !form || form.cod.trim() === "" || !Number.isFinite(cod) || cod < 0;
+  const codInvalid = form.cod.trim() === "" || !Number.isFinite(cod) || cod < 0;
   const weightInvalid = isPathao && !(weight >= PATHAO_WEIGHT.min && weight <= PATHAO_WEIGHT.max);
   const quantityInvalid = isPathao && !(Number.isInteger(quantity) && quantity >= 1);
-  const noteTooLong = !!form && form.note.length > noteMax;
+  const noteTooLong = form.note.length > noteMax;
   const locationMissing = isPathao && !(form.storeId && form.cityId && form.zoneId);
 
   const parcel =
-    form && isPathao && !locationMissing && !weightInvalid
+    isPathao && !locationMissing && !weightInvalid
       ? {
           storeId: Number(form.storeId),
           cityId: Number(form.cityId),
@@ -93,16 +76,15 @@ export function useCourierBooking(orderId: string, customerNote: string | null) 
 
   const update = (patch: Partial<CourierForm>) =>
     setForm((current) => {
-      if (!current) return current;
       if (patch.cityId !== undefined) return { ...current, ...patch, zoneId: "", areaId: "" };
       if (patch.zoneId !== undefined) return { ...current, ...patch, areaId: "" };
       return { ...current, ...patch };
     });
 
-  const invalid = !form?.courier || codInvalid || weightInvalid || quantityInvalid || noteTooLong || locationMissing;
+  const invalid = !form.courier || codInvalid || weightInvalid || quantityInvalid || noteTooLong || locationMissing;
 
   const send = () => {
-    if (!form?.courier || invalid) return;
+    if (!form.courier || invalid) return;
     const { courier } = form;
 
     startSending(async () => {
@@ -122,5 +104,5 @@ export function useCourierBooking(orderId: string, customerNote: string | null) 
     });
   };
 
-  return { options, loadError, form, update, locations, quote, cod, noteMax, codInvalid, weightInvalid, quantityInvalid, noteTooLong, invalid, isSending, send };
+  return { options, form, update, locations, quote, cod, noteMax, codInvalid, weightInvalid, quantityInvalid, noteTooLong, invalid, isSending, send };
 }

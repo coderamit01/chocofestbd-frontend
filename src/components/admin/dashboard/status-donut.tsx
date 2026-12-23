@@ -71,7 +71,9 @@ export function StatusDonut({ counts }: { counts: Record<OrderStatus, number> })
           </svg>
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1">
             <span className="text-xs text-ink-3">{focus ? focus.label : "Total orders"}</span>
-            <span className="font-heading text-[30px] leading-none font-semibold tabular-nums">{(focus ? focus.count : total).toLocaleString("en-IN")}</span>
+            <span className="font-heading text-[30px] leading-none font-semibold tabular-nums">
+              {(focus ? focus.count : total).toLocaleString("en-IN")}
+            </span>
           </div>
         </div>
         <ul className="m-0 grid w-full list-none grid-cols-2 gap-x-5 gap-y-3 p-0">

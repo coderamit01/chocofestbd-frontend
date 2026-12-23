@@ -1,7 +1,10 @@
+import { canBookCourier } from "@/config/couriers";
 import { ApiError } from "@/lib/api-client";
+import { CourierService } from "@/services/courier.service";
 import { OrderService } from "@/services/order.service";
 import { PaymentService } from "@/services/payment.service";
-import type { OrdersQuery } from "@/types/order";
+import type { CourierBookingData, CourierOptionsResult } from "@/types/courier";
+import type { OrderDetail, OrdersQuery } from "@/types/order";
 import type { PaymentsQuery } from "@/types/payment";
 
 const errorMessage = (error: unknown, fallback: string) => (error instanceof ApiError ? error.message : fallback);
@@ -34,8 +37,30 @@ export async function loadOrderDetail(orderId: string) {
     return { data, now: Date.now(), notFound: false, error: null };
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return { data: null, now: 0, notFound: true, error: null };
-    return { data: null, now: 0, notFound: false, error: errorMessage(error, "Something went wrong while loading this order. Please refresh the page.") };
+    return {
+      data: null,
+      now: 0,
+      notFound: false,
+      error: errorMessage(error, "Something went wrong while loading this order. Please refresh the page."),
+    };
   }
+}
+
+const COURIER_OPTIONS_ERROR = "Couldn’t load courier options. Please refresh the page.";
+
+export function loadCourierBooking(order: OrderDetail): CourierBookingData | null {
+  if (!canBookCourier(order)) return null;
+
+  const options = CourierService.getSendOptions(order.id).then(
+    ({ data }): CourierOptionsResult => (data ? { options: data, error: null } : { options: null, error: COURIER_OPTIONS_ERROR }),
+    (error: unknown): CourierOptionsResult => ({ options: null, error: errorMessage(error, COURIER_OPTIONS_ERROR) })
+  );
+  const fraudCheck = CourierService.getFraudCheck(order.id).then(
+    ({ data }) => data ?? null,
+    () => null
+  );
+
+  return { options, fraudCheck };
 }
 
 export async function loadOrderFormOptions() {
@@ -59,7 +84,12 @@ export async function loadInvoices(orderIds: string[]) {
     return { data, now, notFound: data.length === 0, error: null };
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return { data: [], now: 0, notFound: true, error: null };
-    return { data: [], now: 0, notFound: false, error: errorMessage(error, "Something went wrong while loading the invoice. Please refresh the page.") };
+    return {
+      data: [],
+      now: 0,
+      notFound: false,
+      error: errorMessage(error, "Something went wrong while loading the invoice. Please refresh the page."),
+    };
   }
 }
 
